@@ -78,13 +78,13 @@ const stages=[
   fields:[['a2','First great'],['a3','Second great']],
   check:async v=>{const l=x=>{const w=x.toLowerCase().trim().split(/\s+/);return norm(w[w.length-1]||'')};const g=[await sha(l(v[0])),await sha(l(v[1]))];return g.includes(H.curry)&&g.includes(H.einstein)}},
  {n:'Stage three',t:'The great white buffalo',code:'18594',sub:'Same cipher. With a twist.',
-  body:'<p>The same cipher as stage one, the same backwards trick. But something has gone missing. Which number is missing from the code?</p>',
+  body:'<p>What letter is missing?</p>',
   hints:[['Hint','Something was lost between the first two numbers.'],['Another nudge','Once it is whole, decode it and read it backwards.']],
-  fields:[['a4','The missing number']],
+  fields:[['a4','The missing letter']],
   check:async v=>H.s3.includes(await sha(norm(v[0])))},
- {n:'Final question',t:'What held the monster’s sanity in his darkest hours?',code:'181594',sub:'The buffalo, made whole',
-  body:'<p>This is what the whole night has been about. Use everything you have decoded so far: the first cipher and the great white buffalo both hold a piece of the answer.</p>',
-  hints:[['Hint','Decode 181594, then turn it around. You found the other half in stage one.']],
+ {n:'Final question',t:'Based on Robert’s cypher, what was the ultimate motivation in the end?',code:'181594',sub:'The buffalo, made whole',
+  body:'',
+  hints:[],
   fields:[['a5','Your answer']],
   check:async v=>H.s4.includes(await sha(norm(v[0])))}
 ];
@@ -105,14 +105,14 @@ function render(){
   dots.innerHTML=stages.map((_,i)=>`<i class="${i<cur?'done':i===cur?'on':''}"></i>`).join('');
   if(cur>=stages.length){
     code.innerHTML='Dior Scott<small>181594 → ROID → DIOR</small>';
-    panel.innerHTML=`<p class="stage">Unlocked</p><h1>Dior Scott</h1><p>Scott, from Scott’s Tots. Dior, from the great white buffalo made whole. Through the darkest hours, that is what held the monster’s sanity.</p><p>You cracked every lock. Send the link to someone who thinks they can do it faster.</p><button type="button" id="again">Play again</button>`;
+    panel.innerHTML=`<p class="stage">Unlocked</p><h1>Dior Scott</h1><p>Scott, from Scott’s Tots. Dior, from the great white buffalo made whole. That was the ultimate motivation in the end.</p><p>You cracked every lock. Send the link to someone who thinks they can do it faster.</p><button type="button" id="again">Play again</button>`;
     document.getElementById('again').onclick=()=>{cur=0;render()};
     return;
   }
   const s=stages[cur];
   code.innerHTML=`${s.code}<small>${s.sub}</small>`;
   panel.innerHTML=`<p class="stage">${s.n}${cur<3?" of three":""}</p><h1>${s.t}</h1>${s.body}
-   <div class="hints">${s.hints.map(h=>`<details><summary>${h[0]}</summary><p>${h[1]}</p></details>`).join('')}</div>
+   ${s.hints.length?'':'<!--'}<div class="hints">${s.hints.map(h=>`<details><summary>${h[0]}</summary><p>${h[1]}</p></details>`).join('')}</div>${s.hints.length?'':'-->'}
    <form id="f" autocomplete="off"><div class="${s.fields.length>1?'row':''}">${s.fields.map(f=>`<div><label for="${f[0]}">${f[1]}</label><input id="${f[0]}" name="${f[0]}" spellcheck="false"></div>`).join('')}</div>
    <button type="submit">Unlock</button><div class="msg" id="msg" role="status"></div></form>`;
   const f=document.getElementById('f'),msg=document.getElementById('msg');
