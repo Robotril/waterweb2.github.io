@@ -60,7 +60,7 @@ const H={
   s1:['400f2fc6109ec933b93233b9041bbf77bf6bf1cd1b472ef944b5a73af74f4607'],
   curry:'0b8e0d9bc8319e36a0da967bc51511b1a70f22af4ae2b1b3b723e49df8775a65',
   einstein:'79ea9358181884637163fbd61c06b22150f429636bdded87bdc70067db2396a4',
-  s3:['6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b'],
+  s3:['ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d'],
   s4:['881af9e24167809c6936394684dbcb80658b10c0329c3c1d5b52ba9113f0731b','e75e12aeeb461f0ce942171fd0c453ecb444feb281dc00555677f4645a2cb22b']
 };
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -78,9 +78,9 @@ const stages=[
   fields:[['a2','First great'],['a3','Second great']],
   check:async v=>{const l=x=>{const w=x.toLowerCase().trim().split(/\s+/);return norm(w[w.length-1]||'')};const g=[await sha(l(v[0])),await sha(l(v[1]))];return g.includes(H.curry)&&g.includes(H.einstein)}},
  {n:'Stage three',t:'The great white buffalo',code:'18594',sub:'Same cipher. With a twist.',
-  body:'<p>What letter is missing?</p>',
-  hints:[['Hint','Something was lost between the first two numbers.']],
-  fields:[['a4','The missing letter']],
+  body:'<p>What number should be changed?</p>',
+  hints:[],
+  fields:[['a4','The number to change']],
   check:async v=>H.s3.includes(await sha(norm(v[0])))},
  {n:'Final question',t:'Based on Robert’s cypher, what was the ultimate motivation in the end?',code:'181594',sub:'The buffalo, made whole',
   body:'',
