@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The monster's darkest hours</title>
+<meta name="claude:search" content="A multi-stage cipher puzzle website. Players decode a number cipher, name two famous people who share a birthday, then crack a broken code called the great white buffalo to answer one final question. Dark, moonlit escape-room style with progress saved between stages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0b12;--ink:#ece7dd;--dim:#9a96a3;--line:#262838;--acc:#e3263f;--ok:#5fd39a;--panel:#12131d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px clamp(16px,4vw,40px);border-bottom:1px solid var(--line)}
+header b{font:22px/1 Anton,Impact,sans-serif;letter-spacing:.02em}
+.dots{display:flex;gap:8px}
+.dots i{width:34px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--acc)}.dots i.done{background:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(16px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;min-height:calc(100vh - 140px)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.art{position:relative;aspect-ratio:1;max-height:70vh;width:100%;display:grid;place-items:center}
+.art svg{width:100%;height:100%}
+.code{position:absolute;inset:auto 0 12%;text-align:center;font:500 clamp(26px,5vw,48px)/1.2 "JetBrains Mono",monospace;color:var(--ink);text-shadow:0 0 24px #000,0 0 6px #000;word-spacing:.3em;padding:0 8px}
+.code small{display:block;font:14px Inter,sans-serif;color:var(--dim);margin-top:8px;word-spacing:0}
+.stage{font:600 14px Inter;color:var(--acc);margin:0 0 8px}
+h1{font:clamp(34px,6vw,58px)/1.02 Anton,Impact,sans-serif;margin:0 0 16px;letter-spacing:.01em}
+p{margin:0 0 14px;max-width:60ch;color:#cfcad3}
+.hints{display:grid;gap:8px;margin:18px 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:24px}
+details p{margin:10px 0 0}
+form{display:grid;gap:10px;margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
+label{font-size:14px;color:var(--dim)}
+input{width:100%;font:16px Inter;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#07080d;color:var(--ink);min-height:48px}
+input:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font:600 16px Inter;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer;justify-self:start}
+button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line)}
+.msg{min-height:24px;font-weight:600}
+.msg.bad{color:var(--acc)}.msg.good{color:var(--ok)}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+footer{border-top:1px solid var(--line);padding:16px clamp(16px,4vw,40px);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:14px}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.twinkle{animation:none!important}}
+.twinkle{animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.3}to{opacity:1}}
+</style>
+</head>
+<body>
+<header><b>The monster's darkest hours</b><div class="dots" id="dots" aria-label="Progress"></div></header>
+<main id="app">
+  <div class="art"><svg id="sky" viewBox="0 0 400 400" aria-hidden="true"></svg><div class="code" id="code"></div></div>
+  <section id="panel"><p class="stage">Loading…</p></section>
+</main>
+<footer><span>Three locks. One final answer. Every clue carries forward.</span><button class="ghost" id="reset" type="button">Start over</button></footer>
+<script>
+{
+const H={
+  s1:['400f2fc6109ec933b93233b9041bbf77bf6bf1cd1b472ef944b5a73af74f4607'],
+  curry:'0b8e0d9bc8319e36a0da967bc51511b1a70f22af4ae2b1b3b723e49df8775a65',
+  einstein:'79ea9358181884637163fbd61c06b22150f429636bdded87bdc70067db2396a4',
+  s3:['6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b'],
+  s4:['881af9e24167809c6936394684dbcb80658b10c0329c3c1d5b52ba9113f0731b','e75e12aeeb461f0ce942171fd0c453ecb444feb281dc00555677f4645a2cb22b']
+};
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+
+const stages=[
+ {n:'Stage one',t:'The cipher',code:'19 20 20 15 3 19 · 19 20 15 20',sub:'A = 1',
+  body:'<p>Every number is a letter. Every word has been turned around. Decode it and name what you find.</p>',
+  hints:[['Hint','December 2009.'],['Another nudge','A = 1, B = 2 … Z = 26. Then read each word backwards.']],
+  fields:[['a1','Your answer']],
+  check:async v=>H.s1.includes(await sha(norm(v[0])))},
+ {n:'Stage two',t:'Two great ones, one birthday',code:'? + ? = 1 day',sub:'Same date, different worlds',
+  body:'<p>Two famous greats were born on the same day of the year. Name both of them.</p>',
+  hints:[['Hint one','One was born in Cleveland.'],['Hint two','The other had a child named Lieserl.']],
+  fields:[['a2','First great'],['a3','Second great']],
+  check:async v=>{const l=x=>{const w=x.toLowerCase().trim().split(/\s+/);return norm(w[w.length-1]||'')};const g=[await sha(l(v[0])),await sha(l(v[1]))];return g.includes(H.curry)&&g.includes(H.einstein)}},
+ {n:'Stage three',t:'The great white buffalo',code:'18594',sub:'Same cipher. With a twist.',
+  body:'<p>The same cipher as stage one, the same backwards trick. But something has gone missing. Which number is missing from the code?</p>',
+  hints:[['Hint','Something was lost between the first two numbers.'],['Another nudge','Once it is whole, decode it and read it backwards.']],
+  fields:[['a4','The missing number']],
+  check:async v=>H.s3.includes(await sha(norm(v[0])))},
+ {n:'Final question',t:'What held the monster’s sanity in his darkest hours?',code:'181594',sub:'The buffalo, made whole',
+  body:'<p>This is what the whole night has been about. Use everything you have decoded so far: the first cipher and the great white buffalo both hold a piece of the answer.</p>',
+  hints:[['Hint','Decode 181594, then turn it around. You found the other half in stage one.']],
+  fields:[['a5','Your answer']],
+  check:async v=>H.s4.includes(await sha(norm(v[0])))}
+];
+
+const KEY='monster-stage';
+let cur=0;try{cur=Math.min(4,+localStorage.getItem(KEY)||0)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,cur)}catch(e){}};
+
+const sky=document.getElementById('sky');
+const stars=Array.from({length:60},(_,i)=>{const x=(i*137.5)%400,y=(i*73.3)%400,r=(i%5===0)?1.6:.9;return `<circle class="twinkle" style="animation-delay:${(i%7)*.4}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#ece7dd"/>`}).join('');
+const drawSky=p=>{const lit=[0.15,.4,.65,.9,1][p];sky.innerHTML=`<defs><radialGradient id="g"><stop offset="0" stop-color="#e3263f" stop-opacity=".35"/><stop offset="1" stop-color="#e3263f" stop-opacity="0"/></radialGradient><mask id="m"><rect width="400" height="400" fill="#fff"/><circle cx="${200+120*lit}" cy="${150-20*lit}" r="100" fill="#000"/></mask></defs>${stars}<circle cx="200" cy="170" r="170" fill="url(#g)"/><circle cx="200" cy="170" r="105" fill="#ece7dd" mask="url(#m)"/><circle cx="170" cy="140" r="12" fill="#cfc8bb" mask="url(#m)"/><circle cx="225" cy="200" r="18" fill="#cfc8bb" mask="url(#m)"/><circle cx="160" cy="210" r="8" fill="#cfc8bb" mask="url(#m)"/><path d="M0 330 Q80 300 140 320 T260 310 T400 325 V400 H0Z" fill="#05060a"/><path d="M60 330 l8-26 l8 26z M300 318 l10-34 l10 34z M330 322 l7-22 l7 22z" fill="#05060a"/>`};
+
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const panel=document.getElementById('panel'),code=document.getElementById('code'),dots=document.getElementById('dots');
+
+function render(){
+  save();drawSky(cur);
+  dots.innerHTML=stages.map((_,i)=>`<i class="${i<cur?'done':i===cur?'on':''}"></i>`).join('');
+  if(cur>=stages.length){
+    code.innerHTML='Dior Scott<small>181594 → ROID → DIOR</small>';
+    panel.innerHTML=`<p class="stage">Unlocked</p><h1>Dior Scott</h1><p>Scott, from Scott’s Tots. Dior, from the great white buffalo made whole. Through the darkest hours, that is what held the monster’s sanity.</p><p>You cracked every lock. Send the link to someone who thinks they can do it faster.</p><button type="button" id="again">Play again</button>`;
+    document.getElementById('again').onclick=()=>{cur=0;render()};
+    return;
+  }
+  const s=stages[cur];
+  code.innerHTML=`${s.code}<small>${s.sub}</small>`;
+  panel.innerHTML=`<p class="stage">${s.n}${cur<3?" of three":""}</p><h1>${s.t}</h1>${s.body}
+   <div class="hints">${s.hints.map(h=>`<details><summary>${h[0]}</summary><p>${h[1]}</p></details>`).join('')}</div>
+   <form id="f" autocomplete="off"><div class="${s.fields.length>1?'row':''}">${s.fields.map(f=>`<div><label for="${f[0]}">${f[1]}</label><input id="${f[0]}" name="${f[0]}" spellcheck="false"></div>`).join('')}</div>
+   <button type="submit">Unlock</button><div class="msg" id="msg" role="status"></div></form>`;
+  const f=document.getElementById('f'),msg=document.getElementById('msg');
+  f.querySelector('input').focus({preventScroll:true});
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const v=s.fields.map(x=>document.getElementById(x[0]).value);
+    if(v.some(x=>!x.trim())){msg.className='msg bad';msg.textContent='Fill it in first.';return}
+    if(await s.check(v)){msg.className='msg good';msg.textContent='Correct. The next lock opens…';setTimeout(()=>{cur++;render()},900)}
+    else{msg.className='msg bad';msg.textContent='Not quite. Try again.';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+  });
+}
+document.getElementById('reset').onclick=()=>{cur=0;render()};
+render();
+}
+</script>
+</body>
+</html>
