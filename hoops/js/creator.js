@@ -5,18 +5,19 @@ import * as C from './league.js';
 import { LockerRoom, walkLook, suitLook } from './scenes.js';
 import { say, VOICES } from './speak.js';
 import { icon, headshot } from './ui.js';
+import { RACK, DYES, FITS, closet, shuffleFit } from './wardrobe.js';
 const { SKILLS, START, SKEYS, stepCost, capFor, ovr } = D, $ = id => document.getElementById(id);
-let H, X = null, tab = 'skills', armed = 0; export const setup = h => { H = h; };
+let H, X = null, tab = 'skills', armed = 0, piece = 'fits'; export const setup = h => { H = h; };
 const INKS = [['', 'None'], ['bands', 'Bands'], ['tribal', 'Tribal'], ['sleeve', 'Full sleeve']], FRAMES = [[.92, 'Slim'], [1, 'Athletic'], [1.09, 'Strong']], cap = s => s[0].toUpperCase() + s.slice(1);
 const HAIRN = { flat: 'Flat top', buzz: 'Buzz cut', wrap: 'Durag', long: 'Long', curls: 'Curls' };
 export const feet = h => { const i = D.inches(h); return `${Math.floor(i / 12)} ft ${i % 12} in`; };
-const ALL = [['skills', 'Skills'], ['body', 'Height and body'], ['hair', 'Hair'], ['face', 'Face'], ['jersey', 'Jersey'], ['gear', 'Accessories'], ['shoe', 'Shoes'], ['shot', 'Jump shot'], ['voice', 'Voice'], ['out', 'Off-court']];
+const ALL = [['skills', 'Skills'], ['body', 'Height and body'], ['hair', 'Hair'], ['face', 'Face'], ['jersey', 'Jersey'], ['gear', 'Accessories'], ['shoe', 'Shoes'], ['shot', 'Jump shot'], ['voice', 'Voice'], ['out', 'Walk-in outfit']];
 const tabs = () => ALL.filter(([k]) => !X.P ? ['hair', 'face', 'out'].includes(k) : X.nw || !['skills', 'shot'].includes(k));
 const ZOOM = { hair: 1, face: 1, voice: 1, shoe: -1 }, REACT = { Scoring: 'ice', Creating: 'rock', Defense: 'quiet', Body: 'flex', Mind: 'pump' };
 const L = () => X.look, build = () => X.nw ? D.buildOf(X.attr, L().h) : { build: X.build };
 export const full = () => { const g = D.geared({ id: 1, look: L(), build: build().build }, X.t.c2); return X.P ? { ...g, c1: X.t.c1, c2: X.t.c2, num: L().num, tname: X.t.name } : { ...L(), num: null }; };
-const worn = () => tab === 'out' ? walkLook({ ...full() }, X.t) : X.P ? full() : suitLook(L(), X.t.c1);
-function dress(react) { let r = getMode(); if (!(r instanceof LockerRoom)) { setMode(new LockerRoom({ team: X.t, look: worn() })); r = getMode(); } else r.wear(worn()); if (react) r.react(react); r.zoom = ZOOM[tab] || 0; }
+const worn = () => tab === 'out' ? walkLook({ ...full() }, X.t, !X.P) : X.P ? full() : suitLook(L(), X.t.c1);
+function dress(react) { let r = getMode(); if (!(r instanceof LockerRoom)) { setMode(new LockerRoom({ team: X.t, look: worn() })); r = getMode(); } else r.wear(worn()); if (react) r.react(react); r.zoom = (tab === 'out' ? { ht: 1, ey: 1, nk: 1, sh: -1 }[piece] : ZOOM[tab]) || 0; }
 export function studio(x, keep) { X = x; if (!keep) armed = 0; if (!tabs().some(q => q[0] === tab)) tab = tabs()[0][0]; if (X.attr) for (const k of SKEYS) X.attr[k] = Math.min(X.attr[k], capFor(k, L().h, L().ws)); draw(keep); }
 
 const left = () => START.pool - D.spent(X.attr);
@@ -42,8 +43,14 @@ const BODY = {
   shoe: () => `<h3>Shoe color</h3>${sw('shoe', [...cols(), '#2fb7c9', '#ff9ec2', '#22c55e', '#ffd54a', '#7b2d8b'], L().shoe)}<h3>Sole</h3>${sw('sole', ['#ffffff', '#14181f', X.t.c1, X.t.c2, '#c69a5b'], L().sole || '#ffffff')}${!X.nw && C.S.deals?.shoe ? '<p>Your shoe deal decides the pair you wear in games. These colors are for everywhere else.</p>' : ''}`,
   shot: () => `<h3>Your form</h3><p>${H.jsText(X.js)}</p>${H.btn('lshot', 'Open the jump shot lab<small>Base, release, speed, follow-through. Watch it as you change it</small>', '', 'wide')}`,
   voice: () => `<h3>How you sound</h3><p>This is the voice for your answers in the press room and on the court.</p><nav>${VOICES.map(([n, t], i) => H.btn('lvo', `${n}<small>${t}</small>`, i, 'tile' + ((L().voice || 0) === i ? ' on' : ''))).join('')}</nav>`,
-  out: () => `<h3>Walking into the arena</h3><div class="row">${(X.P ? [['warm', 'Team warm-up'], ['suit', 'Suit'], ['street', 'Street clothes']] : [['suit', 'Suit']]).map(([k, n]) => pill('out', k, n, (L().out || (X.P ? 'warm' : 'suit')) === k)).join('')}</div>${L().out === 'street' ? `<h3>Shirt</h3>${sw('outc', cols(), L().outc || '#e9e6e0')}` : ''}<p>You wear this in tunnel walks, on the bus and around the arena.</p>`
+  out: () => { const w = closet(L()), on = L().out, chosen = JSON.stringify(L().wd || 0), pal = [...new Set([X.t.c1, X.t.c2, ...DYES])], hue = (k, n, eq) => `<h3>${n}</h3>${eq ? `<div class="row">${H.btn('lwd', eq, `${k}:=`, 'pill' + (w[k] === '=' ? ' on' : ''))}</div>` : ''}<div class="sw">${pal.map(c => `<button data-a="lwd" data-v="${k}:${c}" aria-label="Color ${c}" aria-pressed="${c === (w[k] === 'team' ? X.t.c1 : w[k] === 'team2' ? X.t.c2 : w[k])}" style="background:${c}"></button>`).join('')}</div>`, rack = (k, n) => `<h3>${n}</h3><div class="row rack">${RACK[k].map(([v, t]) => H.btn('lwd', t, `${k}:${v}`, 'pill' + (w[k] === v ? ' on' : ''))).join('')}</div>`;
+    const print = () => rack('pt', w.jk ? 'Pattern on the jacket' : 'Pattern on the top'), B = {
+      fits: () => `<div class="grid fits">${X.P ? H.btn('lfit', 'Team warm-up<small>What everyone starts in</small>', 'warm', 'tile' + (!on || on === 'warm' ? ' on' : '')) : ''}${FITS.map(([n, f], i) => H.btn('lfit', `${n}<small>${[RACK.jk.find(q => q[0] === f.jk)[0] && RACK.jk.find(q => q[0] === f.jk)[1], RACK.tp.find(q => q[0] === f.tp)[1], RACK.sh.find(q => q[0] === f.sh)[1]].filter(Boolean).join(', ')}</small>`, i, 'tile' + (on === 'fit' && chosen === JSON.stringify(f) ? ' on' : ''))).join('')}</div>`,
+      jk: () => rack('jk', 'Jacket') + (w.jk ? hue('jc', 'Color') + ({ tux: 1, vars: 1, trk: 1, wind: 1 }[w.jk] ? hue('j2', { tux: 'Lapels', vars: 'Sleeves', trk: 'Stripes and trim', wind: 'Panel' }[w.jk]) : '') + (['puf', 'gil', 'fur'].includes(w.jk) ? '' : print()) : ''), tp: () => rack('tp', w.jk ? 'Under the jacket' : 'Top') + hue('tc', 'Color') + (w.tp === 'tie' || w.tp === 'bow' ? hue('t2', 'Tie') : '') + (w.jk ? '' : print()),
+      pn: () => rack('pn', 'Pants') + hue('pc', 'Color', w.jk && w.jk !== 'fur' ? 'Match the jacket' : 'Match the top'), sh: () => rack('sh', 'Shoes') + hue('sc', 'Color'), ht: () => rack('ht', 'Hat') + (w.ht ? hue('hc', 'Color') : ''), ey: () => rack('ey', 'Glasses'), nk: () => rack('nk', 'Around your neck'), wt: () => rack('wt', 'Watch and bracelets'), bg: () => rack('bg', 'Bag') + (w.bg ? hue('bc', 'Color') : '') };
+    return `<div class="row pcs" role="group" aria-label="Piece">${PIECES.map(([k, n]) => H.btn('lwp', n, k, 'pill' + (piece === k ? ' on' : ''))).join('')}</div>${B[piece]()}<div class="row">${H.btn('lfr', 'Surprise me', '', 'pill')}</div><p>You wear this in the tunnel, on the bus and around the arena.</p>`; }
 };
+const PIECES = [['fits', 'Full outfits'], ['jk', 'Jacket'], ['tp', 'Top'], ['pn', 'Pants'], ['sh', 'Shoes'], ['ht', 'Hat'], ['ey', 'Glasses'], ['nk', 'Neck'], ['wt', 'Wrist'], ['bg', 'Bag']];
 const cols = () => [X.t.c1, X.t.c2, '#f2efe9', '#14181f', '#c23b2e', '#2f6fd0', '#d9a441'];
 function draw(keep, react) {
   dress(react); const sc = document.querySelector('.stu .tb')?.scrollTop || 0, sy = keep && document.querySelector('.stb')?.scrollTop || 0, N = X.nw && X.P;
@@ -55,7 +62,9 @@ function draw(keep, react) {
     e.onchange = () => { if (!X.nw) X.sized?.(); X.save(); getMode().react?.('wings'); }; }
   document.querySelectorAll('.sk input[data-k]').forEach(e => { let was = X.attr[e.dataset.k]; e.oninput = () => { const w = spend(e.dataset.k, +e.value); refresh(); if (w && w !== e.w) H.note(e.w = w); if (!w) e.w = ''; }; e.onchange = () => { if (X.attr[e.dataset.k] > was) getMode().react?.(REACT[e.dataset.g]); was = X.attr[e.dataset.k]; e.w = ''; }; });
 }
+const put = (w, re) => { L().out = 'fit'; L().wd = w; X.save(); draw(true, re); };
 export const studioActs = {
+  lwp: k => { piece = k; draw(); }, lfr: () => put(shuffleFit(), 'wings'), lwd: v => { const i = v.indexOf(':'); put({ ...closet(L()), [v.slice(0, i)]: v.slice(i + 1) }); }, lfit: i => { if (i === 'warm') { L().out = 'warm'; X.save(); return draw(true); } put({ ...FITS[+i][1] }, 'flex'); },
   ltab: k => { tab = k; draw(); }, lturn: d => { const g = getMode(); if (g instanceof LockerRoom) g.turn += +d * .8; },
   lpre: b => { if (b) { const p = D.preset(b); X.attr = p.a; L().h = p.h; L().hset = 1; L().ws = 3; } else X.attr = blank(); X.sync?.(X.attr); draw(true, b ? 'flex' : ''); },
   lrand: () => { const n = D.makeLook(), l = L(); Object.assign(l, { skin: n.skin, hair: n.hair, style: n.style, beard: n.beard, shoe: n.shoe, band: n.band, nb: n.band ? 0 : 1, eye: D.EYES[Math.floor(Math.random() * D.EYES.length)], tat: INKS[Math.floor(Math.random() * 4)][0] }); X.save(); draw(true, 'wings'); },

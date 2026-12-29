@@ -1,0 +1,15 @@
+// Listens to the soundtrack itself while screens, scenes and a game go by: it may dip, it may never stop. Needs the audio folder (tools/fetch-audio.sh).
+const { start } = require('./h.js');
+(async () => {
+  const { p, errs, end } = await start({ w: 900, h: 520 }), W = ms => p.waitForTimeout(ms), out = []; let bad = 0; await p.mouse.click(5, 5);
+  await p.evaluate(async () => { const { sfx } = await import('/js/core.js'); sfx.init(); const { ac, mus } = sfx.nodes, an = ac.createAnalyser(); an.fftSize = 2048; mus.connect(an); const b = new Float32Array(2048); window.M = { q: 0, max: 0, on: 0 }; setInterval(() => { an.getFloatTimeDomainData(b); let e = 0; for (const x of b) e += x * x; e = Math.sqrt(e / 2048); if (e > .004) { M.on = 1; M.q = 0; } else if (M.on) { M.q += 40; M.max = Math.max(M.max, M.q); } M.e = e; }, 40); });
+  for (let i = 0; i < 40 && !(await p.evaluate(() => M.on)); i++) await W(200);
+  const step = async (n, f, ms = 2600) => { await p.evaluate(() => { M.max = M.q = 0; }); await f(); await W(ms); const [mx, name] = await p.evaluate(async () => { const { sfx } = await import('/js/core.js'); return [M.max, sfx.bg]; }); const ok = mx <= 400 && !!name; if (!ok) bad++; out.push(`${ok ? 'ok  ' : 'FAIL'} ${n}: ${name}, longest quiet ${mx} ms`); };
+  const ev = f => () => p.evaluate(f), sc = k => p.evaluate(async k => { const c = await import('/js/core.js'), S = await import('/js/scenes.js'), D = await import('/js/data.js'), t = D.TEAMS[2], l = { ...D.makeLook(), num: 4 }; c.setMode(new S[k]({ team: t, look: l, walk: l, mates: [1, 2, 3, 4].map(() => ({ ...D.makeLook(), num: 9 })), coach: D.makeLook() })); }, k);
+  await step('settings', () => p.evaluate(() => document.querySelector('[data-a=settings]')?.click())); for (const k of ['Tunnel', 'Bus', 'Party', 'LockerRoom']) await step(k, () => sc(k));
+  await step('a game', ev(async () => { const [{ Match }, D, c] = await Promise.all(['match', 'data', 'core'].map(f => import(`/js/${f}.js`))); c.cfg.scenes = 0; const team = i => ({ ...D.TEAMS[i], players: Array.from({ length: 8 }, (_, k) => D.makePlayer(80 - k * 4)) }); c.setMode(window.G = new Match({ teams: [team(3), team(8)], humans: 1, n: 5, kind: 'arena', half: 60, np: 4 })); }), 5000);
+  await step('someone else is talking', ev(async () => { (await import('/js/core.js')).sfx.under(true); })); await step('the phone interrupts the sound', ev(async () => { const { sfx } = await import('/js/core.js'); await sfx.ctx.suspend(); }), 2500);
+  for (let i = 1; i < 6; i++) { await step('track ' + i, () => p.evaluate(async i => { const { cfg, sfx } = await import('/js/core.js'); cfg.trk = i; sfx.keepOn(); }, i), 3200); if (!out.at(-1).includes(['', 'menu1', 'game1', 'game3', 'jazz1', 'jazz2'][i])) { bad++; out.push('FAIL wrong track'); } }
+  await step('back to the menus on a chosen track', () => sc('LockerRoom')); if (errs.length) { bad++; out.push('FAIL ' + errs.slice(0, 3)); }
+  await end(); console.log(out.join('\n')); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log('FAIL', e.message.slice(0, 700)); process.exit(1); });

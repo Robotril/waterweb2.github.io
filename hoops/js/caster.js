@@ -60,10 +60,23 @@ export class Caster {
   // ---------- the queue: high beats low, nobody talks over anybody ----------
   say(pr, seq, cat, { ttl = 2.2, now = 0, pbp = 0, talk = 0 } = {}) {
     if (!voice.on || sfx.q && !this.test) return false; seq = seq.flat().filter(i => i !== null && i !== undefined); if (!seq.length) return false; const t = clock(); if (cat && t - (this.last[cat] ?? -999) < (COOL[cat] ?? 6) / [.7, 1, 1.25][cfg.chat]) return false;
-    const it = { pr, seq, i: 0, cat, exp: t + ttl, pbp, talk }, c = this.cur; if (c) { if (c.pbp && pbp) { if (pr >= (this.next?.pr || 0)) this.next = it; return false; } if (c.talk && pr >= 4 && pr < 7 && !now) { if (!this.next || pr >= this.next.pr) this.next = it; c.yield = 1; return false; } if (c.talk && pr >= 7) this.shelve(c, 0); if (pr >= this.cur.pr + 2 || pr >= 9 && pr > this.cur.pr || now) { voice.stop(); this.cur = null; } else { if (pr >= 5 && (!this.next || pr > this.next.pr)) this.next = it; return false; } }
-    this.begin(it); return true;
+    const it = { pr, seq, i: 0, cat, exp: t + ttl, pbp, talk }, c = this.cur, wait = () => { if (!this.next || pr >= this.next.pr) this.next = it; return false; };
+    if (!c) { this.begin(it); return true; } if (c.hard) { if (!this.next || pr > this.next.pr) this.next = it; return true; } // somebody is already breaking off: the bigger call wins
+    if (c.fast) return this.cutIn(it); if (c.pbp && pbp) return wait(); if (now) return this.cutIn(it);
+    if (c.talk && pr < 6) { if (pr >= 3) { wait(); c.yield = 1; } return false; } // small things wait for the end of the sentence
+    if (c.talk || pr >= c.pr + 2 || pr >= 9 && pr > c.pr) return this.cutIn(it); return pr >= 5 ? wait() : false;
   }
-  shelve(c, k) { if (c.conv && c.i + k < c.seq.length) this.res = { seq: c.seq.slice(c.i + k), at: clock() }; } // an exchange cut off by a big play picks back up afterwards
+  // Breaking off the way people do: a sentence that is nearly over gets finished, otherwise the speaker stops between two words, somebody reacts ("Oh, wait!"), and then comes the call
+  cutIn(it) {
+    const c = this.cur, t = clock(), left = c.until - t, e = this.log.at(-1); this.next = it; c.yield = c.hard = 1; if (left < (c.talk ? 1 : .3)) { it.exp = c.until + 2; c.i + 1 < c.seq.length && c.talk && this.shelve(c, 1); return true; }
+    const g = Math.min(voice.gap(c.fast || c.pbp ? .3 : .6), left); if (c.talk) { this.shelve(c, 0); it.shock = it.pr < 10 && !/^(oh|ooh|whoa|wow|wait|hold|uh)\b/i.test(LINES[it.seq[0]][2]); it.from = LINES[c.seq[c.i]][0]; } voice.stop(g); c.until = t + g; it.exp = c.until + 2; if (e) { e.cut = c.until; e.by = it.pr; e.talk = c.talk; } return true;
+  }
+  jolt(sp, from) { // the word that slips out. If the partner was the one talking, it is often said to them
+    const L = idx[sp + '|' + (sp !== from && rnd() < .5 ? 'whoap' : 'whoa')]; if (!L) return []; const S = [...L].sort((a, b) => (said[a] || 0) - (said[b] || 0)); return [S[Math.floor(rnd(Math.min(3, S.length - 1)))]];
+  }
+  shelve(c, k) { // what they were saying is picked back up once the play is over
+    const cut = !k, seq = c.conv ? c.seq.slice(c.i + k) : cut && c.seq.reduce((q, i) => q + LINES[i][5], 0) > 2.4 ? c.seq : []; if (seq.length) this.res = { seq, at: clock(), cut, conv: c.conv };
+  }
   begin(it) { this.cur = it; if (it.cat) this.last[it.cat] = clock(); this.speak(); }
   get speaking() { const c = this.cur; return c ? LINES[c.seq[c.i]]?.[0] : null; }
   speak() { const c = this.cur, i = c.seq[c.i], l = LINES[i]; remember(i); this.log.push({ i, cat: l[1], sp: l[0], pr: c.pr, t: clock() }); if (this.log.length > 4000) this.log.shift(); c.until = clock() + l[5] + (c.seq[c.i + 1] === undefined ? .1 : l[0] === LINES[c.seq[c.i + 1]][0] ? (l[1] === 'name' || l[5] < 1.1 ? .02 : .12) : .2); voice.play(i, c.pbp ? 0 : this.big); hud.caption(NAMES[l[0]], l[2]); }
@@ -71,7 +84,7 @@ export class Caster {
   tick() {
     const t = clock(), c = this.cur, m = this.m; if (!voice.on) { if (c) { voice.stop(); this.cur = null; hud.caption(null); } return; }
     if (this.hold) { if (voice.audible && !(voice.ready(this.crew.a) && voice.ready(this.crew.b)) && t - this.t0 < 9) return; const h = this.hold; this.hold = null; if (!this.cur) return this.begin(h); }
-    if (c) { if (t < c.until) return; if (c.yield && !HANG.has(LINES[c.seq[c.i]][1]) && this.next && t < this.next.exp + 1) { this.shelve(c, 1); this.cur = null; const n = this.next; this.next = null; return this.begin(n); } c.yield = 0; if (++c.i < c.seq.length) return this.speak(); this.cur = null; this.quietAt = t; this.lastSp = LINES[c.seq.at(-1)][0]; sfx.under(false); hud.caption(null); if (c.then) c.then(); return; }
+    if (c) { if (t < c.until) return; if (c.yield && (c.hard || !HANG.has(LINES[c.seq[c.i]][1])) && this.next && t < this.next.exp + 1) { if (!c.hard) this.shelve(c, 1); this.cur = null; const n = this.next; this.next = null; if (n.shock) n.seq = [...this.jolt(LINES[n.seq[0]][0], n.from), ...n.seq]; return this.begin(n); } c.yield = c.hard = 0; if (++c.i < c.seq.length) return this.speak(); this.cur = null; this.quietAt = t; this.lastSp = LINES[c.seq.at(-1)][0]; sfx.under(false); hud.caption(null); if (c.then) c.then(); return; }
     if (this.next) { const n = this.next; this.next = null; if (t < n.exp) return this.begin(n); }
     if (this.adj && t > this.adj.at && m?.phase === 'live') { const a = this.adj; this.adj = null; if (m.dtac[a.tm] !== 'press') { m.dtac[a.tm] = 'press'; m.staffMood(a.tm, 'mad'); if (this.say(5, [this.B('adjust')], 'adjust')) return; } }
     if (m) this.lull(t);
@@ -104,7 +117,7 @@ export class Caster {
     if (!used && this.chance(pr >= 8 ? .75 : pr >= 6 ? .42 : .06)) S.push(this.B(cat, dunk ? 'dunk' : v === 3 ? 'three' : cat));
     if (this.nat && !used && this.chance(.05) && this.ready('tease')) { this.last.tease = clock(); S.push(this.B('tease')); }
     if (!used && pr < 8 && this.ready('stat') && rnd() < .5) { const w = m.score[0] === m.score[1] ? -1 : m.score[0] > m.score[1] ? 0 : 1, k = w < 0 ? [this.R('tied')] : rnd() < .5 && this.num('pts', s.pts) !== null && this.N(p) !== null ? [this.N(p), this.num('pts', s.pts)] : this.team(m.o.teams[w].id, 'team', this.sp) !== null && this.num('lead', marg) !== null ? [this.team(m.o.teams[w].id, 'team', this.sp), this.num('lead', marg)] : []; if (k.length) { this.last.stat = clock(); S.push(...k); } }
-    if (pr <= 4 && this.cur?.pbp) { this.cur = null; voice.stop(); } this.say(pr, S, cat); if (pr >= 9) this.breath = clock() + 1.4;
+    if (this.cur?.pbp) this.cur.fast = 1; this.say(pr, S, cat); if (pr >= 9) this.breath = clock() + 1.4;
   }
   ready(c) { return clock() - (this.last[c] ?? -999) > (COOL[c] || 6); }
   mile(p, m, hi, marg) { // milestones are checked against real numbers, so nothing gets claimed that didn't happen
@@ -164,7 +177,7 @@ export class Caster {
     const a = this.crew.a, b = this.crew.b, A = c => any(a, c), B = c => any(b, c), has = c => idx[a + '|' + c], id = i => m.o.teams[i].id, T = i => this.team(id(i)), TI = i => this.team(i), RT = i => this.team(i, 'team', this.sp), nm = p => this.name(p), N = p => this.N(p), marg = Math.abs(m.score[0] - m.score[1]), w = m.score[0] > m.score[1] ? 0 : 1, L = this.lg, all = m.all || m.ps, by = k => [...all].sort((x, y) => (y.s[k] || 0) - (x.s[k] || 0))[0], played = m.score[0] + m.score[1], short = this.mode === 'call' && m.phase === 'live';
     const two = (x, y) => x === null || x === undefined || y === null || y === undefined ? null : [x, y], react = S => { const r = S && rnd() < .5 ? B('react') : null; return r !== null && !stale(r) ? [...S, r] : S; }, stars = [0, 1].map(k => [...m.ps].filter(p => p.tm === k).sort((x, y) => (y.o ?? y.a.three + y.a.fin + y.a.def) - (x.o ?? x.a.three + x.a.fin + x.a.def))[0]);
     const K = [ // name, seconds before it can come round again, how likely, what is said
-      ['res', 0, 30, () => { const r = this.res; if (!r) return null; this.res = null; return t - r.at < 14 ? r.seq : null; }],
+      ['res', 0, 30, () => { const r = this.res; if (!r) return null; if (t - r.at > 20) { this.res = null; return null; } const sp = LINES[r.seq[0]][0], B = idx[sp + '|back']; return r.cut && B ? [[...B].sort((x, y) => (said[x] || 0) - (said[y] || 0))[Math.floor(rnd(2))], ...r.seq] : r.seq; }],
       ['praise', 14, 5, () => this.praise(m.h || pick(m.ps))], ['pts', 16, 4, () => { const p = by('pts'); return two(N(p), this.num('pts', p.s.pts)); }], ['cook', 60, 2, () => { const p = by('pts'); return p.s.pts >= 10 ? two(N(p), this.R('ryou')) : null; }], ['glassn', 45, 2, () => { const p = by('reb'); return two(N(p), this.num('reb', p.s.reb)); }], ['dimes', 45, 2, () => { const p = by('ast'); return two(N(p), this.num('ast', p.s.ast)); }],
       ['lead', 26, 3, () => marg ? two(RT(id(w)), this.num('lead', marg)) : [this.R('tied')]], ['mine', 40, 2, () => { const p = pick(m.ps); return p.s.pts >= 8 ? two(N(p), this.num('pts', p.s.pts)) : null; }],
       ['tlead', 70, 2, () => marg >= 4 ? react(two(T(w), A('t_lead'))) : null], ['ttrail', 80, 2, () => marg >= 7 ? two(T(1 - w), A('t_trail')) : null], ['trun', 45, 4, () => { const k = m.run[0] >= 6 ? 0 : m.run[1] >= 6 ? 1 : -1; return k < 0 ? null : two(T(k), A('t_run')); }],
@@ -181,7 +194,7 @@ export class Caster {
       ['gab', short ? 40 : 10, short ? 2 : 11, () => this.C('gab')], ['league', 50, short ? 1 : 6, () => this.C('league')], ['quietx', 60, short ? 1 : 4, () => this.C('quiet')], ['quiet', 24, 3, () => [this.B('quiet')]], ['tease', 90, 2, () => [this.B('tease')]],
       ['fact', 18, short ? 2 : 7, () => { if (!this.facts.length) return null; const f = this.facts.splice(Math.floor(rnd(this.facts.length)), 1)[0], i = this.nat ? this.line(f.sp || 'D', [f.c]) : null; if (f.t) hud.toast(f.p || f.team, f.t, f.k || '#f2efe9'); return i !== null ? [f.p && nameIx.M[last(f.p)], i] : null; }]
     ].filter(k => t - (this.said?.[k[0]] ?? -999) > k[1] / [.7, 1, 1.25][cfg.chat]);
-    while (K.length) { let r = rnd(K.reduce((q, k) => q + k[2], 0)), i = 0; while ((r -= K[i][2]) > 0 && i < K.length - 1) i++; const [k, , , fn] = K.splice(i, 1)[0], S = fn()?.flat().filter(x => x !== null && x !== undefined); if (!S?.length) continue; if (K.length > 3 && LINES[S[0]][0] === this.lastSp && !(S.length > 1 && LINES[S.at(-1)][0] !== this.lastSp) && rnd() < .75) continue; (this.said ??= {})[k] = t; if (this.say(1, S, null, { talk: 1 }) && this.cur && ['gab', 'league', 'quietx'].includes(k)) this.cur.conv = 1; return true; } return false;
+    while (K.length) { let r = rnd(K.reduce((q, k) => q + k[2], 0)), i = 0; while ((r -= K[i][2]) > 0 && i < K.length - 1) i++; const [k, , , fn] = K.splice(i, 1)[0], S = fn()?.flat().filter(x => x !== null && x !== undefined); if (!S?.length) continue; if (k !== 'res' && K.length > 3 && LINES[S[0]][0] === this.lastSp && !(S.length > 1 && LINES[S.at(-1)][0] !== this.lastSp) && rnd() < .75) continue; (this.said ??= {})[k] = t; const conv = k === 'res' ? this.res.conv : ['gab', 'league', 'quietx'].includes(k); if (k === 'res') this.res = null; if (this.say(1, S, null, { talk: 1 }) && this.cur && conv) this.cur.conv = 1; return true; } return false;
   }
 }
 // Contests, the parade and other shows without a match: hand over the exchange and the booth talks through it.

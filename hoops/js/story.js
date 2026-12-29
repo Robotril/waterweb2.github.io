@@ -18,7 +18,7 @@ const myVoice = () => say.me = C.S.me?.look?.voice || 0;
 function cast(squad) {
   myVoice();  const t = H.myT(), P = C.isP(), ps = squad || (C.S.team >= 0 ? C.lineup(C.S.team) : []), mates = ps.filter(p => !p.me).map(p => ({ ...D.geared(p, t.c2), c1: t.c1, c2: t.c2, name: p.name })); while (mates.length < 5) mates.push({ ...D.makeLook(), name: D.NAME(), c1: t.c1, c2: t.c2 });
   const star = P ? { ...H.myLook(), name: C.S.me.name } : mates.shift(), boss = C.S.team >= 0 && C.S.teams[C.S.team].coach?.look || spare('boss');
-  return { team: t, look: star, name: star.name, mates, coach: P ? boss : { ...C.S.me.look }, walk: P ? walkLook(star, t) : suitLook(C.S.me.look, t.c1), second: spare('second') };
+  return { team: t, look: star, name: star.name, mates, coach: P ? boss : { ...C.S.me.look }, walk: walkLook(P ? star : C.S.me.look, t, !P), second: spare('second') };
 }
 
 // ---------- before a game ----------
@@ -51,7 +51,7 @@ export function after(m, r, big, next, kind) { // a win gets an interview on the
 let tm = 0; const champ = () => ['parade', 'awards'].includes(C.S.phase);
 let quiet = 0; const room = () => { const g = getMode(); if (g instanceof Press) return g; const c = cast(); return setMode(new Press({ ...c, champ: champ() })) || getMode(); };
 export function press(res = '') {
-  clearTimeout(tm); const d = x().press.due; if (!d) return H.hub(); const q = M.question(), w = M.DESK[q.w], s = room(); s.ask(); s.talk = -1; myVoice(); say.load('p' + say.me); clearTimeout(quiet); quiet = setTimeout(() => say.auto(q.t), 350);
+  clearTimeout(tm); const d = x().press.due; if (!d) return H.hub(); const q = M.question(), w = M.DESK[q.w], s = room(); s.ask(); s.talk = -1; myVoice(); say.load('me' + say.me); clearTimeout(quiet); quiet = setTimeout(() => say.auto(q.t), 350);
   H.show(`<h2>${champ() ? 'Championship press conference' : d.kind === 'pre' ? 'Pre-game press conference' : 'Post-game press conference'}</h2>${res ? `<p>${esc(res)}.</p>` : ''}<section class="card" style="--c:#2f7f86;--k:#f2efe9"><span>${w.n}, ${w.k}</span><h3 class="q">"${esc(q.t)}"</h3>${q.f ? `<small class="fact">${esc(q.f)}</small>` : ''}</section><nav>${M.answers().map(a => H.btn('pressa', `${a[1]}<small>"${esc(a[2])}"</small>`, a[0])).join('')}</nav>${H.btn('pressskip', 'Leave the room', '', 'pill')}`);
 }
 export function answer(k) { // say it out loud, up close, then the next hand goes up

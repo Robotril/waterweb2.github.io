@@ -201,10 +201,8 @@ export class Match {
     if (this.o.demo || this.o.practice || sfx.q || this.o.kind === 'street') return; this.hsT = (this.hsT || 0) - dt; if (this.refAt && this.t > this.refAt) { this.refAt = 0; if (sfx.chant('ref', 10)) this.chantK = 'ref'; this.court.crowd.cheer(.6); } if (this.hsT > 0) return; this.hsT = .4;
     const H = this.homeT, d = this.score[H] - this.score[1 - H], close = Math.abs(d) <= 7, late = this.last && this.left < 120, live = this.phase === 'live', D = live && this.off === 1 - H, played = this.np * this.o.half - this.left, ch = sfx.chanting; this.buzz = Math.max(0, (this.buzz || 0) - .035);
     sfx.heat(clamp(.12 + (close ? .22 : 0) + (late && close ? .3 : 0) + (this.run[H] >= 6 ? .2 : 0) + this.buzz + (this.o.heat || 0) * .002, 0, 1)); if (ch) this.court.crowd.cheer(.12);
-    if (ch === 'd' && !D) sfx.unchant(.5); if (D && close && !ch && this.cleared && this.sc > 4 && played > Math.min(40, this.o.half * .4) && this.t - (this.chT ?? -99) > (late ? 9 : 24)) { this.chT = this.t; sfx.track(null); sfx.chant('d', clamp(this.sc, 6, 14)); }
+    if (ch === 'd' && !D) sfx.unchant(.5); if (D && close && !ch && this.cleared && this.sc > 4 && played > Math.min(40, this.o.half * .4) && this.t - (this.chT ?? -99) > (late ? 9 : 24)) { this.chT = this.t; sfx.chant('d', clamp(this.sc, 6, 14)); }
     else if (live && this.off === H && this.run[H] >= 5 && !ch && this.t - (this.goT ?? -99) > 40) { this.goT = this.t; sfx.chant('go', 6); }
-    const pl = sfx.playing, quiet = this.phase === 'ft' || this.refAt || sfx.chanting; // the beat under play never stops (core.js keepOn); now and then the organ takes over a long stoppage
-    if (quiet) { if (pl) sfx.track(null); } else if (!pl && this.phase === 'dead' && (this.wait || 0) > 1.6 && !this.hd && this.t - (this.orgT ?? -60) > 70) { this.orgT = this.t; sfx.track('organ', .2, 6); }
   }
   punchy() { this.stop = .045; this.punch = .18; this.shake = Math.max(this.shake || 0, .16); }
   prac() { const e = $('prac'), S = this.shots, m = S.filter(s => s.m).length; e.hidden = false; e.innerHTML = `${chart(S.slice(-60))}<b>${this.streak || 0} in a row</b><span>${m}/${S.length} made, best ${this.best || 0}</span>`; }
@@ -411,7 +409,7 @@ export class Match {
   update(dt0) {
     this.cast?.tick(this);
     if (this.rp !== undefined) return this.replay(dt0); if (this.stop > 0) { this.stop -= dt0; this.cam(dt0); return; } let dt = dt0; if (this.slow > 0) { this.slow -= dt0; dt *= .35; } this.t += dt; this.pt += dt; const o = this.o;
-    if (this.io || this.hd) { const k = this.io ? 'io' : 'hd', q = this[k]; this.boxed(dt0); if (!q.update(dt0)) { q.end(); if (k === 'hd') sfx.track(null); this[k] = null; if (k === 'io') this.pt = 9; } return; }
+    if (this.io || this.hd) { const k = this.io ? 'io' : 'hd', q = this[k]; this.boxed(dt0); if (!q.update(dt0)) { q.end(); if (k === 'hd') sfx.music(null); this[k] = null; if (k === 'io') this.pt = 9; } return; }
     if (this.phase === 'half') { this.show.update(dt0); this.court.update(dt0); return; }
     if (this.phase === 'intro' && (this.pt > (o.practice || o.demo ? .1 : 4) || this.pt > .5 && input.c[0].q.some(e => e.t === 'shoot'))) { for (const p of this.ps) if (p.wk) { p.wk = 0; const v = p.b.body.position; p.b.toWorld(tmp.set(v.x, 0, v.z), p.pos); p.pos.y = 0; } this.phase = 'check'; this.pt = 0; if (!o.practice) hud.say(this.two ? this.h.src.name + ' has the ball' : this.o.coached ? 'Check ball' : 'Your ball', 900); }
     if (this.tip && this.phase === 'check' && this.pt > .5) { this.phase = 'tip'; this.pt = 0; } if (this.phase === 'tip') this.tipping(dt); if (this.phase === 'ft') this.shooting(dt); for (const tm of [0, 1]) if (this.tbT[tm] > 0 && (this.tbT[tm] -= dt) <= 0) this.tb[tm] = 0;
@@ -431,7 +429,7 @@ export class Match {
     this.house(dt); this.sitting(dt); ballShadow(this.bsh, this.ball.position); this.drawPlays(dt); this.court.update(dt); this.cam(dt0);
   }
   boxed(dt) { this.sitting(dt); this.court.update(dt); }
-  huddle(line) { const go = this.huddle0(line); if (go && this.o.kind !== 'street') sfx.track('anthem', .32); return go; }
+  huddle(line) { const go = this.huddle0(line); if (go && this.o.kind !== 'street') sfx.music('show'); return go; }
   huddle0(line) { return !!cfg.scenes && !!this.set && !!this.staff[0] && !this.hd && (this.speed || 1) < 3 && (this.hd = new Huddle(this, line), true); }
   lost(why) { hud.call(why); sfx.whistle(); this.h.s.to++; const at = this.spotIn(this.h); this.staffMood(this.off, 'mad'); this.dead(1 - this.off, at, 1); this.ev(EV.clock, { tm: this.off, why }); }
   timeout() { if (!this.tos || this.phase !== 'live' || this.off !== 0) return false; this.tos--; this.ps.forEach(p => { if (!p.tm) p.stam = 100; }); this.boost = 20; hud.call('Timeout'); sfx.whistle(); this.phase = 'dead'; this.pt = 0; this.next = 0; this.inbAt = this.full ? { x: -1, z: this.h ? clamp(this.h.pos.z, 3, FULL - 3) : LEN } : { x: -1, z: 6 }; this.huddle(); return true; }

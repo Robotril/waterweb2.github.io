@@ -1,4 +1,4 @@
-# cut.py <gen>: raw/<gen>.mp3 + raw/<gen>.json {voice,tag,rows:[[category,text]]} -> clips/<gen>_<n>.mp3, clips/<gen>.json
+# cut.py <gen>: raw/<gen>.mp3 + raw/<gen>.json {voice,tag,rows:[[category,text]]} -> clips/<gen>_<n>.mp3, clips/<gen>.json. hq in the json keeps the full sound (used for the player, who is heard up close)
 # A local recognizer lines the known words up with the audio, each cut lands in the quietest spot between two lines, and each clip is matched for loudness.
 import sys,json,re,subprocess,os,numpy as np
 from pocketsphinx import Decoder
@@ -34,7 +34,7 @@ def main(g):
         if not len(on): print('  ',g,n,'EMPTY',T[n]);R.append([P['voice'],P['rows'][n][0],T[n],0,0]);bad+=1;continue
         a,b=a+max(0,on[0]*H/SR-.03),min(b,a+on[-1]*H/SR+.08);c=x[int(a*SR):int(b*SR)]
         v=np.sqrt(np.mean(c[np.abs(c)>.01]**2));gain=min(.115/v,.89/np.abs(c).max());o=f'{W}/clips/{g}_{n}.mp3'
-        subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{a:.3f}','-to',f'{b:.3f}','-i',src,'-ac','1','-ar','24000','-af',f'volume={gain:.3f},afade=t=in:d=0.012,afade=t=out:st={b-a-.04:.3f}:d=0.04','-c:a','libmp3lame','-b:a','40k','-write_xing','0','-id3v2_version','0',o])
+        hz,br=('44100','96k') if P.get('hq') else ('24000','40k');subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{a:.3f}','-to',f'{b:.3f}','-i',src,'-ac','1','-ar',hz,'-af',f'volume={gain:.3f},afade=t=in:d=0.012,afade=t=out:st={b-a-.04:.3f}:d=0.04','-c:a','libmp3lame','-b:a',br,'-write_xing','0','-id3v2_version','0',o])
         q=(b-a)/max(3,len(T[n]))/rate;edge=le[max(0,int(cuts[n]*SR/H)-2):int(cuts[n]*SR/H)+3].mean()
         f=[] if .4<q<2.4 else [f'len x{q:.1f}']
         if n and edge>np.log(.02): f.append(f'loud join {np.exp(edge):.3f}')

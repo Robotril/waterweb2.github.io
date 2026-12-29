@@ -41,7 +41,7 @@ export const sign = (text, bg, fg, w, h, x, y, z, parent) => {
 };
 
 // ---------- settings ----------
-export const cfg = { sound: 1, music: 1, diff: 1, len: 120, lock: 0, camera: 0, shake: 1, cast: 0, meter: 1, kit: 0, periods: 4, full: 1, shot: 24, talk: 1, vol: 90, chat: 1, tv: 0, scenes: 1, gfx: 0, mvol: 100 }; // periods: 2 halves or 4 quarters, len: seconds in each. talk: commentary, vol: its volume, chat: how much, tv: which crew
+export const cfg = { sound: 1, music: 1, diff: 1, len: 120, lock: 0, camera: 0, shake: 1, cast: 0, meter: 1, kit: 0, periods: 4, full: 1, shot: 24, talk: 1, vol: 90, chat: 1, tv: 0, scenes: 1, gfx: 0, mvol: 100, trk: 0 }; // periods: 2 halves or 4 quarters, len: seconds in each. talk: commentary, vol: its volume, chat: how much, tv: which crew, trk: which soundtrack
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('bd-cfg') || '{}')); if (!cfg.v5) { cfg.v5 = 1; if (cfg.shot === 14) cfg.shot = 24; } } catch { }
 export const pace = () => cfg.len * cfg.periods / 120, long = () => Math.max(1, pace() / 4); // game length against the standard two minutes; long() is how much to scale stat targets by
 export const saveCfg = () => { try { localStorage.setItem('bd-cfg', JSON.stringify(cfg)); } catch { } };
@@ -168,45 +168,43 @@ export function bindPad(root, i) {
 
 // ---------- sound: the crowd and the building's music are recordings, the ball and the rim are synthesised ----------
 const clips = {}, SETS = { crowd: ['bed', 'hot', 'roar', 'cheer', 'cheer2', 'groan', 'boo', 'clap', 'defense', 'ref'], tunes: ['organ', 'anthem'] };
-// background music: original loops, always on. The middle of each file loops; the ends repeat it so the join is silent. [file, seconds]
-const PLAY = { menu: [['menu1', 44.651], ['menu2', 41.739]], game: [['game1', 40.563], ['game2', 36.923], ['game3', 38.919]] }; let bgm = null, musG, musD, turnN = Math.floor(Math.random() * 6);
-const clip = n => clips[n] ??= fetch(`audio/${n}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => clips[n] = b).catch(() => clips[n] = 'fail');
+// background music: original loops, always on. The middle of each file loops; the ends repeat it so the join is silent. [file, seconds, lead-in]
+const PLAY = { menu: [['menu1', 44.651], ['menu2', 41.739]], game: [['game1', 40.563], ['game2', 36.923], ['game3', 38.919]], show: [['anthem']], parade: [['organ']] }; let bgm = null, musG, musD, turnN = Math.floor(Math.random() * 6);
+export const TRACKS = [['', 'Shuffle, all the hip-hop'], ['menu1', 'Hip-hop: Late Bus Home', 44.651], ['game1', 'Hip-hop: Full Court', 40.563], ['game3', 'Hip-hop: Fourth Quarter', 38.919], ['jazz1', 'Jazz: After Hours', 62.594], ['jazz2', 'Jazz: Sunday Run', 41.381]]; // what Settings offers
+const raw = {}, grab = n => raw[n] ??= fetch(`audio/${n}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); });
+const clip = n => clips[n] ??= grab(n).then(b => ac.decodeAudioData(b)).then(b => { delete raw[n]; return clips[n] = b; }).catch(() => { delete raw[n]; clips[n] = 'fail'; setTimeout(() => { if (clips[n] === 'fail') delete clips[n]; }, 5000); }); // a file that did not load is asked for again
+const first = () => TRACKS[cfg.trk]?.[0] || PLAY.menu[turnN % 2][0]; if (cfg.music && cfg.sound) grab(first()).catch(() => { delete raw[first()]; }); // on its way before the first tap, so the music starts with it
 const has = n => clips[n] instanceof AudioBuffer;
-let ac, out, dip, vbus, crowdG, room, bedG, hotG, chantG, trackG, trackS, chantS, noiseBuf;
+let ac, out, dip, vbus, crowdG, room, bedG, hotG, chantG, chantS, noiseBuf;
 export const sfx = {
   init() {
-    if (ac) { ac.state === 'suspended' && ac.resume().catch(() => { }); return; }
+    if (ac) { wake(); return; }
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
     out = ac.createGain(); out.gain.value = cfg.sound ? .5 : 0; out.connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }; dip = ac.createBiquadFilter(); dip.type = 'peaking'; dip.frequency.value = 1900; dip.Q.value = .6; dip.gain.value = 0; dip.connect(out); room = G(.85, dip); vbus = G(1.25, ac.destination); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -20; cp.ratio.value = 4; cp.attack.value = .004; cp.release.value = .16; vbus.disconnect(); vbus.connect(cp); cp.connect(ac.destination); crowdG = G(0, room); bedG = G(1, crowdG); hotG = G(0, crowdG); chantG = G(0, room); trackG = G(0, room);
+    const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }; dip = ac.createBiquadFilter(); dip.type = 'peaking'; dip.frequency.value = 1900; dip.Q.value = .6; dip.gain.value = 0; dip.connect(out); room = G(.85, dip); vbus = G(1.25, ac.destination); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -20; cp.ratio.value = 4; cp.attack.value = .004; cp.release.value = .16; vbus.disconnect(); vbus.connect(cp); cp.connect(ac.destination); crowdG = G(0, room); bedG = G(1, crowdG); hotG = G(0, crowdG); chantG = G(0, room);
     for (const [n, g] of [['bed', bedG], ['hot', hotG]]) Promise.resolve(clip(n)).then(() => { if (!has(n)) return; const s = ac.createBufferSource(); s.buffer = clips[n]; s.loop = true; s.connect(g); s.start(); });
-    musD = ac.createBiquadFilter(); musD.type = 'peaking'; musD.frequency.value = 1700; musD.Q.value = .5; musD.gain.value = 0; musG = G(0, musD); musD.connect(ac.destination); PLAY.menu.forEach(x => clip(x[0])); setInterval(() => this.keepOn(), 250);
+    musD = ac.createBiquadFilter(); musD.type = 'peaking'; musD.frequency.value = 1700; musD.Q.value = .5; musD.gain.value = 0; musG = G(0, musD); musD.connect(ac.destination); clip(first()); this.keepOn(); setInterval(() => this.keepOn(), 250); ac.onstatechange = wake;
     SETS.crowd.forEach(clip); SETS.tunes.forEach(clip);
-    if (this.later) { const t = this.later; this.later = null; this.music(t); }
   },
   get ctx() { return ac; }, // voice.js plays through the same audio context
   under(v) { if (!ac || this.q || this.low === v) return; this.low = v; room.gain.cancelScheduledValues(ac.currentTime); room.gain.setTargetAtTime(v ? .58 : .85, ac.currentTime, .18); dip.gain.cancelScheduledValues(ac.currentTime); dip.gain.setTargetAtTime(v ? -6 : 0, ac.currentTime, .18); }, // the building drops a little while someone talks
   heat(x) { if (!ac || this.q || Math.abs((this.hx ?? -1) - x) < .02) return; this.hx = x; hotG.gain.setTargetAtTime(Math.sin(x * 1.57) * 1.1, ac.currentTime, .7); bedG.gain.setTargetAtTime(Math.cos(x * 1.57) * .5 + .5, ac.currentTime, .7); }, // 0 a quiet building, 1 everyone on their feet
-  keepOn() { // decides what should be playing right now, so no screen can forget to start the music
-    const m = mode, live = m?.ps && !m.done && !m.o.demo && !m.o.practice, kind = live || m?.rack !== undefined ? 'game' : 'menu', t = ac.currentTime, other = trackS, on = cfg.sound && cfg.music && !document.hidden;
-    const lv = !on || other ? 0 : (kind === 'menu' ? .55 : paused ? .3 : chantS && t < chantS.end ? .3 : m.phase === 'ft' ? .42 : .66) * (this.low ? .78 : 1) * cfg.mvol / 100; if (this.mlv !== lv) { this.mlv = lv; musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(lv, t, other ? .25 : .5); musD.gain.cancelScheduledValues(t); musD.gain.setTargetAtTime(this.low ? -5 : 0, t, .2); }
-    if (!on || bgm?.kind === kind && t < bgm.next) return; const L = PLAY[kind], [n, len] = L[turnN % L.length]; if (!has(n)) { if (clips[n] === 'fail') turnN++; else clip(n); return; } turnN++; if (kind === 'game') clip(L[turnN % L.length][0]);
-    if (bgm) { bgm.g.gain.setTargetAtTime(0, t, .5); bgm.s.stop(t + 3); } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = clips[n]; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + len; g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(1, t + .8); s.connect(g).connect(musG); s.start(0, .15); bgm = { kind, s, g, name: n, next: t + len * (kind === 'menu' ? 3 : 4) };
+  keepOn() { if (!ac) return; // decides what should be playing right now, so no screen can forget to start the music. What is playing only stops once the next one is ready to take over
+    wake(); const m = mode, live = m?.ps && !m.done && !m.o.demo && !m.o.practice, on = cfg.sound && cfg.music && !document.hidden, court = live || m?.rack !== undefined, mine = TRACKS[cfg.trk]?.[0] && TRACKS[cfg.trk], kind = mine ? 'mine' : this.want || (court ? 'game' : 'menu'), t = ac.currentTime;
+    const lv = !on ? 0 : (!court ? .55 : paused ? .4 : chantS && t < chantS.end ? .4 : m.phase === 'ft' ? .45 : .66) * (this.low ? .78 : 1) * cfg.mvol / 100; if (this.mlv !== lv) { this.mlv = lv; musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(lv, t, .4); musD.gain.cancelScheduledValues(t); musD.gain.setTargetAtTime(this.low ? -5 : 0, t, .2); }
+    if (!on || bgm && (mine ? bgm.name === mine[0] : bgm.kind === kind && t < bgm.next)) return; const L = mine ? [[mine[0], mine[2]]] : PLAY[kind], [n, len] = L[turnN % L.length]; if (!has(n)) { if (clips[n] === 'fail') turnN++; else clip(n); return; } if (n === bgm?.name) { bgm.kind = kind; bgm.next = t + 120; return; } if (L.length > 1) { turnN++; clip(L[turnN % L.length][0]); }
+    if (bgm) { const o = bgm; o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0, t + .15, .4); o.s.stop(t + 3); } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = clips[n]; s.loop = true; if (len) { s.loopStart = .15; s.loopEnd = .15 + len; } g.gain.setValueAtTime(bgm ? .001 : .4, t); g.gain.linearRampToValueAtTime(1, t + .5); s.connect(g).connect(musG); s.start(0, len ? .15 : 0); bgm = { kind, s, g, name: n, next: L.length > 1 ? t + len * (kind === 'menu' ? 3 : 4) : Infinity };
   },
   get bg() { return bgm && this.mlv > 0 ? bgm.name : null; },
   shot(n, v = 1, rate = 1) { if (!ac || this.q || !has(n) || !(this.base > .01)) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = clips[n]; s.playbackRate.value = rate * rnd(.96, 1.05); g.gain.value = v; s.connect(g).connect(room); s.start(); },
   crowd(kind, v = .5) { const n = kind === 'cheer' ? pick(['cheer', 'cheer2']) : kind; this.shot(n, v * 1.25); },
-  arena(kind, loud) { this.setCrowd(kind === 'street' ? .045 : .1 * (.75 + loud * .4)); this.heat(kind === 'street' ? .05 : .2); this.track(null); this.unchant(.1); },
+  arena(kind, loud) { this.setCrowd(kind === 'street' ? .045 : .1 * (.75 + loud * .4)); this.heat(kind === 'street' ? .05 : .2); this.want = null; this.unchant(.1); },
   chant(kind, sec = 8) { const n = { d: 'defense', ref: 'ref', go: 'clap' }[kind]; if (!ac || this.q || !has(n)) return false; this.unchant(.2); const s = chantS = ac.createBufferSource(); s.kind = kind; s.buffer = clips[n]; s.loop = true; const t = ac.currentTime; chantG.gain.cancelScheduledValues(t); chantG.gain.setValueAtTime(.001, t); chantG.gain.linearRampToValueAtTime({ d: .85, ref: .95, go: .8 }[kind], t + .7); chantG.gain.setTargetAtTime(0, t + sec, .5); s.connect(chantG); s.start(); s.stop(t + sec + 3); s.end = t + sec; return true; }, // one section starts it, the building picks it up
   unchant(k = .5) { if (!chantS) return; const s = chantS; chantS = null; if (ac.currentTime > s.end) return; chantG.gain.cancelScheduledValues(ac.currentTime); chantG.gain.setTargetAtTime(0, ac.currentTime, k); try { s.stop(ac.currentTime + k * 5); } catch { } },
   get chanting() { return chantS && ac.currentTime < chantS.end ? chantS.kind : null; },
-  track(n, v = .3, sec) { // music over the building's speakers: dead balls, timeouts, a beat under the home team's possession
-    if (!ac || this.q) return; const t = ac.currentTime; if (trackS) { const s = trackS, g = s.g; trackS = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .25); try { s.stop(t + 1.5); } catch { } } if (!n || !cfg.music || !has(n)) return;
-    const s = trackS = ac.createBufferSource(); s.g = ac.createGain(); s.g.connect(room); s.buffer = clips[n]; s.loop = true; s.g.gain.setValueAtTime(.001, t); s.g.gain.linearRampToValueAtTime(v, t + .35); s.connect(s.g); s.start(0, this.at?.[n] || 0); s.name = n; if (sec) { s.g.gain.setTargetAtTime(0, t + sec, .4); s.stop(t + sec + 2); s.onended = () => { if (trackS === s) trackS = null; }; } },
   get voices() { return vbus; }, // everyone who speaks goes through here, so they sit on top of the crowd
   get nodes() { return { ac, out, room, mus: musD }; },
-  get playing() { return trackS?.name || null; },
   mute() { if (out) out.gain.value = cfg.sound ? .5 : 0; },
   q: 0, // set while the attract game runs behind the main screen, so it stays silent
   tone(f, d = .1, type = 'sine', v = .3, to, at = 0) {
@@ -230,7 +228,10 @@ export const sfx = {
   click() { this.tone(520, .06, 'triangle', .15, 760); }, coin() { this.tone(988, .08, 'square', .08); this.tone(1319, .25, 'square', .08, 0, .08); }, swat() { this.noise(.12, 900, .7); },
   duck() { if (!ac || this.q) return; const g = crowdG.gain, t = ac.currentTime, b = (this.base || 0) * 9; g.cancelScheduledValues(t); g.setTargetAtTime(b * .5, t, .05); g.setTargetAtTime(b, t + .5, .5); }, // the breath before a big shot drops
   cheer(v = .35) { const t = this.now; if (t - (this.chAt ?? -9) < .5 && v <= this.chV) return; this.chAt = t; this.chV = v; if (v > .34) this.shot('roar', Math.min(1.2, v * 2.6)); this.shot(pick(['cheer', 'cheer2']), Math.min(1, .25 + v * 1.7)); },
-  setCrowd(b) { if (this.q) return; this.base = b; if (!b) { this.track(null); this.unchant(.2); } if (crowdG) { crowdG.gain.cancelScheduledValues(ac.currentTime); crowdG.gain.setTargetAtTime(b * 9, ac.currentTime, .4); } },
-  music(t) { if (this.q) return; const n = { show: 'anthem', parade: 'organ' }[t]; this.want = n && t; if (!ac) { this.later = t; return; } if (n && !has(n)) { Promise.resolve(clips[n]).then(() => this.want === t && this.music(t)); return; } if (n && this.playing === n) return; this.track(n || null, { show: .5, parade: .42 }[t]); }, get now() { return ac ? ac.currentTime : 0; }
+  setCrowd(b) { if (this.q) return; this.base = b; if (!b) this.unchant(.2); if (crowdG) { crowdG.gain.cancelScheduledValues(ac.currentTime); crowdG.gain.setTargetAtTime(b * 9, ac.currentTime, .4); } },
+  music(t) { if (this.q) return; this.want = PLAY[t] && !['menu', 'game'].includes(t) ? t : null; if (ac) this.keepOn(); }, // a scene may ask for its own piece ('show', 'parade'); everything else gets the soundtrack
+  get now() { return ac ? ac.currentTime : 0; }
 };
-document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume().catch(() => { }); }); // silent in the background, back when you return
+// silent in the background, back when you return. Phones also stop the sound for calls, alarms and other apps; any tap or the next tick starts it again
+const wake = () => { if (ac && ac.state !== 'running' && ac.state !== 'closed' && !document.hidden) ac.resume().catch(() => { }); };
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : wake(); }); for (const e of ['focus', 'pageshow', 'pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, wake, { passive: true, capture: true });
