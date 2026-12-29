@@ -86,7 +86,7 @@ export class Caster {
     if (this.hold) { if (voice.audible && !(voice.ready(this.crew.a) && voice.ready(this.crew.b)) && t - this.t0 < 9) return; const h = this.hold; this.hold = null; if (!this.cur) return this.begin(h); }
     if (c) { if (t < c.until) return; if (c.yield && (c.hard || !HANG.has(LINES[c.seq[c.i]][1])) && this.next && t < this.next.exp + 1) { if (!c.hard) this.shelve(c, 1); this.cur = null; const n = this.next; this.next = null; if (n.shock) n.seq = [...this.jolt(LINES[n.seq[0]][0], n.from), ...n.seq]; return this.begin(n); } c.yield = c.hard = 0; if (++c.i < c.seq.length) return this.speak(); this.cur = null; this.quietAt = t; this.lastSp = LINES[c.seq.at(-1)][0]; sfx.under(false); hud.caption(null); if (c.then) c.then(); return; }
     if (this.next) { const n = this.next; this.next = null; if (t < n.exp) return this.begin(n); }
-    if (this.adj && t > this.adj.at && m?.phase === 'live') { const a = this.adj; this.adj = null; if (m.dtac[a.tm] !== 'press') { m.dtac[a.tm] = 'press'; m.staffMood(a.tm, 'mad'); if (this.say(5, [this.B('adjust')], 'adjust')) return; } }
+    if (this.adj && t > this.adj.at && m?.phase === 'live') { const a = this.adj; this.adj = null; if (!['press', 'half'].includes(m.dtac[a.tm]) && !(a.tm === 0 && m.dset)) { m.setD(a.tm, rnd() < .5 ? 'press' : 'half'); m.staffMood(a.tm, 'mad'); if (this.say(5, [this.B('adjust')], 'adjust')) return; } }
     if (m) this.lull(t);
   }
   intro(k) { this.hold = { pr: 6, seq: k.flat().filter(i => i !== null && i !== undefined), i: 0 }; }

@@ -7,6 +7,8 @@ import { B } from './balance.js';
 import { EV, emit } from './events.js';
 import * as C from './league.js';
 import { mood, why, feel } from './life.js';
+import { placeStyle } from './defense.js';
+import { squadFor, proWeek, table } from './globe.js';
 
 const S = () => C.S, P = () => C.S.path;
 export const TIERS = ['Reserve', 'Rotation', 'Starter', 'Star'], KEYS4 = { Sharpshooter: ['three', 'mid', 'spd'], Slasher: ['fin', 'dnk', 'spd'], Playmaker: ['hnd', 'spd', 'mid'], 'Rim protector': ['def', 'reb', 'fin'], 'Two-way wing': ['def', 'three', 'fin'] };
@@ -23,7 +25,7 @@ export function offers(k) {
 export const expectRole = p => { const d = ovr(S().me.attr) - p.lv; return d > 7 ? 'Star' : d > 1 ? 'Starter' : d > -6 ? 'Rotation' : 'Reserve'; };
 const trustFor = r => ({ Reserve: 22, Rotation: 44, Starter: 63, Star: 82 }[r]);
 export function join(k, id, role, note) {
-  const c = placeOf(id), s = S(), old = s.path, riv = pick(PLACES[k].filter(p => p.id !== id)); const mates = Array.from({ length: 9 }, (_, i) => makePlayer(clamp(c.lv + 7 - i * 2.4 + rint(-3, 3), 25, 90), k === 'college' ? rint(18, 22) : rint(20, 31)));
+  const c = placeOf(id), s = S(), old = s.path, riv = pick(PLACES[k].filter(p => p.id !== id && p.lg === c.lg)); const mates = Array.from({ length: 9 }, (_, i) => makePlayer(clamp(c.lv + 7 - i * 2.4 + rint(-3, 3), 25, 90), k === 'college' ? rint(18, 22) : rint(20, 31)));
   // someone who plays your position competes for your minutes
   mates[1] = { ...makePlayer(clamp(ovr(s.me.attr) + rint(-1, 4), 25, 85), k === 'college' ? 20 : 25) }; while (mates[1].build !== s.me.build) { const q = makePlayer(ovr(mates[1].attr), mates[1].age); mates[1] = q; }
   s.path = { k, id, yr: old && old.id === id ? old.yr + 1 : 1, wk: 0, w: 0, l: 0, trust: trustFor(role), role, promised: role, mates, rival: riv.id, comp: mates[1].id, coach: old?.id === id ? old.coach : C.makeCoach(), sched: schedule(k, id, riv.id), st: zero(), stage: 'season', tour: null, prac: 1, story: {}, adapt: k === 'sea' ? (old?.k === 'sea' ? 60 : 30) : 100 };
@@ -31,10 +33,11 @@ export function join(k, id, role, note) {
   C.news(note || `${s.me.name} joins the ${c.city} ${c.name}.`); feel('morale', 5, `Joined the ${c.name}`); C.save();
 }
 const zero = () => ({ g: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, to: 0 });
-function schedule(k, id, riv) { const o = shuffle(PLACES[k].filter(p => p.id !== id).map(p => p.id)); const L = []; while (L.length < B.seasonGames) L.push(...o); const out = L.slice(0, B.seasonGames); if (!out.includes(riv)) out[5] = riv; return out; }
+function schedule(k, id, riv) { const lg = placeOf(id).lg, o = shuffle(PLACES[k].filter(p => p.id !== id && p.lg === lg).map(p => p.id)); const L = []; while (L.length < B.seasonGames) L.push(...o); const out = L.slice(0, B.seasonGames); if (!out.includes(riv)) out[5] = riv; return out; }
 // Opponents are rebuilt from a seed, so the same club has the same players all season without filling the save.
-export function squad(id) { const c = placeOf(id), s = S(); return seeded(C.hash(s.seed, s.season, id.charCodeAt(0) * 97 + +id.slice(1)), () => ({ ...c, players: Array.from({ length: 8 }, (_, i) => makePlayer(clamp(c.lv + 7 - i * 2.4 + rint(-4, 4), 25, 92), c.k === 'c' ? rint(18, 22) : rint(20, 33))), coach: C.makeCoach() })); }
-export const mySquad = () => { const p = P(), c = club(); return { ...c, players: [C.mePlayer(), ...p.mates.slice(0, 7)], coach: p.coach, tac: 'balanced', dtac: 'man' }; };
+export function squad(id) { const c = placeOf(id), s = S(), live = s.season > 0 && squadFor(id); if (live) return { ...c, ...live, dtac: dcall(c, live.coach) }; return seeded(C.hash(s.seed, s.season, id.charCodeAt(0) * 97 + +id.slice(1)), () => ({ ...c, players: Array.from({ length: 8 }, (_, i) => makePlayer(clamp(c.lv + 7 - i * 2.4 + rint(-4, 4), 25, 92), c.k === 'c' ? rint(18, 22) : rint(20, 33))), ...(k => ({ coach: k, dtac: dcall(c, k) }))(C.makeCoach()) })); }
+const dcall = (c, coach) => placeStyle(c.style) || coach?.ds?.[0] || 'man'; // a program known for something runs it, whoever is coaching
+export const mySquad = () => { const p = P(), c = club(); return { ...c, players: [C.mePlayer(), ...p.mates.slice(0, 7)], coach: p.coach, tac: 'balanced', dtac: p.dtac || dcall(c, p.coach) }; };
 
 // ---------- games ----------
 export const TOUR = { college: [['Conference semifinal', 58], ['Conference final', 61], ['National round of 16', 62], ['National semifinal', 65], ['National championship', 67]], dev: [['Playoff semifinal', 60], ['Development League Finals', 63]], sea: [['Domestic semifinal', 60], ['Domestic final', 63], ['International Cup final', 66]], indy: [['Showcase semifinal', 56], ['Showcase final', 60]] };
@@ -56,12 +59,12 @@ export function after(r) {
   const sp = 1 + (r.win ? 1 : 0) + (g >= 7 ? 1 : 0), cash = PAY(p), fans = Math.round((15 + Math.max(0, g) * 9 + (r.win ? 15 : 0)) * (.5 + c.rep / 80) * (n.lv >= B.strongOpp ? 1.5 : 1)); s.sp += sp; s.cash += cash; s.fans += fans; s.drills = 2; s.me.tired = clamp((s.me.tired || 0) + 7 * share() - (r.sim ? 2 : 0), 0, 70); s.log = [...(s.log || []), r.win ? 1 : 0].slice(-20); out.push(['Skill points', `+${sp}`], ['Fans', `+${fans}`]); if (cash) out.push(['Pay', `$${cash}`]);
   if (p.k === 'sea' && (p.stage === 'tour' || p.wk % 2)) { const far = opp.reg !== c.reg, d = B.travel.base + (far ? B.travel.far : 0); s.me.tired = clamp((s.me.tired || 0) + d, 0, 70); out.push(['Travel', `${far ? 'Long flight' : 'Road trip'} to ${opp.city}, fatigue +${d}`]); }
   scouting(g, n, out); C.news(r.win ? `${s.me.name} (${m.pts} pts, ${m.ast} ast, ${m.reb} reb) and ${c.name} beat ${opp.name} ${r.score.join('-')}.` : `${opp.name} beat ${c.name} ${r.score[1]}-${r.score[0]}.`); story(g, r, n, out);
-  const weeks = Math.ceil(s.sched.length / (B.seasonGames + 1)); for (let i = 0; i < weeks; i++) C.leagueNight();
+  emit(EV.pathgame, { r, o: opp, rd: p.stage === 'tour' ? n.name : '' }); for (let i = 0; i < 40 && s.phase === 'reg' && s.week < proWeek(); i++) C.leagueNight(); // the pro league keeps the same calendar
   if (p.stage === 'tour') { p.tour.log.push(r.win ? 1 : 0); if (!r.win) endTour(out, false); else if (p.tour.r + 1 >= p.tour.max) endTour(out, true); else { p.tour.r++; p.tour.opp = tourOpp(); out.push(['Next', TOUR[p.k][p.tour.r][0]]); } }
   else if (++p.wk >= p.sched.length) startTour(out);
   emit(EV.result, { r, opp: null, o: opp, m, g, path: 1, big: p.stage === 'tour', out }); C.save(); return out;
 }
-const PAY = p => p.k === 'college' ? 0 : Math.round(20 + club().lv * (p.k === 'sea' ? 2.2 : p.k === 'dev' ? 1 : .4)), tourOpp = () => { const p = P(), L = [...PLACES[p.k]].filter(x => x.id !== p.id).sort((a, b) => b.lv - a.lv); return p.k === 'college' && p.tour.r >= 2 ? L[Math.min(L.length - 1, 4 - p.tour.r + rint(0, 1))].id : pick(L.slice(0, 5)).id; };
+const PAY = p => p.k === 'college' ? 0 : Math.round(20 + club().lv * (p.k === 'sea' ? 2.2 : p.k === 'dev' ? 1 : .4)), tourOpp = () => { const p = P(), L = [...PLACES[p.k]].filter(x => x.id !== p.id).sort((a, b) => b.lv - a.lv), lg = club().lg; if (p.k === 'sea') { const D = p.tour.r < 2 ? table(S().world?.ul || 'cfd').map(t => placeOf(t.r)).filter(x => x.id !== p.id && x.lg === lg) : L.filter(x => x.lg !== lg); return pick(D.length ? D.slice(0, p.tour.r < 2 ? 3 : 5) : L.slice(0, 5)).id; } return p.k === 'college' && p.tour.r >= 2 ? L[Math.min(L.length - 1, 4 - p.tour.r + rint(0, 1))].id : pick(L.slice(0, 5)).id; };
 function startTour(out) { // who gets in depends on the record; college teams need a great year or a conference title to go national
   const p = P(), ok = p.w >= (p.k === 'indy' ? 3 : 4); if (!ok) { out.push(['Postseason', `${p.w}-${p.l} wasn't enough to qualify`]); return finish(out); } p.stage = 'tour'; p.tour = { r: 0, log: [], max: p.k === 'college' ? 5 : p.k === 'sea' ? (club().comp >= 70 ? 3 : 2) : 2 }; p.tour.opp = tourOpp(); out.push(['Postseason', `You're in: ${TOUR[p.k][0][0].toLowerCase()}`]);
 }
@@ -72,6 +75,7 @@ function endTour(out, won) {
 const trophy = t => { const s = S(), n = `Season ${s.season} ${t}`; if (!s.trophies.includes(n)) { s.trophies.push(n); s.me.aw.push(`S${s.season} ${t}`); } };
 function finish(out) { // the season is over: hand out awards, let the pro league finish its year
   const s = S(), p = P(), a = avgG(s.gl.filter(x => x.s === s.season)); p.stage = 'done'; if (a >= 8.5) trophy({ college: 'All-American', dev: 'Development League MVP', sea: 'League MVP', indy: 'Showcase MVP' }[p.k]); else if (a >= 6.8) trophy({ college: 'All-Conference', dev: 'All-Development League', sea: 'All-League', indy: 'Showcase standout' }[p.k]);
+  if (p.st.g > 3 && (p.st.stl + p.st.blk) / p.st.g / long() / (.35 + share() * .65) >= 1.1 && s.me.attr.def >= 52) trophy(`All-Defensive team, ${KIND[p.k].toLowerCase()}`);
   (s.pathlog ??= []).push({ s: s.season, k: p.k, n: `${club().city} ${club().name}`, w: p.w, l: p.l, st: { ...p.st }, a: +a.toFixed(1) }); if (s.pathlog.length > 8) s.pathlog.shift(); const c = s.career; (s.careers ??= {})[p.k] = 1; C.leagueToEnd(); out.push(['Season over', 'Time to talk about what comes next']);
 }
 const avgG = L => L.length ? L.reduce((a, x) => a + x.g, 0) / L.length : 0;

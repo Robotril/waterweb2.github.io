@@ -41,7 +41,7 @@ export const sign = (text, bg, fg, w, h, x, y, z, parent) => {
 };
 
 // ---------- settings ----------
-export const cfg = { sound: 1, music: 1, diff: 1, len: 120, lock: 0, camera: 0, shake: 1, cast: 0, meter: 1, kit: 0, periods: 4, full: 1, shot: 24, talk: 1, vol: 90, chat: 1, tv: 0, scenes: 1, gfx: 0, mvol: 100, trk: 0 }; // periods: 2 halves or 4 quarters, len: seconds in each. talk: commentary, vol: its volume, chat: how much, tv: which crew, trk: which soundtrack
+export const cfg = { sound: 1, music: 1, diff: 1, len: 120, lock: 0, camera: 0, shake: 1, cast: 0, meter: 1, kit: 0, periods: 4, full: 1, shot: 24, talk: 1, vol: 90, chat: 1, tv: 0, scenes: 1, gfx: 0, mvol: 100, trk: 0, dhelp: 1, dmark: 1 }; // periods: 2 halves or 4 quarters, len: seconds in each. talk: commentary, vol: its volume, chat: how much, tv: which crew, trk: which soundtrack
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('bd-cfg') || '{}')); if (!cfg.v5) { cfg.v5 = 1; if (cfg.shot === 14) cfg.shot = 24; } } catch { }
 export const pace = () => cfg.len * cfg.periods / 120, long = () => Math.max(1, pace() / 4); // game length against the standard two minutes; long() is how much to scale stat targets by
 export const saveCfg = () => { try { localStorage.setItem('bd-cfg', JSON.stringify(cfg)); } catch { } };
