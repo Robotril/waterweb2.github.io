@@ -1,5 +1,6 @@
 // Renderer, mode switching, input, sound and small helpers.
 import * as THREE from 'three';
+import * as gfx from './gfx.js';
 export { THREE };
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 let R = Math.random; // swapped for a repeatable generator while the league simulates
@@ -40,20 +41,22 @@ export const sign = (text, bg, fg, w, h, x, y, z, parent) => {
 };
 
 // ---------- settings ----------
-export const cfg = { sound: 1, music: 1, diff: 1, len: 120, lock: 0, camera: 0, shake: 1, cast: 0, meter: 1, kit: 0, periods: 4, full: 1, shot: 24, talk: 1, vol: 90, chat: 1, tv: 0, scenes: 1 }; // periods: 2 halves or 4 quarters, len: seconds in each. talk: commentary, vol: its volume, chat: how much, tv: which crew
+export const cfg = { sound: 1, music: 1, diff: 1, len: 120, lock: 0, camera: 0, shake: 1, cast: 0, meter: 1, kit: 0, periods: 4, full: 1, shot: 24, talk: 1, vol: 90, chat: 1, tv: 0, scenes: 1, gfx: 0, mvol: 100 }; // periods: 2 halves or 4 quarters, len: seconds in each. talk: commentary, vol: its volume, chat: how much, tv: which crew
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('bd-cfg') || '{}')); if (!cfg.v5) { cfg.v5 = 1; if (cfg.shot === 14) cfg.shot = 24; } } catch { }
 export const pace = () => cfg.len * cfg.periods / 120, long = () => Math.max(1, pace() / 4); // game length against the standard two minutes; long() is how much to scale stat targets by
 export const saveCfg = () => { try { localStorage.setItem('bd-cfg', JSON.stringify(cfg)); } catch { } };
 
 // ---------- renderer and modes ----------
+export const applyGfx = () => gfx.setLevel(cfg.gfx === 3 ? 0 : cfg.gfx === 2 ? 1 : 2); applyGfx(); // 0 automatic, 1 high, 2 medium, 3 low
 export const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+gfx.setup(renderer); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 let ratio = Math.min(devicePixelRatio || 1, 2), mode = null, paused = false;
+export const seg = { k: 1 }; // how finely round shapes are cut: 1 for close-ups, less for ten players on a court
 export const view = { w: 1, h: 1, tall: false };
 function fit() {
   view.w = innerWidth || 1; view.h = innerHeight || 1; view.tall = view.h > view.w;
-  renderer.setPixelRatio(ratio); renderer.setSize(view.w, view.h, false);
-  if (mode) { mode.camera.aspect = view.w / view.h; mode.camera.updateProjectionMatrix(); renderer.render(mode.scene, mode.camera); }
+  renderer.setPixelRatio(ratio); renderer.setSize(view.w, view.h, false); gfx.size(view.w * ratio, view.h * ratio);
+  if (mode) { mode.camera.aspect = view.w / view.h; mode.camera.updateProjectionMatrix(); gfx.draw(mode); }
 }
 addEventListener('resize', fit);
 export function setMode(m) {
@@ -63,7 +66,7 @@ export function setMode(m) {
 export const getMode = () => mode;
 export const setPaused = v => { paused = v; input.clear(); };
 export const isPaused = () => paused;
-export function newScene(sky, { sun = 2.4, hemi = 1.9, ground = 0x8a7466, sunPos = [7, 16, 12], span = 13, shadow = true, fog } = {}) {
+export function newScene(sky, { sun = 2.7, hemi = 1.55, ground = 0x8a7466, sunPos = [7, 16, 12], span = 13, shadow = true, fog } = {}) {
   const s = new THREE.Scene(); s.background = new THREE.Color(sky);
   if (fog) s.fog = new THREE.Fog(sky, fog[0], fog[1]);
   s.add(new THREE.HemisphereLight(0xffffff, ground, hemi));
@@ -77,10 +80,11 @@ export function step(dt) { input.poll(); const m = mode; for (let i = 0; i < (m?
 function loop(t) {
   requestAnimationFrame(loop);
   const real = (t - last) / 1000; last = t; if (!mode) return;
-  step(Math.min(real, .05)); renderer.render(mode.scene, mode.camera);
+  step(Math.min(real, .05)); gfx.draw(mode);
   if (++frames > 60 && real < .5) { // drop resolution if the device can't keep up
     slow = damp(slow, real > .026 ? 1 : 0, 1, real);
-    if (slow > .8 && ratio > .8) { ratio = Math.max(.75, ratio * .8); slow = 0; fit(); }
+    if (slow > .8 && !cfg.gfx && gfx.getLevel() > 0) { gfx.setLevel(gfx.getLevel() - 1); slow = 0; frames = 0; }
+    else if (slow > .8 && ratio > .8) { ratio = Math.max(.75, ratio * .8); slow = 0; fit(); }
   }
 }
 export const startLoop = () => requestAnimationFrame(t => { last = t; loop(t); });
@@ -163,24 +167,34 @@ export function bindPad(root, i) {
 }
 
 // ---------- sound: the crowd and the building's music are recordings, the ball and the rim are synthesised ----------
-const clips = {}, SETS = { crowd: ['bed', 'hot', 'roar', 'cheer', 'cheer2', 'groan', 'boo', 'clap', 'defense', 'ref'], tunes: ['beat', 'organ', 'anthem'] };
+const clips = {}, SETS = { crowd: ['bed', 'hot', 'roar', 'cheer', 'cheer2', 'groan', 'boo', 'clap', 'defense', 'ref'], tunes: ['organ', 'anthem'] };
+// background music: original loops, always on. The middle of each file loops; the ends repeat it so the join is silent. [file, seconds]
+const PLAY = { menu: [['menu1', 44.651], ['menu2', 41.739]], game: [['game1', 40.563], ['game2', 36.923], ['game3', 38.919]] }; let bgm = null, musG, musD, turnN = Math.floor(Math.random() * 6);
 const clip = n => clips[n] ??= fetch(`audio/${n}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => clips[n] = b).catch(() => clips[n] = 'fail');
 const has = n => clips[n] instanceof AudioBuffer;
-let ac, out, dip, vbus, crowdG, room, bedG, hotG, chantG, trackG, trackS, chantS, noiseBuf, beatT = 0, beatN = 0, tune = null;
+let ac, out, dip, vbus, crowdG, room, bedG, hotG, chantG, trackG, trackS, chantS, noiseBuf;
 export const sfx = {
   init() {
     if (ac) { ac.state === 'suspended' && ac.resume().catch(() => { }); return; }
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
     out = ac.createGain(); out.gain.value = cfg.sound ? .5 : 0; out.connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }; dip = ac.createBiquadFilter(); dip.type = 'peaking'; dip.frequency.value = 1900; dip.Q.value = .6; dip.gain.value = 0; dip.connect(out); room = G(1, dip); vbus = G(1.25, ac.destination); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -20; cp.ratio.value = 4; cp.attack.value = .004; cp.release.value = .16; vbus.disconnect(); vbus.connect(cp); cp.connect(ac.destination); crowdG = G(0, room); bedG = G(1, crowdG); hotG = G(0, crowdG); chantG = G(0, room); trackG = G(0, room);
+    const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }; dip = ac.createBiquadFilter(); dip.type = 'peaking'; dip.frequency.value = 1900; dip.Q.value = .6; dip.gain.value = 0; dip.connect(out); room = G(.85, dip); vbus = G(1.25, ac.destination); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -20; cp.ratio.value = 4; cp.attack.value = .004; cp.release.value = .16; vbus.disconnect(); vbus.connect(cp); cp.connect(ac.destination); crowdG = G(0, room); bedG = G(1, crowdG); hotG = G(0, crowdG); chantG = G(0, room); trackG = G(0, room);
     for (const [n, g] of [['bed', bedG], ['hot', hotG]]) Promise.resolve(clip(n)).then(() => { if (!has(n)) return; const s = ac.createBufferSource(); s.buffer = clips[n]; s.loop = true; s.connect(g); s.start(); });
+    musD = ac.createBiquadFilter(); musD.type = 'peaking'; musD.frequency.value = 1700; musD.Q.value = .5; musD.gain.value = 0; musG = G(0, musD); musD.connect(ac.destination); PLAY.menu.forEach(x => clip(x[0])); setInterval(() => this.keepOn(), 250);
     SETS.crowd.forEach(clip); SETS.tunes.forEach(clip);
-    setInterval(tick, 60); if (this.later) { const t = this.later; this.later = null; this.music(t); }
+    if (this.later) { const t = this.later; this.later = null; this.music(t); }
   },
   get ctx() { return ac; }, // voice.js plays through the same audio context
-  under(v) { if (!ac || this.q || this.low === v) return; this.low = v; room.gain.cancelScheduledValues(ac.currentTime); room.gain.setTargetAtTime(v ? .74 : 1, ac.currentTime, .18); dip.gain.cancelScheduledValues(ac.currentTime); dip.gain.setTargetAtTime(v ? -6 : 0, ac.currentTime, .18); }, // the building drops a little while someone talks
+  under(v) { if (!ac || this.q || this.low === v) return; this.low = v; room.gain.cancelScheduledValues(ac.currentTime); room.gain.setTargetAtTime(v ? .58 : .85, ac.currentTime, .18); dip.gain.cancelScheduledValues(ac.currentTime); dip.gain.setTargetAtTime(v ? -6 : 0, ac.currentTime, .18); }, // the building drops a little while someone talks
   heat(x) { if (!ac || this.q || Math.abs((this.hx ?? -1) - x) < .02) return; this.hx = x; hotG.gain.setTargetAtTime(Math.sin(x * 1.57) * 1.1, ac.currentTime, .7); bedG.gain.setTargetAtTime(Math.cos(x * 1.57) * .5 + .5, ac.currentTime, .7); }, // 0 a quiet building, 1 everyone on their feet
+  keepOn() { // decides what should be playing right now, so no screen can forget to start the music
+    const m = mode, live = m?.ps && !m.done && !m.o.demo && !m.o.practice, kind = live || m?.rack !== undefined ? 'game' : 'menu', t = ac.currentTime, other = trackS, on = cfg.sound && cfg.music && !document.hidden;
+    const lv = !on || other ? 0 : (kind === 'menu' ? .55 : paused ? .3 : chantS && t < chantS.end ? .3 : m.phase === 'ft' ? .42 : .66) * (this.low ? .78 : 1) * cfg.mvol / 100; if (this.mlv !== lv) { this.mlv = lv; musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(lv, t, other ? .25 : .5); musD.gain.cancelScheduledValues(t); musD.gain.setTargetAtTime(this.low ? -5 : 0, t, .2); }
+    if (!on || bgm?.kind === kind && t < bgm.next) return; const L = PLAY[kind], [n, len] = L[turnN % L.length]; if (!has(n)) { if (clips[n] === 'fail') turnN++; else clip(n); return; } turnN++; if (kind === 'game') clip(L[turnN % L.length][0]);
+    if (bgm) { bgm.g.gain.setTargetAtTime(0, t, .5); bgm.s.stop(t + 3); } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = clips[n]; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + len; g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(1, t + .8); s.connect(g).connect(musG); s.start(0, .15); bgm = { kind, s, g, name: n, next: t + len * (kind === 'menu' ? 3 : 4) };
+  },
+  get bg() { return bgm && this.mlv > 0 ? bgm.name : null; },
   shot(n, v = 1, rate = 1) { if (!ac || this.q || !has(n) || !(this.base > .01)) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = clips[n]; s.playbackRate.value = rate * rnd(.96, 1.05); g.gain.value = v; s.connect(g).connect(room); s.start(); },
   crowd(kind, v = .5) { const n = kind === 'cheer' ? pick(['cheer', 'cheer2']) : kind; this.shot(n, v * 1.25); },
   arena(kind, loud) { this.setCrowd(kind === 'street' ? .045 : .1 * (.75 + loud * .4)); this.heat(kind === 'street' ? .05 : .2); this.track(null); this.unchant(.1); },
@@ -191,7 +205,7 @@ export const sfx = {
     if (!ac || this.q) return; const t = ac.currentTime; if (trackS) { const s = trackS, g = s.g; trackS = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .25); try { s.stop(t + 1.5); } catch { } } if (!n || !cfg.music || !has(n)) return;
     const s = trackS = ac.createBufferSource(); s.g = ac.createGain(); s.g.connect(room); s.buffer = clips[n]; s.loop = true; s.g.gain.setValueAtTime(.001, t); s.g.gain.linearRampToValueAtTime(v, t + .35); s.connect(s.g); s.start(0, this.at?.[n] || 0); s.name = n; if (sec) { s.g.gain.setTargetAtTime(0, t + sec, .4); s.stop(t + sec + 2); s.onended = () => { if (trackS === s) trackS = null; }; } },
   get voices() { return vbus; }, // everyone who speaks goes through here, so they sit on top of the crowd
-  get nodes() { return { ac, out, room }; },
+  get nodes() { return { ac, out, room, mus: musD }; },
   get playing() { return trackS?.name || null; },
   mute() { if (out) out.gain.value = cfg.sound ? .5 : 0; },
   q: 0, // set while the attract game runs behind the main screen, so it stays silent
@@ -217,21 +231,6 @@ export const sfx = {
   duck() { if (!ac || this.q) return; const g = crowdG.gain, t = ac.currentTime, b = (this.base || 0) * 9; g.cancelScheduledValues(t); g.setTargetAtTime(b * .5, t, .05); g.setTargetAtTime(b, t + .5, .5); }, // the breath before a big shot drops
   cheer(v = .35) { const t = this.now; if (t - (this.chAt ?? -9) < .5 && v <= this.chV) return; this.chAt = t; this.chV = v; if (v > .34) this.shot('roar', Math.min(1.2, v * 2.6)); this.shot(pick(['cheer', 'cheer2']), Math.min(1, .25 + v * 1.7)); },
   setCrowd(b) { if (this.q) return; this.base = b; if (!b) { this.track(null); this.unchant(.2); } if (crowdG) { crowdG.gain.cancelScheduledValues(ac.currentTime); crowdG.gain.setTargetAtTime(b * 9, ac.currentTime, .4); } },
-  music(t) { if (this.q) return; const n = { menu: 'beat', show: 'anthem', parade: 'organ' }[t]; this.want = n && t; tune = n ? null : t; beatN = 0; beatT = 0; if (!ac) { tune = null; this.later = t; return; } if (n && clips[n] === 'fail') { tune = t; return; } if (n && !has(n)) { Promise.resolve(clips[n]).then(() => this.want === t && this.music(t)); return; } if (n && this.playing === n) return; this.track(n || null, { menu: .2, show: .5, parade: .42 }[t]); }, get now() { return ac ? ac.currentTime : 0; }
+  music(t) { if (this.q) return; const n = { show: 'anthem', parade: 'organ' }[t]; this.want = n && t; if (!ac) { this.later = t; return; } if (n && !has(n)) { Promise.resolve(clips[n]).then(() => this.want === t && this.music(t)); return; } if (n && this.playing === n) return; this.track(n || null, { show: .5, parade: .42 }[t]); }, get now() { return ac ? ac.currentTime : 0; }
 };
-const tunes = {
-  menu: { bpm: 88, bass: [55, 0, 0, 65, 0, 0, 49, 0, 55, 0, 0, 82, 0, 73, 65, 0], lead: [0, 0, 440, 0, 523, 0, 0, 392, 0, 0, 330, 0, 392, 0, 0, 0], v: .5 },
-  show: { bpm: 120, bass: [55, 0, 55, 0, 55, 0, 65, 0, 73, 0, 73, 0, 82, 0, 65, 0], lead: [440, 0, 0, 523, 0, 0, 659, 0, 587, 0, 0, 523, 0, 440, 0, 0], v: 1 },
-  parade: { bpm: 112, bass: [98, 0, 147, 0, 98, 0, 147, 0, 131, 0, 196, 0, 147, 0, 220, 0], lead: [392, 0, 494, 587, 0, 587, 659, 0, 523, 0, 659, 784, 0, 659, 587, 0], v: .9 },
-  city: { bpm: 76, bass: [49, 0, 0, 0, 73, 0, 0, 0, 65, 0, 0, 0, 55, 0, 0, 0], lead: [0, 0, 392, 0, 0, 466, 0, 0, 0, 0, 349, 0, 0, 0, 294, 0], v: .4 }
-};
-function tick() {
-  if (!ac || !tune || !cfg.music || paused || document.hidden) { beatT = 0; return; }
-  const u = tunes[tune], st = 60 / u.bpm / 4; if (beatT < ac.currentTime) beatT = ac.currentTime + .05;
-  while (beatT < ac.currentTime + .15) {
-    const n = beatN++ % 16, at = beatT - ac.currentTime, v = u.v;
-    if (n % 8 === 0 || n === 10) sfx.tone(120, .16, 'sine', .32 * v, 42, at); if (n % 8 === 4) sfx.noise(.13, 1800, .2 * v, 'bandpass', at); if (n % 2 === 0) sfx.noise(.03, 7000, .07 * v, 'highpass', at);
-    if (u.bass[n]) sfx.tone(u.bass[n], .22, 'triangle', .26 * v, 0, at); if (u.lead[n]) sfx.tone(u.lead[n], .18, 'square', .035 * v, 0, at);
-    beatT += st;
-  }
-}
+document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume().catch(() => { }); }); // silent in the background, back when you return

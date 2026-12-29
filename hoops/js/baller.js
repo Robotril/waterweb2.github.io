@@ -34,8 +34,8 @@ export class Baller {
     const o = this.make(k), w = this.aw = 1 + ((this.look.ws ?? 3) - 3) * .024; if (w !== 1) for (const s of [1, -1]) { const { u, f } = this.arm[s]; for (const c of u.children) if (c !== f) { c.position.y *= w; c.scale.y *= w; } f.position.y = -ARM * w; f.scale.y = w; } return o;
   }
   make(k) {
-    k = this.look = { skin: '#8d5a3b', hair: '#1b1512', style: 'fade', c1: '#e4432d', c2: '#ffffff', shoe: '#ffffff', num: 7, h: 1, ...k }; if (k.fit === 'suit') k.band = 0; if (k.cap) { k.band = 0; if (k.style !== 'long' && k.style !== 'locs') k.style = 'bald'; }
-    this.root.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); }); this.root.clear(); this.fx = null; this.s = 1.08 * k.h; this.root.scale.setScalar(this.s); if (k.cel) return celBody(this, k, bake, trim);
+    k = this.look = { skin: '#8d5a3b', hair: '#1b1512', style: 'fade', c1: '#e4432d', c2: '#ffffff', shoe: '#ffffff', num: 7, h: 1, cel: 2, ...k }; if (k.fit === 'suit') k.band = 0; if (k.cap) { k.band = 0; if (k.style !== 'long' && k.style !== 'locs') k.style = 'bald'; }
+    this.root.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); }); this.root.clear(); this.fx = null; this.s = 1.08 * k.h; this.root.scale.setScalar(this.s); if (k.cel && !k.low) return celBody(this, k, bake, trim);
     const skin = mat(k.skin), c1 = mat(k.c1), c2 = mat(k.c2), warm = k.fit === 'warm', suit = k.fit === 'suit', dress = suit || k.fit === 'polo' || k.fit === 'tee', arm = warm || suit ? c1 : skin, pant = mat(k.pants || k.c1), leg = k.fit ? pant : skin; // fit: warm-up suit, suit and tie, polo or T-shirt; none is a uniform
     const b = this.body = new THREE.Group(), W = clamp((1 + (k.h - 1) * 1.5) * (k.bulk || 1), .86, 1.24); this.root.add(b); // guards run lean, centers run wide
     mesh(G.hips, k.fit ? pant : c1, 0, .04, 0, b).scale.set(W, 1, .72); trim(mesh(G.belt, dress ? '#1b1f27' : c2, 0, .135, 0, b)).scale.set(W, 1, .72);
