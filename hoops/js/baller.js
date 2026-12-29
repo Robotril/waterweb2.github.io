@@ -24,6 +24,8 @@ export function bake(g, M = VC, w) { // merge a joint's solid pieces into one me
   const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.BufferAttribute(N, 3)); b.setAttribute('color', new THREE.BufferAttribute(C, 3)); ms.forEach(o => o.isMesh && g.remove(o)); mesh(b, M, 0, 0, 0, g);
 }
 const DOWN = V3(0, -1, 0), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), t = V3(), d = V3();
+// feet in the air: [right, left] as x, y, z
+const LEGS = { two: [[0, .34, -.3], [0, .3, -.34]], jack: [[-.28, .2, .1], [.28, .16, -.16]], bike: [[-.02, .6, .22], [.02, .06, -.16]], str: [[0, .04, .02], [0, .02, -.04]], split: [[-.12, .42, .42], [.12, .26, -.46]], swing: [[-.04, .3, .42], [.04, .26, .4]] };
 const LEG = .47, ARM = .3, UP = V3(0, 1, 0), FWD = V3(0, 0, 1), FLAT = V3(0, .35, 0), cQ1 = new THREE.Quaternion(), cQ2 = new THREE.Quaternion();
 export class Baller {
   constructor(look = {}) {
@@ -94,7 +96,7 @@ export class Baller {
   toLocal(w, o = V3()) { const r = this.root.position, c = Math.cos(-this.yaw), s = Math.sin(-this.yaw), x = w.x - r.x, z = w.z - r.z; return o.set((x * c + z * s) / this.s, (w.y - r.y) / this.s, (-x * s + z * c) / this.s); }
   toWorld(l, o = V3()) { const r = this.root.position, c = Math.cos(this.yaw), s = Math.sin(this.yaw); return o.set((l.x * c + l.z * s) * this.s + r.x, l.y * this.s + r.y, (-l.x * s + l.z * c) * this.s + r.z); }
   // vx, vz: world velocity. rh, lh: hand targets in local space (null = natural swing)
-  pose(dt, { vx = 0, vz = 0, crouch = 0, air = 0, lean = 0, side = 0, rh, lh, tuck = 0, fall = 0, snap = 14, nod = 0, spin = 0, wide = 0, kick = 0 } = {}) {
+  pose(dt, { vx = 0, vz = 0, crouch = 0, air = 0, lean = 0, side = 0, rh, lh, tuck = 0, fall = 0, snap = 14, nod = 0, spin = 0, wide = 0, kick = 0, legs = 0 } = {}) {
     const c = Math.cos(-this.yaw), s = Math.sin(-this.yaw), lx = (vx * c + vz * s), lz = (-vx * s + vz * c), sp = Math.hypot(lx, lz);
     this.root.rotation.set(0, this.yaw + spin, 0);
     this.phase += dt * (sp > .3 ? 5 + sp * 1.75 : 0); const run = clamp(sp / 5.5), ph = this.phase;
@@ -106,7 +108,7 @@ export class Baller {
     for (const k of [1, -1]) {
       const p = ph + (k > 0 ? 0 : Math.PI), sw = Math.sin(p) * stride, L = this.leg[k], hx = -k * .115, st = .03 + crouch * .12 + wide * .14;
       let fx = -k * st + dx * sw, fy = .01 + Math.max(0, Math.cos(p)) * (.05 + run * .3) * (sp > .3 ? 1 : 0), fz = dz * sw + (sp < .3 ? k * .05 : 0);
-      if (air) { fx = -k * .03; fy = tuck * (k > 0 ? .5 : .22) + .03; fz = -tuck * (k > 0 ? -.25 : .4) - .06; if (kick && k > 0) { fy = .16; fz = .4; } }
+      if (air) { fx = -k * .03; fy = tuck * (k > 0 ? .5 : .22) + .03; fz = -tuck * (k > 0 ? -.25 : .4) - .06; if (kick && k > 0) { fy = .16; fz = .4; } if (legs && LEGS[legs]) { const g = LEGS[legs][k > 0 ? 0 : 1], q = .4 + tuck * .6; fx = -k * .1 + g[0] * q; fy = .03 + g[1] * q; fz = g[2] * q; } }
       if (fall) { fx = -k * .16; fy = .04; fz = .55 * fall; }
       L.u.position.set(hx, hy, 0); t.set(fx, fy - hy, fz); this.ik(L, t, LEG, -1); L.ft.rotation.set(-(L.u.rotation.x + L.f.rotation.x) * .8 + (air ? .5 : 0), 0, 0);
     }
@@ -134,6 +136,8 @@ export class Baller {
       t.set(0, -.3 * this.aw, 0).applyQuaternion(R.f.quaternion).add(d.set(0, -ARM * this.aw, 0)).applyQuaternion(R.u.quaternion).add(R.u.position).applyQuaternion(this.body.quaternion).add(this.body.position); this.hp[s].copy(t); // where the hand ended up, so the next pose starts from here
     }
   }
+  // The spot just off the palm of one hand, in the world: where a held ball belongs
+  palm(k, o = V3()) { const A = this.arm[k]; o.set(0, -.42, .02).applyQuaternion(A.f.quaternion); t.set(0, -ARM * this.aw, 0); return o.add(t).applyQuaternion(A.u.quaternion).add(A.u.position).applyQuaternion(this.body.quaternion).add(this.body.position).applyAxisAngle(UP, this.root.rotation.y).multiplyScalar(this.s).add(this.root.position); }
   static dur(name) { return MOCAP[name].d; }
   place(x, y, z, yaw) { this.root.position.set(x, y, z); if (yaw !== undefined) this.yaw = yaw; this.root.rotation.y = this.yaw; return this; }
 }
@@ -142,19 +146,6 @@ export function makeBall() {
   ballT ??= 1; const tx = canvasTex(128, 64, g => { g.fillStyle = '#d9692c'; g.fillRect(0, 0, 128, 64); g.strokeStyle = '#1c100a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 32); g.lineTo(128, 32); for (const x of [2, 34, 66, 98]) { g.moveTo(x, 0); g.lineTo(x, 64); } g.stroke(); });
   const m = new THREE.Mesh(new THREE.SphereGeometry(.15, 18, 13), new THREE.MeshLambertMaterial({ map: tx })); m.castShadow = false; return m; // its shadow is a separate blob straight below, see ballShadow
 }
-// Arm, body and spin targets for each dunk. k runs 0..1 from take-off to contact, then stays at 1 while hanging.
-export function dunkPose(id, k) {
-  const e = clamp(k), up = V3(-.14, 2.08, .3), low = V3(-.25, 1.15, .4), L = (a, b, u) => a.clone().lerp(b, clamp(u)); let rh = L(low, up, e * 1.7), lh = V3(.4, 1.3, .15), spin = 0, tuck = .7, lean = 0, ball = 1;
-  if (id === 'two') { rh = L(V3(-.12, 1, .4), V3(-.12, 2.06, .3), e * 1.5); lh = rh.clone(); lh.x = .12; }
-  if (id === 'toma') { rh = e < .7 ? L(low, V3(-.2, 1.95, -.32), e * 2) : L(V3(-.2, 1.95, -.32), up, (e - .7) * 3.6); lean = -.25; }
-  if (id === 'rev') { spin = Math.PI * clamp(e * 1.25); rh = L(low, V3(-.14, 2.06, -.3), e * 1.4); }
-  if (id === 'wind' || id === 'line') { const a = id === 'wind' ? e * Math.PI * 2 : 0; rh = id === 'wind' && e < .9 ? V3(-.38, 1.5 + Math.cos(a) * .56, .1 + Math.sin(-a) * .5) : L(low, up, e * 1.2); tuck = 1; }
-  if (id === 'dbl') { rh = e < .35 ? L(low, up, e * 2.8) : e < .68 ? L(up, V3(-.1, .95, .42), (e - .35) * 3.4) : L(V3(-.1, .95, .42), up, (e - .68) * 3.6); lh = rh.clone(); lh.x += .24; }
-  if (id === 'spin') { spin = Math.PI * 2 * clamp(e * 1.12); rh = L(V3(-.2, 1, .3), up, e * 1.25); }
-  if (id === 'legs') { if (e < .3) rh = L(low, V3(-.18, .85, .3), e * 3.3); else if (e < .62) { rh = L(V3(-.18, .85, .3), V3(-.4, 1.2, .2), (e - .45) * 6); lh = V3(.1, .72, .3); ball = -1; } else { lh = L(V3(.1, .72, .3), V3(.14, 2.08, .3), (e - .62) * 3.2); rh = V3(-.42, 1.3, .1); ball = -1; } tuck = e < .62 ? 1.2 : .6; }
-  return { rh, lh, spin, tuck, lean, ball, air: 1, snap: 34 };
-}
-
 // Jump shot animation. t seconds since the start, id the ideal release moment. Returns height, ball spot and pose.
 export function jumpPose(js, t, id, rel, hop) {
   const j = js || {}, y = Math.max(0, Math.sin(clamp((t - id * .3) / (id * 1.44)) * Math.PI)) * hop, k = clamp(t / (id * .52)), air = y > .02 ? 1 : 0;

@@ -75,9 +75,6 @@ export const MOVES = {
   dbl: { n: 'Double cross', d: .5, z: .5, side: 5.2, fwd: 2.6, cost: 10, brk: .8, dbl: 1 }, snatch: { n: 'Snatch-back', d: .4, swap: 1, z: .4, side: -1.5, fwd: -6.8, cost: 10, brk: .8 }, wrap: { n: 'Wraparound', d: .44, swap: 1, z: -.45, side: 5.4, fwd: 3.4, cost: 11, brk: .8 },
   yoyo: { n: 'Yo-yo hesi', d: .55, z: .4, side: 0, fwd: 6.4, cost: 10, brk: .7, stop: 1, hop: 1 }, killer: { n: 'Killer crossover', d: .42, swap: 1, z: .7, side: 6, fwd: 2.8, cost: 13, brk: .95 }
 };
-export const DUNKS = [
-  { id: 'one', n: 'One-hand slam', diff: .15, base: 7.2 }, { id: 'two', n: 'Two-hand power', diff: .15, base: 7.1 }, { id: 'toma', n: 'Tomahawk', diff: .3, base: 7.9 }, { id: 'rev', n: 'Reverse', diff: .35, base: 8.1 }, { id: 'wind', n: 'Windmill', diff: .5, base: 8.7 },
-  { id: 'dbl', n: 'Double clutch', diff: .5, base: 8.6 }, { id: 'spin', n: '360', diff: .65, base: 9.2 }, { id: 'legs', n: 'Between the legs', diff: .8, base: 9.7 }, { id: 'line', n: 'Free-throw line', diff: .85, base: 9.8 }];
 export const TAUNTS = { up: ['Too easy.', 'That is what happens when you guard me.', 'Somebody get this one some help.', 'All night. I can do this all night.', 'You felt that one.', 'Call a timeout. Think about it.'], down: ['You are lucky I am warming up.', 'Wait until I get going.', 'You are not that good.', 'Keep talking. I am coming.'] };
 export const TALK = ['You can\'t guard me.', 'This is my building tonight.', 'Hope you stretched those ankles.', 'I\'ve got forty with your name on it.', 'Bring your real shoes next time.', 'Your fans are leaving early.', 'Remember last time? I do.'];
 export { shuffle };

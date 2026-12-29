@@ -1,6 +1,7 @@
 // Halftime shows, the championship parade and the medal podium.
 import { THREE, V3, input, sfx, $, rnd, rint, pick, clamp, lerp, damp, newScene, view, mesh, box, mat, glow, sign } from './core.js';
-import { Baller, makeBall, dunkPose } from './baller.js';
+import { Baller, makeBall } from './baller.js';
+import { dunkPose } from './dunks.js';
 import { HOOP, crowd, confetti, house, tree, buildCourt } from './world.js';
 import { makeLook } from './data.js';
 import { hud } from './hud.js';
