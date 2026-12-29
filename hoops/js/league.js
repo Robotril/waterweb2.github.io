@@ -11,10 +11,11 @@ export const CAP = 62, MAXR = 12, MINR = 8, SQUAD = 10, KEYS = { career: 'bd-car
 export let S = null;
 const link = j => { if (j) ensure(j); if (j && j.role === 'player' && j.stage === 'pro') j.me = j.teams[j.team].roster.find(p => p.me); if (j && j.role === 'coach') j.teams[j.team].coach = j.me; return j; };
 export const peek = m => { try { const j = JSON.parse(localStorage.getItem(KEYS[m])); return j?.v === 2 ? j : j?.v === 1 && m === 'career' ? j : null; } catch { return null; } };
-export const load = m => { const j = peek(m); if (!j) return null; S = link(j.v === 1 ? migrate(j) : j); return S; };
+export const load = m => { const j = peek(m); if (!j) return null; const id = j.saveId; S = link(j.v === 1 ? migrate(j) : j); if (id) S.saveId = id; return S; };
 export const pack = () => { const { me, ...r } = S; return JSON.stringify(S.role === 'player' && S.stage === 'pro' ? r : { ...r, me }); };
 export const before = []; // systems that bring themselves up to date right before the save is written, so both land in the same write
-export const save = () => { for (const f of before) try { f(); } catch (e) { console.error('before save', e); } try { localStorage.setItem(KEYS[S.mode], pack()); return true; } catch { return false; } };
+export const after = []; // told what was written, and whether it fit (js/saves.js)
+export const save = () => { for (const f of before) try { f(); } catch (e) { console.error('before save', e); } const r = pack(); let ok = true; try { localStorage.setItem(KEYS[S.mode], r); } catch { ok = false; } for (const f of after) try { f(r, ok); } catch (e) { console.error('after save', e); } return ok; };
 export const setS = j => { if (j?.v === 1) j = migrate(j); if (j?.v !== 2 || !Array.isArray(j.teams)) throw new Error('bad save'); S = link(j); save(); };
 export const T = id => TEAMS[id], mine = () => S.teams[S.team], isMine = p => !!mine()?.roster.includes(p), all = () => S.teams.flatMap(t => t.roster), teamOf = p => S.teams.findIndex(t => t.roster.includes(p)), byId = id => all().find(p => p.id === id) || S.fa.find(p => p.id === id) || S.pool?.find(p => p.id === id) || (S.me?.id === id && S.role === 'player' ? S.me : undefined);
 export const isPath = () => S?.stage === 'path';

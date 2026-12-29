@@ -1,4 +1,5 @@
 // The site: page files, recordings from KV, spoken surnames (/say) and a written line about the game (/desk).
+import { saves } from "./saves.js";
 import { F } from "./files.js"; // written by deploy.sh: every page file, as text
 var T = { html: "text/html;charset=utf-8", css: "text/css;charset=utf-8", js: "text/javascript;charset=utf-8" };
 var TEAMS = ["Gulls", "Blaze", "Yetis", "Scorpions", "Herons", "Vipers", "Surge", "Comets", "Anchors", "Narwhals", "Lumberjacks", "Owls", "Matadors", "Monarchs", "Prospectors", "Pilots"];
@@ -73,6 +74,7 @@ var worker_default = { async fetch(q, env, ctx) {
   const at = new URL(q.url).pathname, sf = { "x-content-type-options": "nosniff" }, same = (q.headers.get("sec-fetch-site") || "") === "same-origin";
   if (at === "/say" && q.method === "GET") return same ? sayName(q, env, new URL(q.url), sf) : new Response("Not allowed", { status: 403 });
   if (at === "/desk" && q.method === "POST") return same ? desk(q, env, sf) : new Response("Not allowed", { status: 403 });
+  if (at === "/saves" || at.startsWith("/saves/")) { if (!same) return new Response("Not allowed", { status: 403 }); try { return await saves(q, env, at, busy); } catch (e) { console.error("saves", e?.message); return new Response('{"e":"down"}', { status: 503 }); } }
   if (q.method !== "GET" && q.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
   const u = new URL(q.url), p = u.pathname === "/" ? "/index.html" : u.pathname, h = { "x-content-type-options": "nosniff" };
   if (Object.hasOwn(F, p)) {

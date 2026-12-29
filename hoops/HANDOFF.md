@@ -4,7 +4,7 @@ Written 29 December 2026.
 
 - **Play it:** https://blacktop-dynasty.potcake.workers.dev
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
-- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `74c84f8a`
+- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `b38a9d26`
 
 ## What the game is
 
@@ -14,7 +14,7 @@ A 3D basketball game that runs in the browser on a computer or phone. Three ways
 - **Coach career.** You coach and watch. You do not control players.
 - **Franchise.** You run the team and can play the games.
 
-All teams, players, schools and brands are invented. Saves live in the player's own browser. There are no accounts and no multiplayer.
+All teams, players, schools and brands are invented. Players can keep many saves and carry them between devices with a save code (see Saves). There is no login and no multiplayer.
 
 ## What changed in the last round
 
@@ -44,6 +44,16 @@ All teams, players, schools and brands are invented. Saves live in the player's 
 **Also in this round (your two messages before that)**
 - Clearer hallway dialogue, answers you pick in the on-court interview, teammate chemistry and coach trust, limited minutes for rookies, mixed draft classes that favor college.
 - Out of bounds, six fouls and you are out, two technicals and you are ejected, with effects on fans and endorsements.
+
+## Saves
+
+- Every career and franchise is its own save. Starting a new one never replaces an old one. Open the list from **Saves** on the home screen, the Career and Franchise pages, the hub or Settings.
+- **Save code:** one code of 12 letters and numbers covers all of a player's saves, up to 40. Typing it on another device brings them all there. After that they back up by themselves a few seconds after each change.
+- If two devices play the same save apart, both versions are kept.
+- The code works like a password with no reset. Anyone who has it can play and delete those saves, and a lost code cannot be recovered, because only a scrambled form of it is stored.
+- Practice records and the knockout cup are not part of a save, so they stay on the device.
+- **How it works:** the open save is in the browser's local storage as before. The others are in IndexedDB (`js/saves.js`). Online copies are in the Cloudflare database `blacktop-saves`, handled by `tools/cloudflare/saves.js`, which also holds the table definitions.
+- **Limits:** 1 MB per save (a full career is about 70 KB) and 400 new codes a day for the whole site.
 
 ## How the code is laid out
 
@@ -75,7 +85,7 @@ To add lines:
 
 ## Putting it live
 
-Set `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `KV_ID` (the audio storage). Keep the token out of the code.
+Set `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `KV_ID` (the audio storage) and `D1_ID` (the `blacktop-saves` database). Keep the token out of the code.
 
 1. If recordings changed: `tools/cloudflare/audio.sh <number> vm vd ...` with the new number and the changed files.
 2. `tools/cloudflare/deploy.sh`
@@ -91,6 +101,7 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 |---|---|
 | `flow.js pro\|college\|coach phone\|desk <seconds> [sim]` | A robot that clicks through careers and fails on any dead button, error or freeze |
 | `loved.js fans\|day\|draft` | Fan support, activity scenes, draft night |
+| `saves.js` | Many saves, the save code across two devices, conflicts, deleting |
 | `bond.js`, `rules.js`, `coach.js` | Chemistry and trust, fouls and ejections, coaching |
 | `booth.js`, `context.js` (`national\|east\|west`) | Who says what, and that it is true |
 | `world.js`, `path.js`, `stats.js` | Calendar, draft route, statistics |
