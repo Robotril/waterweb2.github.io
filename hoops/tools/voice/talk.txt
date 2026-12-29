@@ -1,0 +1,92 @@
+# People around the player. key = file, then "caption = what is actually said, with stage directions". Lines without = are said as shown.
+@me
+Same as any other night. Eat, stretch, hoop. = [easy] Same as any other night. Eat, stretch, hoop.
+Watch my teammates tonight. Everybody has been locked in. = [warm] Watch my teammates tonight. Everybody's been locked in.
+Coach has us ready. Now we just have to go do it.
+I have butterflies, for sure. That means it matters. = [honest] I got butterflies, for sure. [chuckles] That means it matters.
+We need it loud in there. Bring somebody with you.
+A lot of people passed on me. I remember all of them. = [serious] A lot of people passed on me. I remember... all of them.
+Coach drew it up. We just ran it.
+That building was shaking. That was for them. = [excited] That building was SHAKING. That was for them.
+It is one win. I want a whole lot more. = [calmly] It's one win. I want a whole lot more.
+It starts on defense. We got stops, and the rest was easy.
+My family was in the stands tonight. That is the part I will remember. = [warmly] My family was in the stands tonight. That's the part I'll remember.
+We got away with some things tonight. We have to clean that up. = [honest] We got away with some things tonight. We gotta clean that up.
+Can I get a do-over? No? All right, then. = [dry] Can I get a do-over? ...No? [sighs] All right, then.
+They deserved better than that. We owe them one.
+It is one game. I am not going to lose sleep over it. = [calm] It's one game. I'm not gonna lose sleep over it.
+We stay together. Nobody in that room is pointing fingers.
+Coach had the right plan. We did not carry it out. = [calmly] Coach had the right plan. We didn't carry it out.
+I am going straight to the gym after this. That is all I have. = [serious] I'm going straight to the gym after this. That's all I got.
+I just kept shooting, and they kept finding me. = [breathless] I just kept shooting, and they kept finding me.
+We got stops when it counted. That is the game. = [breathless] We got stops when it counted. That's the game.
+Honestly? I was just having fun out there. = [laughs] Honestly? I was just having fun out there.
+They gave me space, so I took it. = [happy] They gave me space... so I took it.
+My legs are gone. I left it all out there. = [breathless] Whew... my legs are gone. I left it all out there.
+I never thought we were losing that one. = [certain] I never thought we were losing that one. Never.
+My numbers do not matter. We lost. = [sad] My numbers don't matter. We lost.
+We fought all the way. It just was not enough. = [tired] We fought all the way. It just... wasn't enough.
+I would trade every point for the win. = [quiet] I'd trade every point for the win.
+To everybody who stayed to the end, we love you. = [happy] To everybody who stayed to the end... we love you!
+Shout out to the bench. They won us some minutes tonight.
+Keep doubting us. Please. It helps. = [sarcastic] Keep doubting us. Please. It helps.
+The next one. That is all I am thinking about. = [focused] The next one. That's all I'm thinking about.
+Coach believed in me when it was quiet. This one is for Coach. = [sincere] Coach believed in me when it was quiet. This one's for Coach.
+To the kids watching, keep working. I was you. = [warm] To the kids watching... keep working. I was you.
+Do not give up on us. We will be back. = [determined] Don't give up on us. We'll be back.
+I have been ready since breakfast. = [joking] I've been ready since breakfast.
+Stay close to me early. We will find our rhythm. = [quiet] Stay close to me early. We'll find our rhythm.
+Just breathe. We have done this a thousand times. = [calm] Just breathe. We've done this a thousand times.
+Come on. Let's go take it. = [excited] Come on. Let's go TAKE it!
+@t
+Hey, you hear that crowd? Oh, this is going to be fun. = [happy] Hey... you hear that crowd? [chuckles] Oh, this is gonna be fun.
+I could not even sleep last night. You good? = [nervous] [chuckles] Man, I couldn't even sleep last night. You good?
+Okay, okay. Look at this place. It is packed. = [curious] Okay... okay. Look at this place. It's packed.
+They have been talking all week. Let's go quiet them down. = [serious] They been talking all week. Let's go quiet 'em down.
+Just play your game tonight. I got your back. = [warm] Hey. Just play your game tonight. I got your back.
+First one is always the hardest. After that, it is just hoops. = [reassuring] First one's always the hardest. After that? It's just hoops.
+Look, we are still figuring each other out. But if you are open, I will find you. = [serious] Look, we're still figuring each other out. But if you're open, I'll find you.
+You and me, same as always. Let's eat. = [excited] You and me, same as always. Let's EAT.
+Ha! All right, that is what I am talking about. = [laughs] All right! That's what I'm talking about.
+Yeah. Okay. I needed that. = [exhales] Yeah... okay. I needed that.
+Long ride. What are you doing with it? = [tired] Man... long ride. What are you doing with it?
+Two hours on this bus. How are you getting ready? = [sighs] Two hours on this bus. How you getting ready?
+I will be there. Make them pay twice and they will stop. = [casually] Yeah, I'll be there. Make 'em pay twice and they'll stop.
+See how they drop on every screen? That jumper is yours all night. = [confident] See how they drop on every screen? That jumper is yours. All night.
+That is how you finish a game! = [shouting] That's how you finish a game! Let's GO!
+Nobody sits down tonight! = [shouting] Nobody sits down tonight! Nobody!
+Put that one on the wall! = [laughs] Oh, put that one on the WALL!
+@side
+What was the difference tonight?
+Walk us through that second half.
+You looked locked in from the start. What did you see?
+That came right down to the end. What was going through your mind? = [excited] That came right down to the end! What was going through your mind?
+You were all over the floor tonight. Where does that energy come from?
+What a night for you. When did you know you had it going? = [impressed] What a night for you! When did you know you had it going?
+You found everybody tonight. What makes this group click?
+First game in front of this crowd. How did that feel? = [warm] First game in front of this crowd! How did that feel?
+Tough way to end it. What got away from you out there? = [softly] Tough way to end it. What got away from you out there?
+You gave them everything tonight. How hard is this one to take? = [softly] You gave them everything tonight. How hard is this one to take?
+Anything for the fans watching at home?
+What comes next for this group?
+What do you want to say to everybody who had doubts about you?
+Last one, and I will let you go. What is your message to this city? = [warmly] Last one, and I'll let you go. What's your message to this city?
+@pod
+Everybody wants to know how you are feeling. So, how are you feeling? = [friendly] Everybody wants to know how you're feeling. So... how are you feeling?
+What does this team do better than anybody else?
+What was the mood in that locker room just now? = [warmly] What was the mood in that locker room just now?
+If you had to sum up tonight in one sentence, what is it?
+What was the first thing said when that locker room door closed? = [softly] What was the first thing said when that locker room door closed?
+How long does a game like this stay with you?
+Your minutes keep going up. What does the coach's trust mean to you?
+You had a big one last time out. How do you follow that up?
+The ball is not finding you much out there. Is everything all right with your teammates? = [careful] The ball isn't finding you much out there. Is everything all right with your teammates?
+@stu
+What should people be watching for tonight?
+Is there any extra pressure in a game like this?
+What did your coach say to you after the final buzzer?
+What should the next team take away from watching that?
+What do you tell the younger players after a game like this?
+Is there anything you would do over? = Is there anything you'd do over?
+You came off the bench and made a difference. Is that a role you can live with?
+Last game was a quiet one for you. What changes tonight?

@@ -1,19 +1,20 @@
 // The person behind the player: morale, reputation, relationships, choices off the court, agents and contracts.
 // Ratings live elsewhere. Nothing in this file ever raises one.
 import { rnd, rint, pick, clamp, shuffle } from './core.js';
-import { TEAMS, NAME, ovr, salary } from './data.js';
+import { TEAMS, NAME, ovr, salary, SHOES, DRINKS } from './data.js';
 import { B } from './balance.js';
 import { EV, on } from './events.js';
 import * as C from './league.js';
+import { feed } from './bond.js';
 
 const c100 = v => clamp(v, 0, 100), S = () => C.S;
-const blank = () => ({ v: B.schema, rep: { pop: 20, media: 50, sent: 50, pro: 50 }, life: { conf: 50, morale: 60, inj: null }, rel: { coach: 50, mates: 50, agent: 50, family: 70, friends: 60, partner: 0 }, why: [], inbox: [], cool: {}, soc: { posts: [], dms: [], used: [], mute: [], next: 1, unread: 0 }, press: { log: [], due: null, said: [] }, agent: null, partner: null, pro: null, fam: null, set: { social: 1, press: 1, personal: 1 } });
+const blank = () => ({ v: B.schema, rep: { pop: 20, media: 50, sent: 50, pro: 50, brand: 50 }, life: { conf: 50, morale: 60, inj: null }, rel: { coach: 50, mates: 50, agent: 50, family: 70, friends: 60, partner: 0 }, why: [], inbox: [], cool: {}, soc: { posts: [], dms: [], used: [], mute: [], next: 1, unread: 0 }, press: { log: [], due: null, said: [] }, agent: null, partner: null, pro: null, fam: null, set: { social: 1, press: 1, personal: 1 } });
 const fill = (a, b) => { for (const k in b) if (a[k] === undefined) a[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') fill(a[k], b[k]); return a; };
-export function ensureX(j) { const v = (j.x ??= {}).v; fill(j.x, blank()); j.x.v = B.schema; if (v === undefined && j.fans) j.x.rep.pop = c100(Math.sqrt(j.fans) / 1.6); } C.hooks.push(ensureX);
+export function ensureX(j) { const v = (j.x ??= {}).v; fill(j.x, blank()); j.x.v = B.schema; if (j.role === 'player' && j.stage === 'pro' && !j.x.pro && j.me) { const g = j.career?.g || 0; j.x.pro = { pick: j.me.pk || 0, trust: c100(clamp(30 + Math.min(g, 40) * .6 + (j.x.rel.coach - 50) * .4 + (ovr(j.me.attr) - 62) * .5, 26, 90)), press: 30 }; } if (v === undefined && j.fans) j.x.rep.pop = c100(Math.sqrt(j.fans) / 1.6); } C.hooks.push(ensureX);
 export const x = () => S().x;
 
 export function why(t, d) { const w = x().why; w.unshift({ s: S().season, t, d }); w.length = Math.min(w.length, B.history.why); }
-const LABEL = { morale: 'Morale', conf: 'Confidence', pop: 'Popularity', media: 'Media reputation', sent: 'Fan sentiment', pro: 'Professional reputation', coach: 'Coach', mates: 'Teammates', agent: 'Agent', family: 'Family', friends: 'Friends', partner: 'Partner', tired: 'Fatigue', fans: 'Fans', cash: 'Cash' };
+const LABEL = { morale: 'Morale', conf: 'Confidence', pop: 'Popularity', media: 'Media reputation', sent: 'Fan sentiment', pro: 'Professional reputation', brand: 'Brand image', coach: 'Coach', mates: 'Teammates', agent: 'Agent', family: 'Family', friends: 'Friends', partner: 'Partner', tired: 'Fatigue', fans: 'Fans', cash: 'Cash' };
 export function feel(k, d, t) { const l = x().life; const o = l[k]; l[k] = c100(o + d); if (t && Math.abs(d) >= 2) why(t, `${LABEL[k]} ${d > 0 ? '+' : ''}${Math.round(d)}`); }
 export const charm = d => d > 0 && S().role === 'player' ? d * (1 + ((S().me.attr.soc ?? 50) - 50) / 125) : d; // sociable players win people over faster
 export const captain = () => S().role === 'player' ? ((S().me.attr.led ?? 50) - 50) / 4 : 0; // leaders make the four around them sharper
@@ -31,11 +32,31 @@ on(EV.coach, d => { if (!S()?.x || !C.isP() || S().stage !== 'pro' || d.t !== S(
 // ---------- after every game ----------
 on(EV.result, d => {
   if (!S()?.x || !C.isP()) return; const s = S(), X = x(), L = B.life, m = d.m, g = d.r.win; feel('morale', (55 - X.life.morale) * L.drift); feel('conf', (50 - X.life.conf) * .1 + (m.fga ? (m.fgm / m.fga - .42) * 14 : 0)); feel('morale', g ? L.win : L.loss); if (d.po || d.big) feel('morale', g ? L.big : -L.big, g ? 'Won a big one' : 'Lost a big one');
-  X.rep.pop = c100(X.rep.pop + (m.pts >= (m.hot || 12) ? .8 : .15) + (g ? .3 : 0)); X.rep.sent = c100(X.rep.sent + (g ? .8 : -.8) + (50 - X.rep.sent) * .02); X.rep.pro = c100(X.rep.pro + (g ? .3 : -.1)); X.rel.mates = c100(X.rel.mates + (m.ast >= 3 ? 1 : 0) + (g ? .6 : -.4)); X.rel.coach = c100(X.rel.coach + (g ? .7 : -.4)); for (const k of ['family', 'friends']) X.rel[k] = c100(X.rel[k] + (55 - X.rel[k]) * .03); if (X.partner) X.rel.partner = c100(X.rel.partner - .6);
+  X.rep.pop = c100(X.rep.pop + (m.pts >= (m.hot || 12) ? .8 : .15) + (g ? .3 : 0)); X.rep.sent = c100(X.rep.sent + (g ? .8 : -.8) + (50 - X.rep.sent) * .02); X.rep.pro = c100(X.rep.pro + (g ? .3 : -.1)); const V = d.r.live; X.rel.mates = c100(X.rel.mates + (V ? V.dm : m.ast >= 3 ? 1 : 0) + (g ? .6 : -.4)); X.rel.coach = c100(X.rel.coach + (g ? .7 : -.4)); for (const k of ['family', 'friends']) X.rel[k] = c100(X.rel[k] + (55 - X.rel[k]) * .03); if (X.partner) X.rel.partner = c100(X.rel.partner - .6);
   if (X.life.inj && --X.life.inj.g <= 0) { why('Healthy again', `The ${X.life.inj.n} has healed.`); X.life.inj = null; } else if (!X.life.inj && rnd() < B.injury.base + (s.me.tired || 0) * B.injury.tired) { X.life.inj = { n: pick(['sore ankle', 'jammed finger', 'tight hamstring', 'bruised knee']), g: rint(1, B.injury.max) }; d.out?.push(['Injury', `${X.life.inj.n[0].toUpperCase() + X.life.inj.n.slice(1)}, ${X.life.inj.g} game${X.life.inj.g > 1 ? 's' : ''}. You can play through it a step slow.`]); }
-  if (X.pro && s.stage === 'pro') { const P = X.pro, gs = (m.pts + m.reb * 1.1 + m.ast * 1.4 + (m.stl + m.blk) * 1.8) * share0(); P.trust = c100(P.trust + (g ? 2 : -1) + clamp((gs - 9) * .5, -3, 4)); }
-  invite();
+  if (X.pro && s.stage === 'pro') { const P = X.pro, gs = (m.pts + m.reb * 1.1 + m.ast * 1.4 + (m.stl + m.blk) * 1.8) * share0(), was = P.trust, r0 = proRole(); P.trust = c100(P.trust + (V ? V.dc : clamp((gs - 9) * .5, -3, 4)) + (g ? 1.5 : -1)); d.out?.push(['Coach trust', `${Math.round(P.trust)} (${P.trust >= was ? '+' : ''}${(P.trust - was).toFixed(1)}). Next game: about ${Math.round(C.myShare() * 100)}% of the minutes`]); if (proRole() !== r0) d.out?.push(['Role', `${r0} to ${proRole().toLowerCase()}`]); }
+  if (!d.r.sim) heat(m, d.out, g); X.pl = { was: X.pl?.now ?? C.myShare(), now: C.myShare() }; invite();
 });
+// What you did with your mouth and your temper. Getting thrown out costs you with sponsors, and how the fans take it depends on why. Talking and then backing it up does the opposite.
+function heat(m, out, won) {
+  const s = S(), X = x(), back = m.back || 0, emp = m.emp || 0, n = s.me.name; X.rep.brand = c100(X.rep.brand + (50 - X.rep.brand) * .03 + (won ? .2 : 0));
+  if (m.ej) {
+    const k = m.ejk || 'talk', loved = k === 'talk' && back >= 2, Y = X.ej?.s === s.season ? X.ej : X.ej = { s: s.season, n: 0 }, more = 1 + Math.min(3, Y.n++) * .35, L = B.eject[loved ? 'loved' : k], fx = {}; for (const q in L) fx[q] = Math.round(L[q] * (L[q] < 0 ? more : 1) * 10) / 10; if (L.fans < 0) fx.fans = -Math.round(s.fans * Math.min(.12, -L.fans / 1000 * more));
+    const t = apply(fx, `Ejected: ${{ talk: 'two technicals for talking', push: 'two technicals for shoving', flagrant: 'two flagrant fouls' }[k]}`); out?.push(['Ejected', t]); out?.push(['Fans', loved ? 'They loved the talking, because you had backed it up' : k === 'talk' ? 'Split. Some laughed, some want a grown-up' : k === 'push' ? 'Not happy that you left the team short' : 'Angry. People do not cheer for hurting somebody']);
+    let fine = 0; for (const q of ['shoe', 'drink']) { const e = s.deals[q]; if (e) fine += deal(q, e.id).pay; } if (fine) { s.cash = Math.max(0, s.cash - fine); out?.push(['Sponsors', `They held back $${fine} for the ejection`]); }
+    if (X.rep.brand < B.eject.drop) for (const q of ['shoe', 'drink']) if (s.deals[q]) { const b = deal(q, s.deals[q].id); delete s.deals[q]; out?.push([b.name, 'They ended your deal over your conduct']); C.news(`${b.name} parts ways with ${n}.`); why('Lost a sponsor', `${b.name} ended the deal.`); break; }
+    C.news(`${n} is ejected ${k === 'flagrant' ? 'after a second flagrant foul' : k === 'push' ? 'for shoving' : 'for talking'}${Y.n > 1 ? `, the ${Y.n === 2 ? 'second' : Y.n === 3 ? 'third' : Y.n + 'th'} time this season` : ''}.`);
+  } else {
+    if ((m.pf || 0) >= 6) { apply({ trust: -1.5 }); out?.push(['Fouled out', 'Six fouls. Coach needed you at the end']); }
+    if (back) { const v = Math.min(4, back), t = apply({ sent: v * 1.2, pop: v * .8, brand: v * 1.6, fans: v * 45 }, back > 1 ? `Backed up your talk ${back} times` : 'Backed up your talk'); out?.push(['Backed it up', t]); }
+    else if (emp >= 2) out?.push(['All talk', apply({ sent: -1.5, brand: -1.5 }, 'Talked and did not back it up')]);
+  }
+}
+const deal = (k, id) => (k === 'shoe' ? SHOES : DRINKS).find(b => b.id === id);
+export function form() { // the season so far in a few true numbers, for the booth, the sideline and the press room
+  const s = S(); if (!s || !C.isP() || !s.x) return null; const X = x(), G = s.path ? (s.gl || []).filter(g => g.s === s.season && g.k === s.path.k).map(g => g.pts) : null, p = G ? null : s.teams[s.team]?.roster.find(p => p.me), n = G ? G.length : p?.st?.g || 0, avg = G ? n ? G.reduce((a, b) => a + b, 0) / n : 0 : n ? C.avg(p, 'pts') : 0, R = G ? G.slice(-3) : p?.l3 || [], last = n ? R.at(-1) : undefined, sh = C.myShare(), f = feed(X.rel.mates, s.path ? s.path.trust : X.pro?.trust ?? 60), good = C.goal(0)[1];
+  return { name: s.me.name, g: n, avg, last, debut: !s.career.g, hot: n > 1 && last >= Math.max(avg * 1.25, good), quiet: n > 1 && avg >= 4 && last <= avg * .6, up: R.length === 3 && R[2] > R[1] && R[1] > R[0], bench: sh < .62, more: !!X.pl && s.career.g > 2 && sh - X.pl.was > .008 && sh > .5, lean: sh >= .84 && avg >= good, fed: f >= 68, cut: f < 36 && s.career.g > 1 };
+}
 const share0 = () => 1 / Math.max(1, C.goal(0)[1] / 10);
 export const proRole = () => { const P = x().pro; return !P ? 'Starter' : P.trust >= B.roleAt.Star ? 'Star' : P.trust >= B.roleAt.Starter ? 'Starter' : P.trust >= B.roleAt.Rotation ? 'Rotation' : 'Reserve'; };
 

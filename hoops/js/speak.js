@@ -4,13 +4,13 @@ import { SAYS } from './says.js';
 const files = {}, cache = new Map(); let src = null, gain = null, id = 0, dev = 0, ends = null;
 export const VOICES = [['Easygoing', 'Warm and relaxed'], ['Deep', 'Low and calm'], ['Bold', 'Strong and confident'], ['Bright', 'Clear and upbeat']];
 const key = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), on = () => cfg.sound && cfg.talk !== 0 && cfg.talk !== 3 && !sfx.q;
-const get = f => files[f] ??= fetch(`audio/${f}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => files[f] = b).catch(() => files[f] = 0);
+const get = f => files[f] ??= fetch(`audio/${f}.mp3?2`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => files[f] = b).catch(() => files[f] = 0);
 let verb = null; // a touch of the press room around the player's voice, so it does not sound like a recording booth
 const air = (a, g) => { if (!verb) { const n = Math.floor(a.sampleRate * .32), b = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = Math.floor(a.sampleRate * .009); i < n; i++) { y += (Math.random() * 2 - 1 - y) * .35; d[i] = y * Math.exp(-i / a.sampleRate * 15); } } const v = a.createConvolver(); v.buffer = b; verb = a.createGain(); verb.gain.value = .16; verb.in = v; v.connect(verb); verb.connect(sfx.voices); } g.connect(verb.in); };
-const ORDER = ['co', 'fan', 'nat', 'pro', 'dex', 'kind', 'local', 'ex'];
+const ORDER = ['side', 'pod', 'stu', 'co', 'fan', 'nat', 'pro', 'dex', 'kind', 'local', 'ex'];
 export const say = {
   me: 0, // which of the four voices the player picked
-  file(text) { const k = key(text), mt = this.me === 1 ? 'm2' : 'm1'; return [...ORDER, mt, 'me' + this.me].find(f => SAYS[f]?.[k]); }, // whoever recorded these words
+  file(text) { const k = key(text), mt = this.me === 1 ? ['t2', 'm2'] : ['t1', 'm1']; return [...ORDER, ...mt, 'me' + this.me].find(f => SAYS[f]?.[k]); }, // whoever recorded these words
   auto(text, done) { const f = this.file(text); if (!f || !on() || !sfx.ctx) { this.stop(); done?.(0); return 0; } this.line(f, text, done); return this.len(f, text); }, // speaks it and returns its length, or 0 when there is nothing to hear
   load(...fs) { fs.forEach(get); },
   has: (f, t) => !!SAYS[f]?.[key(t)], len: (f, t) => SAYS[f]?.[key(t)]?.[2] || 0,
