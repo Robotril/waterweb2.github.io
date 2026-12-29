@@ -4,7 +4,7 @@ import { Baller, makeBall, dunkPose } from './baller.js';
 import { HOOP, ARC, buildCourt } from './world.js';
 import { DUNKS } from './data.js';
 import { hud } from './hud.js';
-const base = (m, team) => { m.scene = newScene('#0e1218', { sun: 2.2, hemi: 1.9, fog: [24, 48] }); m.camera = new THREE.PerspectiveCamera(42, view.w / view.h, .1, 120); m.court = buildCourt(m.scene, { c1: '#c22f5a', c2: '#ffffff', away: '#2fb7c9', logo: 'ALL-STAR' }); m.t = 0; m.pt = 0; hud.show(true); hud.teams({ ab: 'YOU', c1: team.c1, c2: team.c2 }, { ab: 'BEST', c1: '#c22f5a', c2: '#fff' }); hud.score(0, 0); sfx.setCrowd(.08); sfx.music(null); };
+const base = (m, team) => { m.scene = newScene('#0e1218', { sun: 2.9, hemi: 1.45, fog: [24, 48] }); m.camera = new THREE.PerspectiveCamera(42, view.w / view.h, .1, 120); m.court = buildCourt(m.scene, { c1: '#c22f5a', c2: '#ffffff', away: '#2fb7c9', logo: 'ALL-STAR' }); m.t = 0; m.pt = 0; hud.show(true); hud.teams({ ab: 'YOU', c1: team.c1, c2: team.c2 }, { ab: 'BEST', c1: '#c22f5a', c2: '#fff' }); hud.score(0, 0); sfx.setCrowd(.08); sfx.music(null); };
 export class ThreeContest {
   constructor({ me, team, toBeat, round, onEnd }) {
     base(this, team); this.a = me.attr.three; this.onEnd = onEnd; this.toBeat = toBeat; this.me = new Baller({ ...me.look, c1: team.c1, c2: team.c2 }); this.scene.add(this.me.root); this.rack = 0; this.n = 0; this.pts = 0; this.time = 60; this.balls = []; this.fly = []; this.ph = 'ready'; hud.score(0, toBeat); hud.labels(0, 'Shoot', '', '');

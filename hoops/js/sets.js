@@ -10,7 +10,7 @@ const poseAt = (b, k, t) => typeof k[0] === 'function' ? k[0](b, t) : b.clip(k[0
 export class Extra {
   constructor(scene, look, x, z, yaw, idle, alt = idle, y = 0) { this.scene = scene; this.at = [x, y, z, yaw]; this.k = [idle, alt]; this.off = rnd(9); this.mix = 0; this.set(look); }
   set(look) {
-    if (this.o) { this.scene.remove(this.o); this.o.geometry.dispose(); } const b = new Baller({ ...look, num: null }), F = []; let C = null; b.place(0, 0, 0, 0);
+    if (this.o) { this.scene.remove(this.o); this.o.geometry.dispose(); } const b = new Baller({ ...look, num: null, low: 1 }), F = []; let C = null; b.place(0, 0, 0, 0);
     const N = 4, snap = () => { b.root.updateMatrixWorld(true); const P = [], c = []; b.root.traverse(o => { if (!o.isMesh) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld); P.push(g.attributes.position.array); if (!C) c.push(g.attributes.color.array); }); let n = 0; for (const p of P) n += p.length; const join = L => { const A = new Float32Array(n); let i = 0; for (const p of L) { A.set(p, i); i += p.length; } return A; }; C ??= join(c); return join(P); };
     for (const k of this.k) for (let i = 0; i < N; i++) { poseAt(b, k, k[1] + (k[2] - k[1]) * i / (N - 1)); F.push(snap()); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(F[0], 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals(); g.morphTargetsRelative = true;

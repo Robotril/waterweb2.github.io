@@ -1,9 +1,10 @@
 // The close-up character: the same skeleton as the court model, so every animation works, but smooth, cel shaded and with a face that blinks and talks.
-import { THREE, mat, mesh, box, canvasTex, rnd } from './core.js';
+import { THREE, mat, mesh, box, canvasTex, rnd, seg } from './core.js';
 const D = new Uint8Array([120, 120, 190, 255, 255]), GR = new THREE.DataTexture(D, 5, 1, THREE.RedFormat); GR.minFilter = GR.magFilter = THREE.NearestFilter; GR.needsUpdate = true;
-export const TOON = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GR }), INKW = .0075;
+const rim = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rm = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 2.6) * smoothstep(.012, .05, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))); outgoingLight += rm * (diffuseColor.rgb * .9 + vec3(.1, .12, .16)) * (.55 + .45 * normal.y);\n#include <opaque_fragment>'); }; return m; }; // light from the far side of the arena catches the edges
+export const TOON = rim(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GR })), INKW = .0075;
 export const toon = c => new THREE.MeshToonMaterial({ color: c, gradientMap: GR });
-const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 16), cyl = (a, b, h, n = 20) => new THREE.CylinderGeometry(a, b, h, n), sph = (r, a = 18, b = 12) => new THREE.SphereGeometry(r, a, b), mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+const Q = (n, lo) => Math.max(lo, Math.round(n * seg.k)), cap = (r, l) => new THREE.CapsuleGeometry(r, l, Q(6, 3), Q(16, 8)), cyl = (a, b, h, n = 20) => new THREE.CylinderGeometry(a, b, h, Q(n, Math.min(n, 9))), sph = (r, a = 18, b = 12) => new THREE.SphereGeometry(r, Q(a, 8), Q(b, 6)), mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 const RP = [[.001, -.262], [.196, -.26], [.2, -.17], [.215, -.06], [.24, .06], [.258, .15], [.25, .205], [.2, .245], [.11, .27], [.001, .275]].map(p => new THREE.Vector2(...p));
 const jaw = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = Math.min(1, Math.max(0, -y / .19)); p.setX(i, p.getX(i) * (1 - .3 * k ** 1.6)); p.setZ(i, p.getZ(i) * (1 - .1 * k) + .018 * k); } g.computeVertexNormals(); return g; };
 
@@ -34,11 +35,12 @@ export function tattoo(k, u, f, r, l) { // on the left arm of either model
   const t = tatTex(k.tat, k.skin), m = new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false }), add = (g, y, rt, rb, h) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 16, 1, true), m); o.position.y = y; g.add(o); }; add(u, -.18, r * 1.06, r * 1.02, .2); if (k.tat !== 'bands') add(f, -.12, l * 1.1, l * .92, .2);
 }
 
-export function celBody(B, k, bake, trim) {
+export function celBody(B, k, bake, trim) { seg.k = k.cel === 2 ? .5 : 1; try { return body(B, k, bake, trim); } finally { seg.k = 1; } }
+function body(B, k, bake, trim) {
   const skin = mat(k.skin), c1 = mat(k.c1), c2 = mat(k.c2), warm = k.fit === 'warm', suit = k.fit === 'suit', fit = !!k.fit, dress = fit && !warm, long = warm || suit, arm = long ? c1 : skin, pant = mat(k.pants || k.c1), W = Math.min(1.24, Math.max(.86, (1 + (k.h - 1) * 1.5) * (k.bulk || 1))), H = mat(k.hair);
   const b = B.body = new THREE.Group(); B.root.add(b); const t = (...a) => trim(mesh(...a));
   mesh(cyl(.2, .226, .2), fit ? pant : c1, 0, .04, 0, b).scale.set(W, 1, .74); t(cyl(.207, .207, .036), dress ? '#1b1f27' : c2, 0, .125, 0, b).scale.set(W, 1, .75);
-  mesh(new THREE.LatheGeometry(RP, 26), c1, 0, .37, 0, b).scale.set(W, 1, .66); if (!dress) t(new THREE.TorusGeometry(.112, .014, 6, 22), c2, 0, .628, .004, b).rotation.x = Math.PI / 2 + .12;
+  mesh(new THREE.LatheGeometry(RP, Q(26, 14)), c1, 0, .37, 0, b).scale.set(W, 1, .66); if (!dress) t(new THREE.TorusGeometry(.112, .014, 6, 22), c2, 0, .628, .004, b).rotation.x = Math.PI / 2 + .12;
   if (warm) { const o = mesh(new THREE.TorusGeometry(.115, .042, 8, 20), c1, 0, .635, -.015, b); o.rotation.x = Math.PI / 2 + .3; }
   B.wear(k, b, W); mesh(cyl(.066, .076, .15), skin, 0, .66, 0, b);
   if (!dress) for (const x of [-1, 1]) { const o = t(box(.012, .4, .13, c2, 0, 0, 0).geometry, c2, x * .226 * W, .34, 0, b); o.rotation.z = -x * .15; }
@@ -46,10 +48,10 @@ export function celBody(B, k, bake, trim) {
     const tx = canvasTex(256, 256, g => { const T = (s, y, h, w) => { g.font = `800 ${h}px "Sofia Sans Extra Condensed",sans-serif`; const m = g.measureText(s).width; if (m > w) g.font = `800 ${h * w / m}px "Sofia Sans Extra Condensed",sans-serif`; g.lineJoin = 'round'; g.lineWidth = h * .1; g.strokeStyle = mix(k.c1, '#0b0e14', .55); g.strokeText(s, 128, y); g.fillText(s, 128, y); }; g.fillStyle = k.c2; g.textAlign = 'center'; g.textBaseline = 'middle'; if (k.tname) T(String(k.tname).toUpperCase(), 44, 62, 236); T(k.num, k.tname ? 162 : 136, 168, 200); });
     const m = new THREE.MeshToonMaterial({ map: tx, transparent: true, gradientMap: GR, depthWrite: false }); for (const f of [0, 1]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(.267, .212, .33, 18, 1, true, -.7, 1.4), m); o.position.y = .372; o.scale.set(W, 1, .67); o.rotation.y = f * Math.PI; b.add(o); }
   }
-  const h = B.head = new THREE.Group(); h.position.set(0, .885, .01); h.scale.setScalar(1.14); b.add(h);
-  mesh(jaw(sph(.19, 28, 20)), skin, 0, 0, 0, h).scale.set(.93, 1.12, .98); for (const x of [-1, 1]) { const o = mesh(sph(.045, 12, 8), skin, x * .178, -.012, -.005, h); o.scale.set(.5, 1.05, .8); } const ns = t(sph(.026, 10, 8), skin, 0, -.036, .19, h); ns.scale.set(1, .85, .8);
+  const h = B.head = new THREE.Group(); h.position.set(0, .885, .01); h.scale.setScalar(k.h < .8 ? 1.14 : 1.02); b.add(h);
+  mesh(jaw(sph(.19, 30, 22)), skin, 0, 0, 0, h).scale.set(.93, 1.12, .98); for (const x of [-1, 1]) { const o = mesh(sph(.045, 12, 8), skin, x * .178, -.012, -.005, h); o.scale.set(.5, 1.05, .8); } const ns = t(sph(.026, 10, 8), skin, 0, -.036, .19, h); ns.scale.set(1, .85, .8);
   if (k.beard && k.beard.length === undefined) { const o = t(jaw(new THREE.SphereGeometry(.19, 24, 10, .1, Math.PI - .2, 1.9, .9)), H, 0, 0, 0, h); o.scale.set(.945, 1.13, .995); }
-  const cp = (r, y, z, tilt, c = H, th = 1.5) => { const o = mesh(new THREE.SphereGeometry(r, 26, 12, 0, Math.PI * 2, 0, th), c, 0, y, z, h); o.rotation.x = -tilt; return o; }, S = k.style, rad = (n, f) => { for (let i = 0; i < n; i++) { const y = 1 - i / n * .92, a = i * 2.4, r = Math.sqrt(1 - y * y); f(r * Math.cos(a), y, r * Math.sin(a), i); } };
+  const cp = (r, y, z, tilt, c = H, th = 1.5) => { const o = mesh(new THREE.SphereGeometry(r, Q(26, 14), Q(12, 7), 0, Math.PI * 2, 0, th), c, 0, y, z, h); o.rotation.x = -tilt; return o; }, S = k.style, rad = (n, f) => { for (let i = 0; i < n; i++) { const y = 1 - i / n * .92, a = i * 2.4, r = Math.sqrt(1 - y * y); f(r * Math.cos(a), y, r * Math.sin(a), i); } };
   if (S === 'fade' || S === 'mohawk') t(new THREE.SphereGeometry(.1925, 26, 10, 0, 6.3, 0, 1.78), mix(k.skin, k.hair, .55), 0, .012, -.012, h).rotation.x = -.42;
   if (S === 'fade') cp(.203, .042, -.012, .34, H, 1.32).scale.set(.95, 1.02, 1); if (S === 'flat') { cp(.198, .03, -.012, .36); mesh(cyl(.2, .178, .17, 22), H, 0, .2, -.03, h).scale.z = .96; }
   if (S === 'bun') { cp(.202, .03, -.014, .36); mesh(sph(.075, 14, 10), H, 0, .25, -.09, h); t(cyl(.045, .045, .03), '#c23b2e', 0, .205, -.075, h); } if (S === 'long') { cp(.206, .03, -.012, .3); const o = mesh(cap(.15, .22), H, 0, -.08, -.1, h); o.scale.set(1.14, 1, .55); for (const x of [-1, 1]) { const q = mesh(cap(.03, .22), H, x * .175, -.06, .05, h); q.rotation.z = x * .06; } }
