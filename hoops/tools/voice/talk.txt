@@ -38,6 +38,20 @@ I have been ready since breakfast. = [joking] I've been ready since breakfast.
 Stay close to me early. We will find our rhythm. = [quiet] Stay close to me early. We'll find our rhythm.
 Just breathe. We have done this a thousand times. = [calm] Just breathe. We've done this a thousand times.
 Come on. Let's go take it. = [excited] Come on. Let's go TAKE it!
+Run that one back. I want to see their feet. = [focused] Run that one back. I wanna see their feet.
+There. Every time. The help is late from the corner. = [quiet, sure] There. Every time. The help is late from the corner.
+Okay. I know what they want to take away now. = [confident] Okay. I know what they wanna take away now.
+Nobody leaves until I make ten in a row. = [determined] Nobody leaves until I make ten in a row.
+One more. Always one more. = [breathless] One more. Always one more.
+Same spot. Same shot. Until it is boring. = [breathless] Same spot. Same shot. Until it's boring.
+Order whatever you want. Tonight is on me. = [warm] Order whatever you want. Tonight's on me.
+I would not want to do this with anybody else. = [sincere] I wouldn't wanna do this with anybody else.
+Ice, stretch, sleep. That is the whole plan. = [sighs] Ice, stretch, sleep. That's the whole plan.
+My legs already feel better just sitting here. = [relaxed] My legs already feel better just sitting here.
+Bend your knees, follow through, and do not be scared to miss. = [warm] Bend your knees, follow through, and don't be scared to miss.
+All right, one more set. Count it for me. = [effort] All right, one more set. Count it for me.
+Mom, we did it. We really did it. = [emotional, holding back tears] Mom... we did it. We really did it.
+I just want to say thank you to everybody who believed in me. = [emotional] I just wanna say thank you, to everybody who believed in me.
 @t
 Hey, you hear that crowd? Oh, this is going to be fun. = [happy] Hey... you hear that crowd? [chuckles] Oh, this is gonna be fun.
 I could not even sleep last night. You good? = [nervous] [chuckles] Man, I couldn't even sleep last night. You good?
@@ -56,6 +70,13 @@ See how they drop on every screen? That jumper is yours all night. = [confident]
 That is how you finish a game! = [shouting] That's how you finish a game! Let's GO!
 Nobody sits down tonight! = [shouting] Nobody sits down tonight! Nobody!
 Put that one on the wall! = [laughs] Oh, put that one on the WALL!
+You are here early. Again. Let me rebound for you. = [impressed] You're here early. Again. Let me rebound for you.
+That is seven straight. Do not even look at me. = [excited] That's seven straight. Don't even look at me.
+You missed one! I am telling everybody. = [laughs] You missed one! I'm telling everybody.
+So the coach walks in, and I am still in the ice tub. = [telling a story, laughing] So the coach walks in... and I am STILL in the ice tub.
+We should do this more. We play better when we eat together. = [warm] We should do this more. We play better when we eat together.
+Next time you are open in the corner, I am finding you. I promise. = [sincere] Next time you're open in the corner, I'm finding you. I promise.
+You look tired. Good tired, though. = [chuckles] You look tired. Good tired, though.
 @side
 What was the difference tonight?
 Walk us through that second half.
@@ -90,3 +111,12 @@ What do you tell the younger players after a game like this?
 Is there anything you would do over? = Is there anything you'd do over?
 You came off the bench and made a difference. Is that a role you can live with?
 Last game was a quiet one for you. What changes tonight?
+@co
+Watch the weak side here. What do you see? = [calmly, teaching] Watch the weak side here. What do you see?
+Look at the hips. They always go left when they are tired. = [quietly] Look at the hips. They always go left when they're tired.
+That is what I wanted you to notice. Now go use it. = [pleased] That's what I wanted you to notice. Now go use it.
+I saw the light on in the gym. Good. = [quiet approval] I saw the light on in the gym. ...Good.
+Feet first. The shot takes care of itself. = [firm] Feet first. The shot takes care of itself.
+Go home. Rest is part of the job. = [kindly] Go home. Rest is part of the job.
+Show me what you do when you are tired. That is what I am here to see. = [serious] Show me what you do when you're tired. That's what I'm here to see.
+We need to talk about your future. We like you a lot. = [friendly] We need to talk about your future. We like you a lot.

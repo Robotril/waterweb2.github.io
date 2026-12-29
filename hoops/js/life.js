@@ -38,8 +38,12 @@ on(EV.result, d => {
   if (!d.r.sim) heat(m, d.out, g); X.pl = { was: X.pl?.now ?? C.myShare(), now: C.myShare() }; invite();
 });
 // What you did with your mouth and your temper. Getting thrown out costs you with sponsors, and how the fans take it depends on why. Talking and then backing it up does the opposite.
+export function loved(m, out) { // ankle breakers, moves into threes and big dunks bring in new fans
+  if (!m.fan) return; const s = S(); s.fans += m.fan; const v = Math.min(5, m.show || 1), t = apply({ pop: v * .35, sent: v * .5, brand: v * .3 }, `${m.show} play${m.show > 1 ? 's' : ''} the crowd loved`); out?.push(['Crowd', `+${m.fan} fans from big plays. ${t}`]);
+}
 function heat(m, out, won) {
   const s = S(), X = x(), back = m.back || 0, emp = m.emp || 0, n = s.me.name; X.rep.brand = c100(X.rep.brand + (50 - X.rep.brand) * .03 + (won ? .2 : 0));
+  loved(m, out);
   if (m.ej) {
     const k = m.ejk || 'talk', loved = k === 'talk' && back >= 2, Y = X.ej?.s === s.season ? X.ej : X.ej = { s: s.season, n: 0 }, more = 1 + Math.min(3, Y.n++) * .35, L = B.eject[loved ? 'loved' : k], fx = {}; for (const q in L) fx[q] = Math.round(L[q] * (L[q] < 0 ? more : 1) * 10) / 10; if (L.fans < 0) fx.fans = -Math.round(s.fans * Math.min(.12, -L.fans / 1000 * more));
     const t = apply(fx, `Ejected: ${{ talk: 'two technicals for talking', push: 'two technicals for shoving', flagrant: 'two flagrant fouls' }[k]}`); out?.push(['Ejected', t]); out?.push(['Fans', loved ? 'They loved the talking, because you had backed it up' : k === 'talk' ? 'Split. Some laughed, some want a grown-up' : k === 'push' ? 'Not happy that you left the team short' : 'Angry. People do not cheer for hurting somebody']);

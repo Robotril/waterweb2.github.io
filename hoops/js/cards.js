@@ -53,8 +53,10 @@ export function dragBoard(el, swap) {
 }
 
 // ---------- tale of the tape ----------
+const covers = (A, B) => { const best = (T, f) => [...T.players].slice(0, 5).sort((a, b) => f(b) - f(a))[0], sc = p => Math.max(p.attr.three, p.attr.mid, p.attr.fin) + ovr(p.attr) * .5, a = A.players.find(p => p.me) || best({ players: A.players.filter(p => /PG|SG/.test(pos(p))).length ? A.players.filter(p => /PG|SG/.test(pos(p))) : A.players }, p => ovr(p.attr)), b = best(B, sc); return [a, b]; };
+export const tapeFaces = (A, B) => { const [a, b] = covers(A, B); return [() => face(b, B), () => face(a, A)]; };
 export function tape(A, B, title, homeKit) {
-  const best = (T, f) => [...T.players].slice(0, 5).sort((a, b) => f(b) - f(a))[0], sc = p => Math.max(p.attr.three, p.attr.mid, p.attr.fin) + ovr(p.attr) * .5, a = A.players.find(p => p.me) || best({ players: A.players.filter(p => /PG|SG/.test(pos(p))).length ? A.players.filter(p => /PG|SG/.test(pos(p))) : A.players }, p => ovr(p.attr)), b = best(B, sc), o = T => Math.round(T.players.slice(0, 5).reduce((s, p) => s + ovr(p.attr), 0) / Math.min(5, T.players.length));
+  const [a, b] = covers(A, B), o = T => Math.round(T.players.slice(0, 5).reduce((s, p) => s + ovr(p.attr), 0) / Math.min(5, T.players.length));
   const side = (T, c) => `<div class="tp ${c}" style="--c:${T.c1};--k:${T.c2}">${logo(T)}<div><small>${esc(T.city || '')}</small><h2>${esc(T.name || T.city)}</h2><span class="ovb"><i><b style="width:${o(T)}%"></b></i><em>${o(T)}</em> OVR</span></div></div>`, man = (p, T) => `<div class="km"><img src="${face(p, T)}" alt=""><h4>${esc(p.name)}</h4>${posPill(p)}</div>`;
   return `<div class="tape"><p class="tt">${esc(title)}</p>${side(A, 'l')}${side(B, 'r')}<div class="key">${man(a, A)}<table>${[['3PT', 'three'], ['SPD', 'spd'], ['DEF', 'def']].map(([n, k]) => `<tr><td class="${a.attr[k] >= b.attr[k] ? 'hi' : ''}">${Math.round(a.attr[k])}</td><th>${n}</th><td class="${b.attr[k] >= a.attr[k] ? 'hi' : ''}">${Math.round(b.attr[k])}</td></tr>`).join('')}</table>${man(b, B)}</div><nav><button data-a="kit">Your jersey: ${homeKit ? 'home white' : 'away color'}</button><button data-a="tip" class="hero">Tip off</button></nav><i class="tick"></i></div>`;
 }

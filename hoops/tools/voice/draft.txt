@@ -1,0 +1,33 @@
+# Draft night, called by the national pair. "With the first pick," + "the Gulls" + "select..." + the surname
+@A
+dr_open: Good evening, and welcome to draft night! Sixteen teams, sixteen picks, and a whole lot of nervous families. | Welcome to the draft! Tonight, sixteen lives change in one phone call.
+dr_1: With the first pick,
+dr_2: With the second pick,
+dr_3: With the third pick,
+dr_4: With the fourth pick,
+dr_5: With the fifth pick,
+dr_6: With the sixth pick,
+dr_7: With the seventh pick,
+dr_8: With the eighth pick,
+dr_9: With the ninth pick,
+dr_10: With the tenth pick,
+dr_11: With the eleventh pick,
+dr_12: With the twelfth pick,
+dr_13: With the thirteenth pick,
+dr_14: With the fourteenth pick,
+dr_15: With the fifteenth pick,
+dr_16: With the sixteenth, and final pick,
+dr_sel: select... | are going to take...
+dr_you: And there it is! A dream, since the very first driveway. Welcome to the league!
+dr_none: And that's the draft. For anybody still waiting by the phone... this is not the end of the story.
+dr_end: That's all sixteen. Remember these names. You'll be hearing them for a long time.
+@B
+dr_open: I love this night. Nobody has missed a shot yet. | Everybody has a perfect record tonight. Let's enjoy it.
+dr_top: That's a franchise player, if it all goes right. | No surprise there. Best player on the board. | You build a whole team around a talent like that.
+dr_college: Four years from now, they'll say this was easy. College kids like this are ready. | Big games in college, big crowds. This one won't be scared. | I watched a lot of film on this one. The feel for the game is real.
+dr_sea: Been playing against grown men overseas. That matters. | Love the overseas picks. The passing is always there.
+dr_indy: Came up outside the system, and earned every look. I respect that. | Independent ball! That's a hungry player right there.
+dr_dev: Took the long road, through the development league. That's a pro already.
+dr_late: This is where the steals are. Write that name down. | Late pick, big heart. I've seen plenty of those become starters.
+dr_you: Look at that family! That right there is why we do this.
+dr_none: Some of the best I ever played with never heard their name on this night.

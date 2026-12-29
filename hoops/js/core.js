@@ -49,7 +49,7 @@ export const saveCfg = () => { try { localStorage.setItem('bd-cfg', JSON.stringi
 // ---------- renderer and modes ----------
 export const applyGfx = () => gfx.setLevel(cfg.gfx === 3 ? 0 : cfg.gfx === 2 ? 1 : 2); applyGfx(); // 0 automatic, 1 high, 2 medium, 3 low
 export const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
-gfx.setup(renderer); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.debug.checkShaderErrors = false; gfx.setup(renderer); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 let ratio = Math.min(devicePixelRatio || 1, 2), mode = null, paused = false;
 export const seg = { k: 1 }; // how finely round shapes are cut: 1 for close-ups, less for ten players on a court
 export const view = { w: 1, h: 1, tall: false };
@@ -75,12 +75,13 @@ export function newScene(sky, { sun = 2.7, hemi = 1.55, ground = 0x8a7466, sunPo
   Object.assign(d.shadow.camera, { left: -span, right: span, top: span, bottom: -span, far: 60 });
   s.add(d, d.target); s.userData.sun = d; return s;
 }
-let last = 0, slow = 0, frames = 0;
+let last = 0, slow = 0, frames = 0, fails = 0;
+export const crash = {}; // what to do if the picture keeps failing, so nobody is left looking at a frozen court
 export function step(dt) { input.poll(); const m = mode; for (let i = 0; i < (m?.speed || 1); i++) if (mode === m && m && !paused) m.update(dt); }
 function loop(t) {
   requestAnimationFrame(loop);
   const real = (t - last) / 1000; last = t; if (!mode) return;
-  step(Math.min(real, .05)); gfx.draw(mode);
+  try { step(Math.min(real, .05)); gfx.draw(mode); fails = 0; } catch (e) { console.error(e); if (++fails > 40) { fails = 0; crash.fn?.(e); } }
   if (++frames > 60 && real < .5) { // drop resolution if the device can't keep up
     slow = damp(slow, real > .026 ? 1 : 0, 1, real);
     if (slow > .8 && !cfg.gfx && gfx.getLevel() > 0) { gfx.setLevel(gfx.getLevel() - 1); slow = 0; frames = 0; }

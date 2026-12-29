@@ -7,6 +7,7 @@ import { x, apply, form } from './life.js';
 import * as M from './media.js';
 import { cine } from './cine.js';
 import { locker, studioActs, setup as studioSetup } from './creator.js';
+import { FilmRoom, Gym, Dinner, Recovery, Truck, Office } from './dayscenes.js';
 import { Tunnel, Bus, Concourse, HalfTalk, Party, Press, Interview, suitLook, walkLook } from './scenes.js';
 let H, extra = {}; export const setup = h => { H = h; studioSetup(h); };
 const last = n => String(n).split(' ').pop(), short = n => { const a = String(n).split(' '); return a.length > 1 ? `${a[0][0]}. ${a.at(-1)}` : n; };
@@ -36,6 +37,23 @@ export function before(o, go) { // o: { big, home, name, squad }. go receives sm
     cine(() => { S1 = new Tunnel(c); S1.hold = C.isP(); return S1; }, { title: o.big ? o.title || 'Big game tunnel' : 'Tunnel walk', lines: [{ t: 'Crowd roaring in the distance', d: 3 }, { a: 1, w: mate, t }, ...(C.isP() ? [] : [{ t: 'The lights hit as you reach the floor', d: 3 }])], choices: C.isP() ? shuffle(TUN).map(q => ({ id: q.id, t: q.t, d: q.d, say: [{ w: 'You', t: q.say }, { w: 'You', t: q.back }], go: () => { apply(q.fx, 'Tunnel talk'); return [{ a: 0, w: me, t: q.say }, { a: 1, w: mate, t: q.back }, { t: 'The lights hit as you reach the floor', d: 3, f: s => s.hold = 0 }]; } })) : null, done: () => { C.save(); go({}); } }); }
   if (k === 'hall') cine(() => new Concourse(c), { title: 'Arena concourse, before the game', lines: [{ t: 'Doors are open. The building is filling up', d: 4 }, { a: 1, w: 'Fan', t: pick(['No way, it is really you! Go get that win tonight.', 'My whole section is wearing your colors!', 'Can you sign this? My kid is going to lose it.']) }, { a: 0, w: me, t: pick(['Get loud in the fourth. We hear you.', 'Appreciate you. See you out there.', 'Enjoy it. We are going to give you a show.']) }], done: () => { s.fans += 15; C.save(); go({}); } });
   if (k === 'bus') { const fix = L => L.map(l => ({ ...l, w: l.w === 'You' ? me : l.w === null ? mate : l.w })); cine(() => new Bus(c), { title: 'Team bus, road trip', lines: [{ a: 1, w: mate, t: pick(['Long ride. What are you doing with it?', 'Two hours on this bus. How are you getting ready?']) }], choices: Object.entries(BUS).map(([id, b]) => ({ id, t: b.t, d: b.d, go: q => fix(b.go(q)) })), done: id => { if (id === 'plan') { apply({ mates: 2 }, 'Talked strategy on the bus'); go({ chem: 8 }); } else if (id === 'music') { apply({ morale: 2, tired: -4 }, 'Rested on the bus'); go({}); } else if (id === 'tape') go({ edge: .03 }); else go({}); C.save(); } }); }
+}
+
+// ---------- what you do with your day ----------
+// [who, words]: 0 you, 1 the other person in the scene, 'Coach' is heard but not seen
+const DAY = {
+  film: ['Film session', [[[1, 'Watch the weak side here. What do you see?'], [0, 'There. Every time. The help is late from the corner.'], [1, 'That is what I wanted you to notice. Now go use it.']], [[0, 'Run that one back. I want to see their feet.'], [1, 'Look at the hips. They always go left when they are tired.'], [0, 'Okay. I know what they want to take away now.']], [[1, 'Look at the hips. They always go left when they are tired.'], [0, 'There. Every time. The help is late from the corner.'], [1, 'That is what I wanted you to notice. Now go use it.']]]],
+  work: ['Extra reps', [[[1, 'You are here early. Again. Let me rebound for you.'], [0, 'Nobody leaves until I make ten in a row.'], [1, 'That is seven straight. Do not even look at me.']], [[0, 'Same spot. Same shot. Until it is boring.'], [1, 'You missed one! I am telling everybody.'], [0, 'One more. Always one more.']], [['Coach', 'I saw the light on in the gym. Good.'], [0, 'Nobody leaves until I make ten in a row.'], ['Coach', 'Feet first. The shot takes care of itself.']]]],
+  mates: ['Team dinner', [[[1, 'So the coach walks in, and I am still in the ice tub.'], [0, 'Order whatever you want. Tonight is on me.']], [[1, 'We should do this more. We play better when we eat together.'], [0, 'I would not want to do this with anybody else.']], [[1, 'Next time you are open in the corner, I am finding you. I promise.'], [0, 'Order whatever you want. Tonight is on me.']]]],
+  rest: ['Recovery day', [[[0, 'Ice, stretch, sleep. That is the whole plan.'], ['Coach', 'Go home. Rest is part of the job.']], [[0, 'My legs already feel better just sitting here.']], [['Coach', 'Go home. Rest is part of the job.'], [0, 'My legs already feel better just sitting here.']]]],
+  clinic: ["Kids' clinic", [[[0, 'Bend your knees, follow through, and do not be scared to miss.']], [[0, 'Same spot. Same shot. Until it is boring.'], [0, 'Bend your knees, follow through, and do not be scared to miss.']]]],
+  smoothie: ['Smoothie truck', [[]]],
+  workout: ['Private workout', [[['Coach', 'Show me what you do when you are tired. That is what I am here to see.'], [0, 'One more. Always one more.']], [['Coach', 'Feet first. The shot takes care of itself.'], [0, 'Same spot. Same shot. Until it is boring.']]]],
+  office: ['Team interview', [[[1, 'We need to talk about your future. We like you a lot.']]]]
+}, SET = { film: FilmRoom, work: Gym, mates: Dinner, rest: Recovery, clinic: class extends Gym { constructor(o) { super(o, 1); } }, smoothie: Truck, workout: Gym, office: Office };
+export function activity(k, res, go, { host = null, team = null } = {}) { // the short scene for something you chose to do. res is what came of it. With cutscenes off it goes straight to the result
+  const D = DAY[k]; if (!on() || !D) return go(); const c = cast(C.S.path && !['workout', 'office'].includes(k) && C.S.path.mates ? [...C.S.path.mates] : 0); if (team) c.team = team; const me = short(C.S.me.name), who = k === 'film' || k === 'office' ? 'Coach' : short(c.mates[0].name), L = D[1], n = fresh('day-' + k, L.map((_, i) => i));
+  cine(() => new SET[k](c), { title: D[0], host, lines: [...L[n].map(([a, t]) => ({ a: a === 'Coach' ? -1 : a, w: a === 0 ? me : a === 1 ? who : 'Coach', t })), { t: res || 'Done', d: k === 'smoothie' ? 5 : 2.6 }], done: go });
 }
 
 // ---------- during and after ----------
