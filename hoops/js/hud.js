@@ -1,11 +1,12 @@
 // On-court overlay: scorebug, release arc, small popups, control hints and shot charts.
 import { $, project, cfg, esc, touch } from './core.js';
+import { paint, logo } from './ui.js';
 const set = (id, t) => { const e = $(id); if (e.textContent !== String(t)) e.textContent = t; }, cls = (id, c, v) => $(id).classList.toggle(c, !!v);
 let callT = 0, sayT = 0, toastT = 0; const pops = [];
 export const hud = {
   off: 0, // set while the attract game runs, so it never touches the page
   show(v, pads = v, two = false) { if (this.off) return; $('hud').hidden = !v; $('pads').hidden = !pads; $('pads').className = two ? 'two' : ''; $('hint').hidden = !v || !pads || two || !!cfg.cast; if (!v) { this.meter(null); $('call').className = $('say').className = $('toast').className = $('play').className = ''; $('rep').hidden = true; } this.poss(null); },
-  teams(a, b) { if (this.off) return; for (const [i, t] of [[0, a], [1, b]]) { set('t' + i, t.ab); $('tb' + i).style.setProperty('--c', t.c1); } this.board(true); },
+  teams(a, b) { if (this.off) return; for (const [i, t] of [[0, a], [1, b]]) { set('t' + i, t.ab); const b = $('tb' + i); b.style.cssText = paint(t); let l = b.querySelector('.bl'); if (!l) { l = document.createElement('span'); l.className = 'bl'; b.prepend(l); } l.innerHTML = logo(t); } this.board(true); },
   board(v) { if (!this.off) $('bug').hidden = !v; },
   score(a, b) { if (this.off) return; set('s0', a); set('s1', b); },
   clock(t, per, sc) { if (this.off) return; const s = Math.max(0, Math.ceil(t)); set('clk', typeof t === 'string' ? t : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); set('per', per); set('shc', sc === null || sc === undefined ? '' : sc < 5 ? Math.max(0, sc).toFixed(1) : Math.ceil(sc)); $('shc').className = sc === null || sc >= 5 ? '' : sc < 2.5 ? 'red' : 'amber'; },
