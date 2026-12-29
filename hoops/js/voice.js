@@ -5,7 +5,7 @@ const files = {}, cache = new Map(); const kept = new Map(); let src = null, gai
 const mode = () => !cfg.sound ? 0 : cfg.talk; // 0 off, 1 voices, 2 voices and captions, 3 captions only
 export const voice = {
   get on() { return !!cfg.talk; }, get audible() { const m = mode(); return m === 1 || m === 2; }, get captions() { return cfg.talk >= 2; },
-  load(sps) { for (const s of sps) files[s] ??= fetch(`audio/v${s.toLowerCase()}.mp3?4`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => files[s] = b).catch(() => files[s] = 'fail'); },
+  load(sps) { for (const s of sps) files[s] ??= fetch(`audio/v${s.toLowerCase()}.mp3?5`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => files[s] = b).catch(() => files[s] = 'fail'); },
   ready(s) { return files[s] instanceof ArrayBuffer || files[s] === 'fail'; },
   learn(b) { return new Promise((y, n) => { const a = sfx.ctx; a ? a.decodeAudioData(b).then(y, n) : n(); }); }, keep(id, b) { kept.set(id, b); return b.duration; }, // clips that arrived while playing
   play(id, heat = 0) { // starts one line, cutting off whatever was playing. heat 0..1 lifts it a touch in the biggest games

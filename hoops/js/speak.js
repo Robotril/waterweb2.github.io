@@ -4,7 +4,7 @@ import { SAYS } from './says.js';
 const files = {}, cache = new Map(); let src = null, gain = null, id = 0, dev = 0, ends = null;
 export const VOICES = [['Easygoing', 'Warm and relaxed'], ['Deep', 'Low and calm'], ['Bold', 'Strong and confident'], ['Bright', 'Clear and upbeat']];
 const key = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), on = () => cfg.sound && cfg.talk !== 0 && cfg.talk !== 3 && !sfx.q;
-const get = f => files[f] ??= fetch(`audio/${f}.mp3?3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => files[f] = b).catch(() => files[f] = 0);
+const get = f => files[f] ??= fetch(`audio/${f}.mp3?5`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => files[f] = b).catch(() => files[f] = 0);
 let verb = null; // a touch of the press room around the player's voice, so it does not sound like a recording booth
 const air = (a, g) => { if (!verb) { const n = Math.floor(a.sampleRate * .32), b = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = Math.floor(a.sampleRate * .009); i < n; i++) { y += (Math.random() * 2 - 1 - y) * .35; d[i] = y * Math.exp(-i / a.sampleRate * 15); } } const v = a.createConvolver(); v.buffer = b; verb = a.createGain(); verb.gain.value = .16; verb.in = v; v.connect(verb); verb.connect(sfx.voices); } g.connect(verb.in); };
 const ORDER = ['side', 'pod', 'stu', 'co', 'fan', 'nat', 'pro', 'dex', 'kind', 'local', 'ex'];

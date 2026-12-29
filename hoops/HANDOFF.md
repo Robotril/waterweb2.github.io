@@ -1,0 +1,113 @@
+# Blacktop Dynasty: handoff
+
+Written 29 December 2026.
+
+- **Play it:** https://blacktop-dynasty.potcake.workers.dev
+- **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
+- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `74c84f8a`
+
+## What the game is
+
+A 3D basketball game that runs in the browser on a computer or phone. Three ways to play:
+
+- **Player career.** Start in college, overseas, the development league or on your own, get drafted, then play in the pros. You only control your own player.
+- **Coach career.** You coach and watch. You do not control players.
+- **Franchise.** You run the team and can play the games.
+
+All teams, players, schools and brands are invented. Saves live in the player's own browser. There are no accounts and no multiplayer.
+
+## What changed in the last round
+
+**A scene for everything you click**
+- Film, extra reps, team dinner, recovery, kids' clinic, smoothie truck, private workout and team interview each play a short scene with spoken lines, then show what you gained. Every scene can be skipped.
+- Pros now get one of these before every game. Before, only college-style careers had them.
+- The weight room already had its own animated drill, so it was left as it is.
+
+**Fan support from big plays**
+- Ankle breakers, a dribble move into a made three, posters, lobs and big dunks win new fans. The count shows on screen beside chemistry and trust.
+- If the play is by the home team, that team also gets a small lift for about 8 seconds. The player gets a little energy back either way.
+- Two big plays close together are worth more. The gain tapers off so it cannot be farmed.
+- The new fans are kept after the game and appear in the recap.
+
+**Draft night**
+- A stage, a host at the podium, a big screen and all 16 picks, each walking up in a team cap.
+- You sit with your family until your name is called, then walk up and speak.
+- You can go pick by pick, speed it up, skip to your moment, watch the rest, or watch it again later from the off-season page. General managers can watch the picks made before theirs.
+- If you go undrafted, the show handles that too.
+
+**Smoothness and dead buttons**
+- Heavy work (new kits, substitutes, portraits) is now spread over several frames. The longest single stall in a test game went from 184 to 41 milliseconds.
+- A loading screen shows straight away when you press Play, and a second press cannot break it. That was the likely cause of Continue seeming dead.
+- If something does go wrong in a game, you are brought back to the menu instead of a frozen screen.
+- Recordings are now stored under a number. Before, Cloudflare could keep serving an old recording for up to a day after an update, which could silence new lines.
+
+**Also in this round (your two messages before that)**
+- Clearer hallway dialogue, answers you pick in the on-court interview, teammate chemistry and coach trust, limited minutes for rookies, mixed draft classes that favor college.
+- Out of bounds, six fouls and you are out, two technicals and you are ejected, with effects on fans and endorsements.
+
+## How the code is laid out
+
+Plain JavaScript modules and Three.js. There is no build step: open `index.html` through any web server.
+
+| Area | Files in `js/` |
+|---|---|
+| The game on the floor | `match.js`, `defense.js`, `dunks.js`, `baller.js`, `cel.js`, `mocap.js`, `bond.js` |
+| On-screen display and menus | `hud.js`, `main.js`, `screens.js`, `profile.js`, `ui.js`, `cards.js`, `creator.js` |
+| League and career rules | `league.js`, `path.js`, `life.js`, `legacy.js`, `balance.js` (all tuning numbers for careers) |
+| The wider basketball world | `globe.js`, `press.js`, `newsroom.js`, `social.js`, `media.js` |
+| Scenes | `story.js` (which scene, what is said), `dayscenes.js` (activities and draft stage), `drafts.js` (draft night flow), `scenes.js`, `sets.js`, `shows.js`, `cine.js` (player) |
+| Commentary and voices | `caster.js` (what to say), `voice.js` and `speak.js` (playback), `lines.js` and `says.js` (made by the tools, do not edit by hand) |
+
+To add an activity: add a scene class in `dayscenes.js`, add its lines to `DAY` in `story.js`, then call `story.activity('name', 'result text', whatNext)`.
+
+## Recordings
+
+- 4,286 commentary clips from six commentators, plus voices for your player, teammates, coach, reporters and others.
+- The audio is not in git (about 66 MB). It sits in Cloudflare storage. `tools/fetch-audio.sh` downloads it into `audio/`.
+- **ElevenLabs credits:** about 38,900 of the 60,000 you approved are used. About 21,000 are left. This round used about 5,400.
+
+To add lines:
+
+1. Write them in the matching text file in `tools/voice/` (`fans.txt`, `draft.txt`, `talk.txt`, `context.txt`).
+2. `talk.py prompt <group>` prints only the lines that are not recorded yet. Generate those in ElevenLabs.
+3. Set `WORK` to a folder for the downloads, then run `cut.py` to split them. `pack.py` (commentary) or `talk.py pack` (everyone else) adds them to the game.
+4. Raise the number in `mp3?5` in `js/voice.js` and `js/speak.js`, then upload (below).
+
+## Putting it live
+
+Set `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `KV_ID` (the audio storage). Keep the token out of the code.
+
+1. If recordings changed: `tools/cloudflare/audio.sh <number> vm vd ...` with the new number and the changed files.
+2. `tools/cloudflare/deploy.sh`
+3. Wait a minute before testing. For the first half minute some visitors can get a mix of old and new files; a refresh fixes it.
+
+The Worker also has two small AI features with daily limits: saying unusual surnames (`/say`) and one written line about the game (`/desk`).
+
+## Tests
+
+Run from `hoops/` with Node and Playwright, for example `node test/loved.js draft`.
+
+| Test | Covers |
+|---|---|
+| `flow.js pro\|college\|coach phone\|desk <seconds> [sim]` | A robot that clicks through careers and fails on any dead button, error or freeze |
+| `loved.js fans\|day\|draft` | Fan support, activity scenes, draft night |
+| `bond.js`, `rules.js`, `coach.js` | Chemistry and trust, fouls and ejections, coaching |
+| `booth.js`, `context.js` (`national\|east\|west`) | Who says what, and that it is true |
+| `world.js`, `path.js`, `stats.js` | Calendar, draft route, statistics |
+| `ui.js`, `pages.js`, `music.js` | Menus, pages, soundtrack |
+| `dunks.js`, `finish.js` | Every dunk, and live finishes |
+
+All of them passed on this version. The robot ran six careers of about a minute each (pro, college and coach, on phone and computer sizes) with no dead buttons, errors or slow steps. It runs with drawing switched off for speed.
+
+## What to know
+
+- **Nobody has listened to the new recordings.** Their length and position were checked by software, and one voice was checked word by word. Please listen to draft night and a big play or two.
+- **Speed was measured on a test machine without a graphics card,** not on a real phone. If it still stutters for you, note the device and the moment.
+- **The 2-3 zone may be a little weak.** In 28 computer games it gave up 1.18 points per possession against 1.05 for man-to-man. That is a small sample and it was not changed.
+- A coach never sees the activity scenes, because those are a player's day.
+
+## Waiting on you
+
+1. **Outfits.** The list of clothes and suits you mentioned never came through. Send it and they can go in the wardrobe.
+2. **Live AI commentator** that reacts to league events. It is possible, but it would use credits every day, so it needs your yes and a daily limit.
+3. **Password on the live site.** Right now anyone with the link can play. Do you want one?

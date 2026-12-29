@@ -85,7 +85,7 @@ var worker_default = { async fetch(q, env, ctx) {
   }
   const m = p.match(/^\/audio\/([a-z][a-z0-9]{0,11}\.mp3)$/);
   if (m) {
-    const b = await env.AUDIO.get(m[1], { type: "stream", cacheTtl: 86400 });
+    const v = /^\?(\d{1,3})$/.exec(u.search)?.[1], get = (k) => env.AUDIO.get(k, { type: "stream", cacheTtl: 86400 }), b = v && await get(`${m[1]}@${v}`) || await get(m[1]); // "vm.mp3?5" is stored as "vm.mp3@5": a new number is never an old copy
     if (b) return new Response(q.method === "HEAD" ? null : b, { headers: { ...h, "content-type": "audio/mpeg", "cache-control": "public, max-age=86400" } });
   }
   return new Response("Not found", { status: 404 });
