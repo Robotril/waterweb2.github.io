@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Blacktop Dynasty</title>
+<meta name="claude:search" content="A playable 3D basketball game with low-poly players, for phone, keyboard or gamepad. five on five games with a shot meter, dribble moves and recorded commentators, in halves or quarters up to 12 minutes with a 14 or 24 second shot clock. Career as a player (college, development league, overseas or independent route, draft, agents, press, a social feed, retirement, next generation) or as a coach. Franchise mode as general manager. All-Star contests, awards, parade, an international tournament, a small open neighborhood and 1-on-1 on one screen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:ital,wght@0,800;1,800&family=Sofia+Sans+Semi+Condensed:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head><body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="bug"><div class="t" id="tb0"><i></i><span id="t0"></span><b id="s0">0</b><small id="f0"></small><u></u></div><div class="t" id="tb1"><i></i><span id="t1"></span><b id="s1">0</b><small id="f1"></small><u></u></div><div class="ck"><span id="per"></span><b id="clk"></b><em id="shc"></em></div></div>
+  <div id="strip"><div id="call" role="status"></div><div id="say"></div></div><div id="toast"></div><div id="tv" hidden></div><div id="play"></div><div id="lt" hidden></div><b id="rep" hidden>Replay</b>
+  <svg class="meter" id="m0" hidden viewBox="0 0 30 96" width="30" height="96"><path pathLength="100" d="M5 92Q35 48 5 4"/><path pathLength="100" d="M5 92Q35 48 5 4"/><path pathLength="100" d="M5 92Q35 48 5 4"/></svg><svg class="meter" id="m1" hidden viewBox="0 0 30 96" width="30" height="96"><path pathLength="100" d="M5 92Q35 48 5 4"/><path pathLength="100" d="M5 92Q35 48 5 4"/><path pathLength="100" d="M5 92Q35 48 5 4"/></svg><div id="hint" hidden></div><div id="prac" hidden></div><div id="card" hidden></div>
+</div>
+<div id="pads" hidden>
+  <div class="pad" id="pad0"><div class="stick"><i></i></div><div class="btns"><button class="b-tau"><span>Taunt</span></button><button class="b-shv"><span>Push</span></button><button class="b-move"><span>Dribble</span></button><button class="b-pass"><span>Pass</span></button><button class="b-shoot"><span>Shoot</span></button></div></div>
+  <div class="pad" id="pad1"><div class="stick"><i></i></div><div class="btns"><button class="b-tau"><span>Taunt</span></button><button class="b-shv"><span>Push</span></button><button class="b-move"><span>Dribble</span></button><button class="b-pass"><span>Steal</span></button><button class="b-shoot"><span>Shoot</span></button></div></div>
+</div>
+<div id="coach" hidden></div>
+<button id="act" hidden></button><button id="pause" hidden aria-label="Pause">II</button>
+<div id="capt" aria-live="off"></div>
+<div id="beat" hidden><b id="beatn"></b><button id="beatb"><i id="ring"></i>Hype</button><button id="beatskip">Skip the show</button></div>
+<div id="screen"><div class="panel"><h1>Blacktop Dynasty</h1><p id="boot">Lacing up...</p></div></div><div id="note" role="status"></div>
+<script>addEventListener('error',e=>{const b=document.getElementById('boot');if(b)b.textContent='The game could not start here. It needs WebGL and an up-to-date browser. Reload to try again.'},true)</script>
+<script type="module" src="js/main.js"></script>
+</body></html>

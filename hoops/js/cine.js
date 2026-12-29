@@ -1,0 +1,17 @@
+// Plays a cutscene: black bars, a title, subtitles, choices and a skip button. A scene can also borrow a running match and give it back.
+import { $, esc, sfx, cfg, setMode, getMode, input } from './core.js';
+import { say } from './speak.js';
+let on = null; const el = document.createElement('div'); el.id = 'cine'; el.hidden = true; document.body.append(el);
+export const playing = () => !!on;
+export function cine(make, { title = '', lines = [], lower = null, choices = null, dur = 6, host = null, done = () => { } }) {
+  if (on) on.end(true); const s = make(); let t = 0, i = -1, left = 0, over = false, keep = null; if (host) { host.cast?.pause(); keep = { scene: host.scene, camera: host.camera, speed: host.speed }; host.scene = s.scene; host.camera = s.camera; host.speed = 1; host.update = dt => step(dt); $('hud').hidden = true; } else { const u = s.update.bind(s); s.update = dt => { u(dt); run(dt); }; setMode(s); }
+  $('pause').hidden = true; const pads = $('pads').hidden; $('pads').hidden = true; el.hidden = false; document.body.classList.add('cine');
+  el.innerHTML = `<div class="bt">${title ? `<b>${esc(title)}</b>` : ''}</div>${lower ? `<div class="lo"><span>${esc(lower[0])}</span><b>${esc(lower[1])}</b></div>` : ''}<div class="ch" hidden></div><div class="bb"><p aria-live="polite"></p><button>Skip</button></div>`; const P = el.querySelector('p'), C = el.querySelector('.ch');
+  const step = dt => { s.update(dt); run(dt); }, next = () => { const l = lines[++i]; if (!l) { say.stop(); s.talk = -1; P.innerHTML = ''; if (choices && C.hidden) { C.hidden = false; C.innerHTML = choices.map(c => `<button data-c="${c.id}">${esc(c.t)}<small>${esc(c.d || '')}</small></button>`).join(''); } else if (!choices) end(); return; } s.talk = l.a ?? -1; const len = l.w ? say.auto(l.t) : (say.stop(), 0); left = l.d || (len ? len + .45 : Math.max(2, 1.1 + l.t.length * .055)); P.innerHTML = l.w ? `<b>${esc(l.w)}</b> "${esc(l.t)}"` : `[${esc(l.t)}]`; };
+  const run = dt => { t += dt; if (i < lines.length && lines.length) { if ((left -= dt) <= 0 && t > .5) next(); } else if (!choices && t > dur) end(); };
+  const key = e => { if (e.code === 'Escape' || e.code === 'KeyX') { e.preventDefault(); e.stopPropagation(); end(); } else if (/Space|Enter/.test(e.code) && e.target.tagName !== 'BUTTON') { e.preventDefault(); left = 0; } };
+  const end = (cut, pickd) => { if (over) return; over = true; on = null; say.stop(); removeEventListener('keydown', key, true); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('cine'); $('pads').hidden = pads; if (host) { s.dispose?.(); if (!s.dispose) s.scene.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); }); host.scene = keep.scene; host.camera = keep.camera; host.speed = keep.speed; delete host.update; $('hud').hidden = false; $('pause').hidden = false; } input.clear(); if (!cut) done(pickd); };
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) { left = 0; return; } sfx.click(); if (b.dataset.c) { const c = choices.find(c => c.id === b.dataset.c), f = c.go?.(s); if (f) { C.hidden = true; choices = null; lines = f; i = -1; left = 0; el.dataset.p = c.id; const d0 = done; done = () => d0(c.id); } else end(false, c.id); } else end(); };
+  addEventListener('keydown', key, true); on = { end }; say.load(...new Set([...lines, ...(choices || []).flatMap(c => c.say || [])].map(l => l.w && say.file(l.t)).filter(Boolean))); if (lines.length) left = lines[0].w ? .6 : 0; return s;
+}
+export const stopCine = () => on?.end(true);
