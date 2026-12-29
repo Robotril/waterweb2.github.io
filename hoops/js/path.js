@@ -6,7 +6,7 @@ import { PLACES, KIND, placeOf, SCHOOLS, DEVS, CLUBS } from './places.js';
 import { B } from './balance.js';
 import { EV, emit } from './events.js';
 import * as C from './league.js';
-import { loved, mood, why, feel } from './life.js';
+import { loved, mood, why, feel, projector } from './life.js';
 import { placeStyle } from './defense.js';
 import { squadFor, proWeek, table } from './globe.js';
 
@@ -141,3 +141,5 @@ const TALES = {
 function story(g, r, n, out) { // every tale is triggered by something that actually happened, and each is told once a season
   const p = P(), s = S(), last = s.gl.slice(-3).map(x => x.g), hit = (k, ok) => ok && !p.story[k]; let k = null; if (hit('breakout', g >= 9.5)) k = 'breakout'; else if (hit('slump', last.length === 3 && last.every(x => x < 4))) k = 'slump'; else if (hit('believe', p.role === 'Reserve' && g >= 6)) k = 'believe'; else if (hit('rival', n.id === p.rival)) k = 'rival'; else if (hit('home', p.k === 'sea' && p.wk === 1)) k = 'home'; else if (hit('comp', p.role !== 'Star' && p.wk === 3)) k = 'comp'; else if (hit('pressure', s.me.age >= B.eligible && p.wk >= 6 && projection().lo <= 12)) k = 'pressure'; if (!k) return; p.story[k] = 1; const [t, who, d] = TALES[k](); s.x.rel[who] = clamp(s.x.rel[who] + d, 0, 100); why({ believe: 'Your coach believes in you', comp: 'Competition for your spot', rival: 'Rivalry week', breakout: 'Breakout game', slump: 'Working through a slump', pressure: 'The draft question', home: 'Settling in' }[k], t); out.push(['Story', t]);
 }
+
+projector.f = projection;

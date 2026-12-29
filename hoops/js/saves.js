@@ -14,8 +14,10 @@ const label = j => { const gm = j.role === 'gm' || j.mode === 'franchise', pro =
 const read = r => { const j = JSON.parse(r); if (!j || ![1, 2].includes(j.v) || !Array.isArray(j.teams)) throw new Error('not a save'); return { j, m: j.mode === 'franchise' ? 'franchise' : 'career' }; };
 const enter = (id, m, r, j, o = {}) => { ix[id] = { rev: 0, up: '', ...ix[id], m, h: hash(r), l: label(j), at: Date.now(), ...o }; keep(); return ix[id]; };
 // ---------- IndexedDB ----------
-let dbp; const open = () => dbp ??= new Promise((ok, no) => { const q = indexedDB.open('blacktop', 1); q.onupgradeneeded = () => q.result.createObjectStore('saves'); q.onsuccess = () => ok(q.result); q.onerror = () => { dbp = null; no(q.error); }; q.onblocked = () => no(new Error('blocked')); });
-const box = async (mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('saves', mode), q = f(t.objectStore('saves')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };
+let dbp; const open = () => dbp ??= new Promise((ok, no) => { const q = indexedDB.open('blacktop', 1); q.onupgradeneeded = () => q.result.createObjectStore('saves'); q.onsuccess = () => { const d = q.result; d.onclose = () => { dbp = null; }; d.onversionchange = () => { d.close(); dbp = null; }; ok(d); }; q.onerror = () => { dbp = null; no(q.error); }; q.onblocked = () => no(new Error('blocked')); });
+const once1 = async (mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('saves', mode), q = f(t.objectStore('saves')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };
+// Phones quietly drop this connection while the game is in the background, and every read after that fails. So a failure opens a new one and asks again
+const box = async (mode, f) => { for (let i = 0; ; i++) try { return await once1(mode, f); } catch (e) { const d = dbp; dbp = null; d?.then(x => x.close(), () => { }); if (i > 2) throw e; await new Promise(y => setTimeout(y, 120 * 3 ** i)); } };
 const put = (id, r) => box('readwrite', s => s.put(r, id)), get = id => box('readonly', s => s.get(id)), drop = id => box('readwrite', s => s.delete(id));
 // ---------- the shelf ----------
 for (const m of ['career', 'franchise']) { const r = raw(m); if (!r) continue; try { let id = idOf(r); if (!id) { id = uid(); ls.set(C.KEYS[m], stamp(r, id)); } if (!ix[id]) { const q = raw(m); enter(id, m, q, read(q).j); } } catch { } } // saves made before the shelf existed get a place on it
@@ -24,7 +26,15 @@ C.after.push((r, ok) => { const id = C.S.saveId, m = C.S.mode; if (!ok) return s
 export const list = () => Object.entries(ix).map(([id, e]) => ({ id, ...e, on: activeId(e.m) === id })).sort((a, b) => b.at - a.at), count = m => Object.values(ix).filter(e => e.m === m).length;
 export async function park(m) { const r = raw(m), id = idOf(r); if (r && id) await put(id, r); } // copy the open save to the shelf before anything takes its place
 const dataOf = async id => activeId(ix[id].m) === id ? raw(ix[id].m) : get(id);
-export async function use(id) { const e = ix[id]; if (!e) return null; if (activeId(e.m) !== id) { const r = await get(id); if (!r) return null; await park(e.m); ls.set(C.KEYS[e.m], r); } return e.m; }
+const good = r => { try { read(r); return true; } catch { return false; } };
+function seat(m, r) { // put a save in the open spot. If the browser has run out of room, the other mode's save steps aside to the shelf first
+  try { ls.set(C.KEYS[m], r); return Promise.resolve(); } catch (e) { const o = m === 'career' ? 'franchise' : 'career'; if (!raw(o)) throw e; return park(o).then(() => { ls.del(C.KEYS[o]); ls.set(C.KEYS[m], r); }); }
+}
+export async function use(id) { // opens a save from this device, or from online if this device no longer has it
+  const e = ix[id]; if (!e) return null; if (activeId(e.m) === id && good(raw(e.m))) return e.m; let r = await get(id).catch(() => null);
+  if (!good(r) && code()) try { const d = await down(id); if (good(d.r)) { r = d.r; e.rev = d.rev; e.up = hash(r); e.h = e.up; keep(); await put(id, r).catch(() => { }); } } catch { }
+  if (!good(r)) return null; const was = raw(e.m); if (was && activeId(e.m) !== id) await park(e.m).catch(x => { if (!ix[activeId(e.m)]) throw x; if (ix[activeId(e.m)].h !== ix[activeId(e.m)].up) throw x; }); await seat(e.m, r); return e.m;
+}
 export async function remove(id, tell = true) { const e = ix[id]; if (!e) return; if (activeId(e.m) === id) { ls.del(C.KEYS[e.m]); if (C.S?.saveId === id) C.clear(); } delete ix[id]; keep(); await drop(id).catch(() => { }); if (tell && e.rev && code()) { gone.push(id); ls.set(CK + '-del', JSON.stringify(gone)); sync().catch(() => { }); } }
 const strip = r => r.replace(/</g, ''); // no save holds a "<", so one that does was tampered with
 export async function add(r, { id = uid(), o } = {}) { r = stamp(strip(r), id); const { j, m } = read(r); await put(id, r); enter(id, m, r, j, o); return id; } // always a new save, never on top of another

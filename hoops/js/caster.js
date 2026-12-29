@@ -90,7 +90,7 @@ export class Caster {
   }
   begin(it) { this.cur = it; if (it.cat) this.last[it.cat] = clock(); this.speak(); }
   get speaking() { const c = this.cur; return c ? LINES[c.seq[c.i]]?.[0] : null; }
-  speak() { const c = this.cur, i = c.seq[c.i], l = LINES[i]; remember(i); this.log.push({ i, cat: l[1], sp: l[0], pr: c.pr, t: clock() }); if (this.log.length > 4000) this.log.shift(); c.until = clock() + l[5] + (c.seq[c.i + 1] === undefined ? .1 : l[0] === LINES[c.seq[c.i + 1]][0] ? (l[1] === 'name' || l[5] < 1.1 ? .02 : .12) : .2); voice.play(i, c.pbp ? 0 : this.big); hud.caption(NAMES[l[0]], l[2]); }
+  speak() { const c = this.cur, i = c.seq[c.i], l = LINES[i]; remember(i); if (this.mine?.[i]) (this.youD ??= {})[this.mine[i]] = 1; this.log.push({ i, cat: l[1], sp: l[0], pr: c.pr, t: clock() }); if (this.log.length > 4000) this.log.shift(); c.until = clock() + l[5] + (c.seq[c.i + 1] === undefined ? .1 : l[0] === LINES[c.seq[c.i + 1]][0] ? (l[1] === 'name' || l[5] < 1.1 ? .02 : .12) : .2); voice.play(i, c.pbp ? 0 : this.big); hud.caption(NAMES[l[0]], l[2]); }
   pause() { voice.stop(); sfx.under(false); this.cur = this.next = null; hud.caption(null); }
   tick() {
     const t = clock(), c = this.cur, m = this.m; if (!voice.on) { if (c) { voice.stop(); this.cur = null; hud.caption(null); } return; }
@@ -110,7 +110,12 @@ export class Caster {
       if (K === 'rival' || v.heat >= 20 && rnd() < .6) S.push(this.A(v.heat >= 75 ? 'riv3' : v.heat >= 45 ? 'riv2' : 'riv1', x => !/last time|last game/.test(x) || v.met), v.heat >= 75 ? this.B('riv3') : null);
       if (v.former && rnd() < .7) S.push(surname[v.former.split(' ').pop()], this.C('former')); if (v.odds !== undefined && K !== 'star') this.predict(S, h);
     } else { S = [this.A('intro'), this.B('intro')]; if (v.odds !== undefined) this.predict([], h); }
-    this.intro(S);
+    this.me(S); this.intro(S);
+  }
+  me(S) { // before the tip: how your season is going, and where you are headed in the draft
+    const V = this.tv.me, p = V && this.m?.all.find(p => p.src.me && p.tm === 0); if (!p) return; const mine = this.mine = {}, P = V.proj, // a fact only counts as told once it has really been said
+       sp = rnd() < .5 ? this.crew.a : this.crew.b, o = sp === this.crew.a ? this.crew.b : this.crew.a, av = Math.round(V.avg || 0), A = V.g >= 2 && av >= 3 ? [this.crew.a, this.crew.b].flatMap(s => (idx[s + '|avgn'] || []).filter(j => +LINES[j][2].match(/\d+/)[0] === av).map(j => [s, j])) : [], cat = P && (P.at <= 3 ? 'p_top' : P.at <= 9 ? 'p_mid' : P.lo <= 16 ? 'p_late' : 'p_out'), add = (s, i) => { const n = this.name(p, s); if (n === null || i === null || i === undefined) return 0; S.push(n, i); return 1; }; let k = 0;
+    if (A.length && (!cat || rnd() < .75)) { const [s, j] = A.find(q => q[0] === this.crew.b) && rnd() < .5 ? A.find(q => q[0] === this.crew.b) : A[0]; if (add(s, j)) { mine[j] = 'avgn'; k = 1; if (cat) add(s === sp ? o : sp, any(s === sp ? o : sp, cat)); } } if (!k && cat) k = add(sp, any(sp, cat)); if (!k && V.debut) { const i = any(sp, 'c_debut'); if (add(sp, i)) mine[i] = 'c_debut'; }
   }
   predict(S, h) { const o = this.tv.odds, a = rnd() < clamp(.5 + (o - .5) * 1.6, .1, .9) ? 0 : 1, b = rnd() < .45 ? 1 - a : a; this.pred = { a, b }; S.push(this.A(a === h ? 'pickh' : 'picka'), this.B(b === h ? 'pickh' : 'picka')); const m = this.m, w = m && [...m.all].sort((x, y) => Math.max(y.src.attr.three, y.src.attr.fin) - Math.max(x.src.attr.three, x.src.attr.fin))[0]; if (w && this.name(w) && rnd() < .5) { this.pred.w = w; S.push(this.A('watch'), this.name(w), this.C('watchset')); } }
   // ---------- events ----------
@@ -192,6 +197,7 @@ export class Caster {
     add('c_above', V.g >= 3 && V.avg >= 4 && pts > V.avg && part < .95, 14, `${pts} tonight, averaging ${A1}`); add('c_below', V.g >= 3 && V.avg >= 6 && pts < V.avg * .45 && part > .6, 6, `${pts} tonight, averaging ${A1}`);
     while (L.length) { let r = rnd(L.reduce((q, x) => q + x[1], 0)), i = 0; while ((r -= L[i][1]) > 0 && i < L.length - 1) i++; const [k, , txt, who, num] = L.splice(i, 1)[0], sp = who || (rnd() < .5 ? a : b), c = who ? (idx[sp + '|' + k] || []).find(j => +LINES[j][2].match(/\d+/)[0] === num) ?? null : any(sp, k), nm = this.name(p, sp); if (c === null || nm === null) continue; this.youOk = () => { D[k] = 1; if (k === 'lastn') D.c_hot = 1; if (k === 'c_hot' || k === 'c_quiet') D.lastn = 1; hud.toast(n, txt, m.o.teams[0].c1); }; return [nm, c]; } return null;
   }
+  leaving(p) { const sp = rnd() < .5 ? this.crew.a : this.crew.b, n = this.name(p, sp), i = any(sp, 'o_out'); if (n !== null && i !== null) this.say(6, [n, i], 'o_out', { ttl: 4 }); } cheer() { const i = any(rnd() < .5 ? this.crew.a : this.crew.b, 'i_cheer'); if (i !== null) this.say(6, [i], 'i_cheer', { ttl: 5 }); } // you head for the bench; the cheerleaders run out
   checkIn() { const i = any(rnd() < .5 ? this.crew.a : this.crew.b, 'i_in'); if (i !== null) this.say(5, [i], 'i_in', { ttl: 5 }); } // you are back on the floor
   topic(t, m) { // everything the booth can bring up, each with its own clock; the ones that don't fit right now return nothing
     const a = this.crew.a, b = this.crew.b, A = c => any(a, c), B = c => any(b, c), has = c => idx[a + '|' + c], id = i => m.o.teams[i].id, T = i => this.team(id(i)), TI = i => this.team(i), RT = i => this.team(i, 'team', this.sp), nm = p => this.name(p), N = p => this.N(p), marg = Math.abs(m.score[0] - m.score[1]), w = m.score[0] > m.score[1] ? 0 : 1, L = this.lg, all = m.all || m.ps, by = k => [...all].sort((x, y) => (y.s[k] || 0) - (x.s[k] || 0))[0], played = m.score[0] + m.score[1], short = this.mode === 'call' && m.phase === 'live';

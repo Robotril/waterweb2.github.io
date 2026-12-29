@@ -18,6 +18,26 @@ All teams, players, schools and brands are invented. Players can keep many saves
 
 ## What changed in the last round
 
+**Before the game**
+- Every career game now opens with a scene: the bus, the tunnel, the hallway, the locker room, a shootaround, or a face-off at half court with the other team's best player, where you pick your reply. The last two you saw are never picked.
+- The booth opens with your average, or where you are projected in the draft if you are not a pro yet. The same facts show under your name at the introductions.
+
+**During the game**
+- **One grade** (A+ to F) replaces the chemistry and trust bars. Made shots, assists, rebounds and stops raise it. Misses, turnovers, fouls and technicals lower it. It moves both coach trust and chemistry after the game.
+- **Substitutions** only happen at a stopped ball. If play does not stop for a while, your coach calls a timeout. You see yourself slap hands, hear from the coach, sit down, and later check back in.
+- **"Ref, you suck"** comes from the crowd when the home side is called for a foul.
+
+**Half-time and after**
+- A whistle, a "Halftime" call and the walk off the floor, then the locker room, then the show. The coach's words depend on the score and on the team's and your own numbers, and avoid what was said recently.
+- A cheer squad performs at a little under half of the half-time shows, never twice in a row.
+- Reporters have names. National broadcasts always have Kendall Brooks. Other games rotate eight people, women and men.
+
+**Picture and pages that would not open**
+- The game used to lower its picture quality after a slow moment and never raise it again. It now climbs back by itself, and frees memory between scenes. If a phone takes the picture away, it comes back or offers a button.
+- Pages that failed to open now retry once on their own. Saves reconnect after a phone drops the connection, and fall back to the online copy if the one on the device is damaged. Settings has a "Last problems" list to copy if it ever happens again.
+
+## The round before that
+
 **A scene for everything you click**
 - Film, extra reps, team dinner, recovery, kids' clinic, smoothie truck, private workout and team interview each play a short scene with spoken lines, then show what you gained. Every scene can be skipped.
 - Pros now get one of these before every game. Before, only college-style careers had them.
@@ -72,9 +92,9 @@ To add an activity: add a scene class in `dayscenes.js`, add its lines to `DAY` 
 
 ## Recordings
 
-- 4,286 commentary clips from six commentators, plus voices for your player, teammates, coach, reporters and others.
+- 4,334 commentary clips from six commentators, plus voices for your player, teammates, coach, reporters and others.
 - The audio is not in git (about 66 MB). It sits in Cloudflare storage. `tools/fetch-audio.sh` downloads it into `audio/`.
-- **ElevenLabs credits:** about 38,900 of the 60,000 you approved are used. About 21,000 are left. This round used about 5,400.
+- **ElevenLabs credits:** about 42,600 of the 60,000 you approved are used. About 17,400 are left. This round used about 3,700.
 
 To add lines:
 
@@ -101,6 +121,8 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 |---|---|
 | `flow.js pro\|college\|coach phone\|desk <seconds> [sim]` | A robot that clicks through careers and fails on any dead button, error or freeze |
 | `loved.js fans\|day\|draft` | Fan support, activity scenes, draft night |
+| `night.js floor\|scenes\|picture` | The grade, substitutions, half-time, chant, scenes before games, reporters, opening commentary, picture quality |
+| `monkey.js pro\|college\|coach\|gm <seconds> <seed>` | Random taps on every page, fails if any page reports a problem |
 | `saves.js` | Many saves, the save code across two devices, conflicts, deleting |
 | `bond.js`, `rules.js`, `coach.js` | Chemistry and trust, fouls and ejections, coaching |
 | `booth.js`, `context.js` (`national\|east\|west`) | Who says what, and that it is true |
@@ -112,7 +134,7 @@ All of them passed on this version. The robot ran six careers of about a minute 
 
 ## What to know
 
-- **Nobody has listened to the new recordings.** Their length and position were checked by software, and one voice was checked word by word. Please listen to draft night and a big play or two.
+- **Nobody has listened to the new recordings.** Their length and position were checked by software, and one voice was checked word by word. Please listen to half-time, the chant and a face-off.
 - **Speed was measured on a test machine without a graphics card,** not on a real phone. If it still stutters for you, note the device and the moment.
 - **The 2-3 zone may be a little weak.** In 28 computer games it gave up 1.18 points per possession against 1.05 for man-to-man. That is a small sample and it was not changed.
 - A coach never sees the activity scenes, because those are a player's day.

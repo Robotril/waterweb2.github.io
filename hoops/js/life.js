@@ -57,9 +57,11 @@ function heat(m, out, won) {
   }
 }
 const deal = (k, id) => (k === 'shoe' ? SHOES : DRINKS).find(b => b.id === id);
+export const projector = { f: () => { throw 0; } }; // js/path.js fills this in
 export function form() { // the season so far in a few true numbers, for the booth, the sideline and the press room
   const s = S(); if (!s || !C.isP() || !s.x) return null; const X = x(), G = s.path ? (s.gl || []).filter(g => g.s === s.season && g.k === s.path.k).map(g => g.pts) : null, p = G ? null : s.teams[s.team]?.roster.find(p => p.me), n = G ? G.length : p?.st?.g || 0, avg = G ? n ? G.reduce((a, b) => a + b, 0) / n : 0 : n ? C.avg(p, 'pts') : 0, R = G ? G.slice(-3) : p?.l3 || [], last = n ? R.at(-1) : undefined, sh = C.myShare(), f = feed(X.rel.mates, s.path ? s.path.trust : X.pro?.trust ?? 60), good = C.goal(0)[1];
-  return { name: s.me.name, g: n, avg, last, debut: !s.career.g, hot: n > 1 && last >= Math.max(avg * 1.25, good), quiet: n > 1 && avg >= 4 && last <= avg * .6, up: R.length === 3 && R[2] > R[1] && R[1] > R[0], bench: sh < .62, more: !!X.pl && s.career.g > 2 && sh - X.pl.was > .008 && sh > .5, lean: sh >= .84 && avg >= good, fed: f >= 68, cut: f < 36 && s.career.g > 1 };
+  let proj = null; if (s.path && s.me.age >= B.eligible - 1) try { const q = projector.f(); proj = { at: q.at, lo: q.lo, hi: q.hi, text: q.text }; } catch { }
+  return { proj, name: s.me.name, g: n, avg, last, debut: !s.career.g, hot: n > 1 && last >= Math.max(avg * 1.25, good), quiet: n > 1 && avg >= 4 && last <= avg * .6, up: R.length === 3 && R[2] > R[1] && R[1] > R[0], bench: sh < .62, more: !!X.pl && s.career.g > 2 && sh - X.pl.was > .008 && sh > .5, lean: sh >= .84 && avg >= good, fed: f >= 68, cut: f < 36 && s.career.g > 1 };
 }
 const share0 = () => 1 / Math.max(1, C.goal(0)[1] / 10);
 export const proRole = () => { const P = x().pro; return !P ? 'Starter' : P.trust >= B.roleAt.Star ? 'Star' : P.trust >= B.roleAt.Starter ? 'Starter' : P.trust >= B.roleAt.Rotation ? 'Rotation' : 'Reserve'; };

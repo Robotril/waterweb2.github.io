@@ -26,8 +26,8 @@ export function mesh(geo, m, x = 0, y = 0, z = 0, parent) {
 export const box = (w, h, d, m, x, y, z, parent) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent);
 export function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  let g = c.getContext('2d'); if (!g) { c.width = Math.max(2, w >> 2); c.height = Math.max(2, h >> 2); g = c.getContext('2d'); g?.scale(.25, .25); } if (g) draw(g, w, h); // a phone that is short on memory gets a smaller drawing, never an error
+  const t = new THREE.CanvasTexture(c); if (w * h > 250000) t.userData.big = 1; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 export const signTex = (text, bg, fg, w = 512, h = 128) => canvasTex(w, h, g => {
   g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -47,10 +47,15 @@ export const pace = () => cfg.len * cfg.periods / 120, long = () => Math.max(1, 
 export const saveCfg = () => { try { localStorage.setItem('bd-cfg', JSON.stringify(cfg)); } catch { } };
 
 // ---------- renderer and modes ----------
-export const applyGfx = () => gfx.setLevel(cfg.gfx === 3 ? 0 : cfg.gfx === 2 ? 1 : 2); applyGfx(); // 0 automatic, 1 high, 2 medium, 3 low
+// Picture quality has six steps: how much of the effects, and how sharp. Each kind of scene remembers the best step this device keeps up with, and keeps trying to get back up
+const STEPS = [[2, 1], [2, .86], [1, .86], [1, .74], [0, .74], [0, .62]], known = new Map(); let Q = { q: 0, lim: .026, bad: [] };
+const top = () => cfg.gfx === 3 ? 0 : cfg.gfx === 2 ? 1 : 2;
+export const quality = () => ({ step: Q.q, level: gfx.getLevel(), ratio, lim: Q.lim });
+function setQ(q) { Q.q = clamp(q, 0, STEPS.length - 1); const [l, k] = STEPS[Q.q], was = ratio; gfx.setLevel(cfg.gfx === 1 ? 2 : Math.min(l, top())); ratio = Math.max(Math.min(BASE, .85), BASE * k); slow = steady = frames = 0; if (ratio !== was) fit(); }
+export const applyGfx = () => { known.clear(); Q = { q: 0, lim: .026, bad: [] }; setQ(0); };
 export const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
 renderer.debug.checkShaderErrors = false; gfx.setup(renderer); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-let ratio = Math.min(devicePixelRatio || 1, 2), mode = null, paused = false;
+const BASE = Math.min(devicePixelRatio || 1, 2); let ratio = BASE, mode = null, paused = false, last = 0, slow = 0, steady = 0, frames = 0, fails = 0, ft = .016, probe = null; gfx.setLevel(top());
 export const seg = { k: 1 }; // how finely round shapes are cut: 1 for close-ups, less for ten players on a court
 export const view = { w: 1, h: 1, tall: false };
 function fit() {
@@ -60,8 +65,12 @@ function fit() {
 }
 addEventListener('resize', fit);
 export function setMode(m) {
-  if (mode) { mode.exit?.(); mode.scene.traverse(o => { o.geometry?.dispose(); if (o.material?.map) { o.material.map.dispose(); } }); }
-  mode = m; paused = false; input.clear(); fit(); return m;
+  if (mode) { mode.exit?.(); scrub(mode.scene, mode.kept); }
+  mode = m; paused = false; input.clear(); if (m) { const k = m.constructor.name + (m.full ? 5 : ''); if (!known.has(k)) known.set(k, { q: 0, lim: .026, bad: [] }); Q = known.get(k); probe = null; setQ(Q.q); } fit(); return m;
+}
+const spent = []; // big drawings to empty once nothing can ask for them again
+export function scrub(root, kept) { // gives everything a finished scene was using back to the graphics chip, shadow maps included
+  root.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m?.map) { const t = m.map; t.dispose(); if (!kept && t.userData.big && t.image) spent.push(t.image); } if (o.isLight || o.isInstancedMesh) o.dispose?.(); }); setTimeout(() => { for (const c of spent.splice(0)) c.width = c.height = 1; }, 0);
 }
 export const getMode = () => mode;
 export const setPaused = v => { paused = v; input.clear(); };
@@ -75,19 +84,22 @@ export function newScene(sky, { sun = 2.7, hemi = 1.55, ground = 0x8a7466, sunPo
   Object.assign(d.shadow.camera, { left: -span, right: span, top: span, bottom: -span, far: 60 });
   s.add(d, d.target); s.userData.sun = d; return s;
 }
-let last = 0, slow = 0, frames = 0, fails = 0;
 export const crash = {}; // what to do if the picture keeps failing, so nobody is left looking at a frozen court
 export function step(dt) { input.poll(); const m = mode; for (let i = 0; i < (m?.speed || 1); i++) if (mode === m && m && !paused) m.update(dt); }
 function loop(t) {
   requestAnimationFrame(loop);
   const real = (t - last) / 1000; last = t; if (!mode) return;
   try { step(Math.min(real, .05)); gfx.draw(mode); fails = 0; } catch (e) { console.error(e); if (++fails > 40) { fails = 0; crash.fn?.(e); } }
-  if (++frames > 60 && real < .5) { // drop resolution if the device can't keep up
-    slow = damp(slow, real > .026 ? 1 : 0, 1, real);
-    if (slow > .8 && !cfg.gfx && gfx.getLevel() > 0) { gfx.setLevel(gfx.getLevel() - 1); slow = 0; frames = 0; }
-    else if (slow > .8 && ratio > .8) { ratio = Math.max(.75, ratio * .8); slow = 0; fit(); }
-  }
+  if (++frames > 45 && real < .25 && !document.hidden) keepUp(real);
 }
+function keepUp(real) { // too slow for a moment: step down. Smooth for a while: step back up. If stepping down did not help, the chip was never the problem, so take the good picture back
+  ft = damp(ft, real, 2, real); slow = damp(slow, real > Q.lim ? 1 : 0, 1, real); const t = performance.now() / 1000;
+  if (probe) { if ((probe.t += real) < 2.2) return; const p = probe; probe = null; if (ft > p.ft * .88) { Q.lim = Math.min(.06, p.ft * 1.35); return setQ(p.q); } }
+  if (slow > .8 && Q.q < STEPS.length - 1) { Q.bad[Q.q] = { until: t + 40 * 2 ** Math.min(3, (Q.bad[Q.q]?.n || 0)), n: (Q.bad[Q.q]?.n || 0) + 1 }; probe = { t: 0, ft, q: Q.q }; return setQ(Q.q < 3 ? 3 : Q.q + 1); }
+  steady = slow < .06 ? steady + real : 0; if (Q.q && steady > 4 && !(Q.bad[Q.q - 1]?.until > t)) setQ(Q.q - 1);
+}
+// The browser can take the graphics chip away, for example after the phone was locked. Say so, and carry on once it is back
+{ const gl = $('gl'); let wait = 0; gl.addEventListener('webglcontextlost', e => { e.preventDefault(); clearTimeout(wait); wait = setTimeout(() => crash.gone?.(true), 2500); }); gl.addEventListener('webglcontextrestored', () => { clearTimeout(wait); renderer.shadowMap.needsUpdate = true; fit(); crash.gone?.(false); }); }
 export const startLoop = () => requestAnimationFrame(t => { last = t; loop(t); });
 const pv = V3();
 export function project(p, cam) { pv.copy(p).project(cam); return [(pv.x + 1) / 2 * view.w, (1 - pv.y) / 2 * view.h, pv.z < 1]; }
@@ -172,7 +184,7 @@ const clips = {}, SETS = { crowd: ['bed', 'hot', 'roar', 'cheer', 'cheer2', 'gro
 // background music: original loops, always on. The middle of each file loops; the ends repeat it so the join is silent. [file, seconds, lead-in]
 const PLAY = { menu: [['menu1', 44.651], ['menu2', 41.739]], game: [['game1', 40.563], ['game2', 36.923], ['game3', 38.919]], show: [['anthem']], parade: [['organ']] }; let bgm = null, musG, musD, turnN = Math.floor(Math.random() * 6);
 export const TRACKS = [['', 'Shuffle, all the hip-hop'], ['menu1', 'Hip-hop: Late Bus Home', 44.651], ['game1', 'Hip-hop: Full Court', 40.563], ['game3', 'Hip-hop: Fourth Quarter', 38.919], ['jazz1', 'Jazz: After Hours', 62.594], ['jazz2', 'Jazz: Sunday Run', 41.381]]; // what Settings offers
-const raw = {}, grab = n => raw[n] ??= fetch(`audio/${n}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); });
+const raw = {}, grab = n => raw[n] ??= fetch(`audio/${n}.mp3${n === 'ref' ? "?6" : ""}`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); });
 const clip = n => clips[n] ??= grab(n).then(b => ac.decodeAudioData(b)).then(b => { delete raw[n]; return clips[n] = b; }).catch(() => { delete raw[n]; clips[n] = 'fail'; setTimeout(() => { if (clips[n] === 'fail') delete clips[n]; }, 5000); }); // a file that did not load is asked for again
 const first = () => TRACKS[cfg.trk]?.[0] || PLAY.menu[turnN % 2][0]; if (cfg.music && cfg.sound) grab(first()).catch(() => { delete raw[first()]; }); // on its way before the first tap, so the music starts with it
 const has = n => clips[n] instanceof AudioBuffer;
