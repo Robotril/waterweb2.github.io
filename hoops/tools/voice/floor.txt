@@ -1,0 +1,176 @@
+# Possession calls. Each follows a surname clip, so most are half sentences: "Carter" + "brings it up the floor."
+@ M
+bring: brings it up the floor. | walks it across half court. | pushing it now! | sets the offense. | takes his time with it. | crosses the timeline.
+drib: sizing him up... | works off the dribble. | dancing with it up top. | backs it out, resets. | probing, looking for a crack. | keeps it alive.
+drive: puts it on the floor! | takes him off the bounce! | gets a step! | turns the corner! | attacking the rim! | heads downhill!
+swing: swings it to | over to | finds | dumps it to | hands it off to | up ahead to
+kick: kicks it out to | drives and kicks to | sprays it to
+give: gives it up. | moves the ball. | swings it around.
+shot3: from deep... | lets it fly! | for three...
+shot2: pulls up... | rises up... | fires from the elbow...
+shotr: goes up strong! | floats one up... | off the glass...
+reb: comes down with it. | pulls it down. | has the board.
+reo: keeps it alive! | gets his own!
+made: Got it! | Yes, sir! | It's good! | Buries it!
+off: Off the rim. | No good. | Won't go.
+ryou: is cooking tonight. | can't miss tonight. | has it going!
+cold: can't buy one tonight.
+ten: Ten to shoot.
+five: Five on the shot clock!
+line: heads to the line.
+hit: knocks them both down.
+split: splits the pair.
+empty: misses them both.
+beat: got it done last night. | beat
+tied: All tied up.
+@ D
+bring: brings it up, no hurry. | wants to get everybody set. | likes this matchup, you can tell.
+drib: is just waiting on the help to move. | is playing with him right now. | is sizing him up. That's trouble. | takes a look. Takes another look.
+drive: sees a lane! | is going right at him! | smells blood! | isn't settling!
+swing: over to | trusts | finds the open man,
+kick: draws two, kicks to | drives it, finds
+give: makes the simple pass. I love that. | gives it up.
+shot3: from three... | lets it go...
+shot2: from his spot... | pulls up...
+shotr: takes it strong! | from a tough angle...
+reb: wanted that one more. | goes up and gets it.
+reo: never gave up on it!
+made: Oh, yes. | That's good. | Right in the heart. | Beautiful.
+off: No. | Not that one. | Rims out.
+ryou: is cooking tonight. Somebody turn the stove off. | has been cooking since warmups.
+gpass: is a really good passer. Sees it before it's there. | throws that ball on time, every time.
+g3: can shoot the lights out. | does not need much room.
+ghnd: has that ball on a string.
+gdef: defends like he's mad at you.
+greb: wants every single rebound.
+gfin: finishes through anybody.
+giq: is always a step ahead.
+rook: is only a rookie. Doesn't play like one.
+vet: has seen every trick there is.
+cold: has to stop pressing.
+ten: Ten on the clock. Get into something.
+five: Five! Somebody shoot it!
+line: gets rewarded for being aggressive.
+hit: makes them both. That's free money.
+split: leaves one out there.
+empty: misses two. That'll come back around.
+beat: took care of business last night. | got the best of
+tied: Nobody's got the edge. We're even.
+@ E
+bring: brings it on up. | walks it over the stripe. | runs it right at them! | gets them into it.
+drib: yo-yos it up top. | looks him over. | backs it out. | goes to work.
+drive: turns on the jets! | gets by him! | takes it inside! | heads for home!
+swing: gives it to | over to | finds
+kick: kicks it out to | fires it out to
+give: moves it along. | gives it up.
+shot3: for three... | lets it rip! | from way out...
+shot2: pulls up... | up and over...
+shotr: up he goes! | puts it on the glass...
+reb: hauls it in. | yanks it down.
+reo: wouldn't let it die!
+made: Good! | You bet! | He got it! | Bottoms up!
+off: No. | Off the iron. | Rolls out.
+ryou: is having himself a night! | can't miss tonight.
+cold: just can't find it tonight.
+ten: Ten to shoot.
+five: Five to shoot! Hurry it up!
+line: goes to the stripe.
+hit: makes them both.
+split: gets one out of two.
+empty: misses them both. Ouch.
+beat: got the win last night. | beat
+tied: Tied up, folks!
+nand: against
+top: Here's your matchup tonight.
+@ F
+bring: brings it up. | is in no rush. | wants to run!
+drib: got him dancing. | is cooking something up. | sees the big man on him. Uh-oh.
+drive: is gone! | gets a step! | is coming downhill!
+swing: to | over to | finds
+kick: kicks it to | drives, dishes to
+give: gives it up. Good read.
+shot3: from three... | lets it go!
+shot2: pulls up... | in the mid-range...
+shotr: goes at the rim! | flips it up...
+reb: grabbed that one. | went and got it.
+reo: stole that one back!
+made: Cash! | Yes! | Easy. | That's good!
+off: Nah. | Not that time. | Came up short.
+gpass: sees passes nobody else sees. | makes everybody around him better.
+g3: is a flat-out shooter.
+ghnd: has the handle. For real.
+gdef: will lock you up.
+greb: cleans up the glass.
+gfin: gets to the rim whenever he wants.
+giq: plays the game the right way.
+rook: is just a rookie, man. Wow.
+vet: is an old head. Knows every trick.
+ryou: is feeling it tonight. | is going off!
+cold: just needs to see one go in.
+ten: Ten seconds. Go get one.
+five: Five! Let it go!
+line: earned that trip to the line.
+hit: knocks down both.
+split: hits one, misses one.
+empty: bricks both. Can't have that.
+beat: took care of business last night. | beat
+tied: We tied up, y'all.
+@ W
+bring: strolls it on up. | brings it across. | pushes it, pushes it! | gets everybody settled.
+drib: takes a look around. | is dribbling a hole in the floor. | jabs, jabs, waits. | sizes him up.
+drive: hits the gas! | gets around him! | is headed to the rack! | takes it to the house!
+swing: shares it with | over to | finds
+kick: kicks it out to | slings it out to
+give: gives it up. | swings it on around.
+shot3: for three... | turns it loose! | from downtown...
+shot2: stops, pops... | pulls up...
+shotr: takes it right at them! | lays it up there...
+reb: corrals it. | snatches it down.
+reo: gets it right back!
+made: Yes, sir! | Bingo! | Got it! | Money!
+off: No, sir. | Off the heel. | Wouldn't go.
+ryou: is hotter than a skillet! | is cooking tonight!
+cold: is colder than January.
+ten: Ten on the clock.
+five: Five! Better hurry!
+line: ambles on over to the line.
+hit: hits them both. Smooth as butter.
+split: gets half of them.
+empty: misses both. Oh, brother.
+beat: got it done last night. | beat
+tied: We are knotted up!
+nand: against
+top: Here's the one to watch tonight.
+@ X
+bring: brings it up. | gets them into the set. | wants to play fast here.
+drib: is reading the defense. | is waiting for the screen. | has a mismatch.
+drive: has the angle! | beats the first defender! | gets into the paint!
+swing: over to | finds | swings it to
+kick: draws the help, finds | kicks it out to
+give: makes the extra pass.
+shot3: from three... | open look...
+shot2: from the elbow... | pulls up...
+shotr: at the rim... | through contact...
+reb: secures it. | had inside position.
+reo: gets them another one!
+made: Yes! | Got it. | Perfect. | That's good!
+off: No good. | Just off. | A little long.
+gpass: is an elite passer. | leads the way as a playmaker.
+g3: is one of the best shooters out here.
+ghnd: never loses that dribble.
+gdef: is the best defender on this floor.
+greb: has a real nose for the ball.
+gfin: is automatic around the rim.
+giq: is thinking two plays ahead.
+rook: is a rookie, and already this composed.
+vet: brings so much experience.
+ryou: is in a real rhythm tonight. | has been terrific tonight.
+cold: is still searching for a rhythm.
+ten: Ten on the shot clock.
+five: Five seconds. They need something.
+line: draws the foul, and heads to the line.
+hit: makes both. Great form.
+split: goes one for two.
+empty: misses both. That could matter.
+beat: picked up a win last night. | beat
+tied: All even.

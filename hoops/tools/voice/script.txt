@@ -72,10 +72,6 @@ rebd: Controls the glass. | Ends the possession.
 rebo: Kept alive! | They get another look!
 miss: Doesn't fall. | Off the side of the rim. | That one never had a chance. | Good look. No luck.
 clutch: For the lead... GOT IT! | He wanted that moment, and he took it!
-bring: Brings it across the timeline. | Walks it up, surveys the floor. | Pushes the pace! | Sets it up out top.
-drive: Puts it on the floor. | Turns the corner! | Goes to work.
-swing: Swings it. | Kicks it out. | Moves it along. | Inside, back out.
-cook: Tonight, he is cooking!
 @ D
 two: He got to his spot. That's all it is. | They gave him a runway. | That's patience. | You leave him there, that's what happens.
 mid: Nobody shoots that anymore. They should. | See the footwork? That's years of work.
@@ -94,8 +90,6 @@ miss: Rushed it. | Good look. I'd take it again. | He's fading when he doesn't h
 heat: Just give him the ball and get out of the way. | Every hand in the building knows where it's going.
 clutch: Some people want that shot. Some people say they do. | Ice water. Look at his face.
 run: Somebody has to stop the bleeding. | They've stopped talking on defense. You can see it.
-bring: Watch the spacing here. | They want the switch.
-drive: Here he goes. | He likes his chances.
 @ F
 two: Too smooth, man. | Bag work, right there. | That's light work.
 lay: He was gone before they turned around! | Easy money! | Nobody wanted to help. | Too fast, man. Too fast.

@@ -9,5 +9,5 @@ def rows(f='script.txt'):
         k,t=l.split(':',1); R+=[(v,k,x.strip()) for x in t.split('|')]
     return R
 if __name__=='__main__':
-    R=[r for r in rows() if r[0]==sys.argv[1]]; n=int(sys.argv[2])
+    R=[r for r in rows(sys.argv[3] if len(sys.argv)>3 else 'script.txt') if r[0]==sys.argv[1]]; n=int(sys.argv[2])
     for i in range(0,len(R),n): print(f'=== {sys.argv[1]}{i//n}\n'+'\n\n'.join(r[2] for r in R[i:i+n]))
