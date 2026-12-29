@@ -20,7 +20,6 @@ export class DunkLab {
       if (t >= F.hit) { if (!this.hit) { this.hit = 1; sfx.slam(); this.court.hoop.shake(1.4); this.court.hoop.swish(1); this.bv.set((HOOP.x - ball.position.x) * 9, -4, (HOOP.z - ball.position.z) * 9); } const B = ball.position; if (B.y > 2.5) { this.bv.x = (HOOP.x - B.x) * 18; this.bv.z = (HOOP.z - B.z) * 18; } this.bv.y -= 11 * dt; B.addScaledVector(this.bv, dt); if (B.y < .15) { B.y = .15; this.bv.y = Math.abs(this.bv.y) * .6; } }
       if (ph === 'done' && t > F.hit + F.hang + 1.3) { this.t = 0; this.F = null; }
     }
-    const P = b.root.position, c = this.camera, side = k === 'under' ? 1 : -1; c.position.set(side * 3.7, 1.9, view.tall ? 7.4 : 5.6); c.lookAt(view.tall ? .1 : .1 + (scrW() ? 1.1 : 0), 1.75 + P.y * .15, HOOP.z + .5); c.fov = view.tall ? 52 : 40; c.updateProjectionMatrix();
+    const P = b.root.position, c = this.camera, side = k === 'under' ? 1 : -1; c.position.set(side * 3.7, 1.9, view.tall ? 7.4 : 5.6); c.lookAt(.1, 1.75 + P.y * .15, HOOP.z + .5); c.fov = view.tall ? 52 : 40; const e = document.querySelector('#screen:not([hidden]) .panel'), pw = e && !view.tall ? Math.min(view.w * .7, e.offsetWidth) : 0; pw ? c.setViewOffset(view.w, view.h, -pw / 2, 0, view.w, view.h) : view.tall && e ? c.setViewOffset(view.w, view.h, 0, view.h * .22, view.w, view.h) : c.clearViewOffset(); c.updateProjectionMatrix();
   }
 }
-const scrW = () => !view.tall && document.getElementById('screen')?.classList.contains('on');

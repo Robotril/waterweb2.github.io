@@ -63,10 +63,10 @@ function pickers(s) {
 }
 
 // ---------- home ----------
-export function homeHtml({ t, head, posters, cta }) {
+export function homeHtml({ t, head, posters, cta, nav = '' }) {
   return `<div class="hm2" style="${paint(t)}"><header>${head}</header><h1><span>Blacktop</span><span>Dynasty</span></h1>
   <div class="wall"><button class="po po-play cta" data-a="playmatch" style="${paint(cta.a)};--c2:${cta.b.c1};--k2:${markOn(cta.b)}"><i class="hf"></i><span class="mk a">${logo(cta.a)}</span><span class="mk b">${logo(cta.b)}</span><b>${cta.title}</b><small>${cta.sub}</small></button>
-  ${posters.map(p => `<button class="po ${p.cls || ''}" data-a="${p.a}" style="${paint(p.t)}">${lines()}${p.pics.join('')}<b>${p.n}</b><small>${p.s}</small></button>`).join('')}</div></div>`;
+  ${posters.map(p => `<button class="po ${p.cls || ''}" data-a="${p.a}" style="${paint(p.t)}">${lines()}${p.pics.join('')}<b>${p.n}</b><small>${p.s}</small></button>`).join('')}</div>${nav}</div>`;
 }
 // A wall of posters inside a menu: [{a, v, n, s, t, pics}]
 export const posterWall = L => `<div class="wall w2">${L.map(p => `<button class="po" data-a="${p.a}" data-v="${p.v ?? ''}" style="${paint(p.t)}">${lines()}${p.pics.join('')}<b>${p.n}</b><small>${p.s}</small></button>`).join('')}</div>`;

@@ -1,3 +1,6 @@
+import { gmsc, none, add } from './metrics.js';
+import { getMode } from './core.js';
+const reelBtn = () => { const n = getMode()?.clips?.length; return n ? `<button data-a="hlgo" class="accent">Highlights (${n})</button>` : ''; };
 // Shared pieces of UI: 3D portraits, foil cards, badges, the tactics board and the post-game summary.
 import { THREE, V3, renderer, esc, clamp } from './core.js';
 import { Baller } from './baller.js';
@@ -23,12 +26,15 @@ export const pcard = (p, t, tag = '') => { const o = ovr(p.attr), k = tier(o); r
 const BADGE = [['Splash', p => p.tpm >= 3], ['Lockdown', p => p.stl + p.blk >= 3], ['Glass cleaner', p => p.reb >= 6], ['Dimer', p => p.ast >= 4], ['Rim wrecker', p => p.dnk >= 2], ['Ankle taker', p => p.ank >= 2], ['Closer', p => p.cl >= 6]];
 export const badges = p => BADGE.filter(b => b[1](p)).map(b => b[0]);
 const star = on => `<svg class="star ${on ? 'on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>`;
+// Best line of the night by Game Score, and two sentences that only say what the box says
+const pog = r => { const w = r.win ? 0 : 1, L = r.box.filter(p => p.tm === w); return L.length ? L.sort((a, b) => gmsc({ ...none(), ...b }) - gmsc({ ...none(), ...a }))[0] : null; };
+function story(r, A, B) { const f = [0, 1].map(t => r.box.filter(p => p.tm === t).reduce((a, p) => add(a, { ...none(), ...p }), none())), w = r.win ? 0 : 1, W = [A, B][w], L = [A, B][1 - w], x = f[w], y = f[1 - w], m = Math.abs(r.score[0] - r.score[1]), pc = t => t.fga ? Math.round(t.fgm / t.fga * 100) : 0, why = [[pc(x) - pc(y), `shot ${pc(x)}% to ${pc(y)}%`], [(x.reb - y.reb) * 2.2, `won the boards ${x.reb} to ${y.reb}`], [(y.to - x.to) * 3, `turned it over ${y.to - x.to} fewer times`], [(x.tpm - y.tpm) * 4, `made ${x.tpm - y.tpm} more threes`], [(x.ftm - y.ftm) * 2, `made ${x.ftm - y.ftm} more free throws`]].filter(q => q[0] > 4).sort((a, b) => b[0] - a[0]).slice(0, 2).map(q => q[1]); return `The ${esc(W.name)} ${m <= 3 ? 'edged' : m > 12 ? 'ran away from' : 'beat'} the ${esc(L.name)} by ${m}.${why.length ? ` They ${why.join(' and ')}.` : ''}`; }
 export function recap({ r, A, B, title, stamp, lines = [], table = '', foot, neutral }) {
   const mine = r.box.filter(p => p.tm === 0), me = r.box.find(p => p.me && p.tm === 0), who = me ? [me] : mine, bg = who.flatMap(p => badges(p).map(b => [b, p.name])).slice(0, 4), fg = mine.reduce((s, p) => [s[0] + p.fgm, s[1] + p.fga], [0, 0]), st = [r.win, fg[0] / Math.max(1, fg[1]) >= .5, bg.length > 0].filter(Boolean).length;
   const top = [['PTS', 'pts'], ['REB', 'reb'], ['AST', 'ast']].map(([n, k]) => { const p = [...r.box].sort((a, b) => b[k] - a[k] || b.pts - a.pts)[0]; return `<li><b>${p[k]}</b><em>${n}</em><span>${esc(p.name)}<small>${esc((p.tm ? B : A).name)}</small></span></li>`; }).join(''), shots = (r.shots || []).filter(s => neutral || (me ? s.me : !s.tm));
   return `<div class="recap ${r.win || neutral ? 'win' : 'loss'}"><header><span class="stamp">${stamp || (r.win ? 'Win' : 'Loss')}</span><h2>${title}</h2><div class="final"><span style="--c:${A.c1}">${esc(A.ab)}</span><b>${r.score[0]}</b><i></i><b>${r.score[1]}</b><span style="--c:${B.c1}">${esc(B.ab)}</span></div></header>
   <div class="split">${shots.length ? `<div>${chart(shots)}<p class="cap">${me ? 'Your shots' : neutral ? 'All shots' : 'Team shots'}: ${shots.filter(s => s.m).length} of ${shots.length}</p></div>` : ''}<div><ul class="lead3">${top}</ul>${neutral ? '' : `<div class="pay"><span>${[1, 2, 3].map(n => star(n <= st)).join('')}</span>${bg.map(b => `<i class="badge">${b[0]}</i>`).join('')}</div>`}</div></div>
-  <nav class="two">${foot}</nav>${lines.length ? `<table class="gain"><tbody>${lines.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : ''}${table ? `<details><summary>Box score</summary>${table}</details>` : ''}</div>`;
+  ${r.box.length > 2 && pog(r) ? (p => `<div class="pog" style="--c:${(p.tm ? B : A).c1}"><span>Player of the game</span><b>${esc(p.name)}</b><em>${p.pts} points, ${p.reb} rebounds, ${p.ast} assists. Game Score ${gmsc({ ...none(), ...p }).toFixed(1)}</em></div><p class="sum">${story(r, A, B)}</p>`)(pog(r)) : ''}<nav class="two">${foot}${reelBtn()}</nav>${lines.length ? `<table class="gain"><tbody>${lines.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : ''}${table ? `<details><summary>Box score</summary>${table}</details>` : ''}</div>`;
 }
 
 // ---------- tactics board ----------

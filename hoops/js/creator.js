@@ -1,3 +1,4 @@
+import { ARCH, KITS, archOf } from './style.js';
 // The player studio: a live 3D model you can turn, with every option changing it on the spot. New players also spend their points here, and the build follows from that.
 import { clamp, esc, sfx, getMode, setMode } from './core.js';
 import * as D from './data.js';
@@ -34,7 +35,7 @@ const pill = (k, v, n, on) => H.btn('lk', n, `${k}:${v}`, 'pill' + (on ? ' on' :
 const SIZE = D.SIZE, span = () => { const w = D.wing(L()); return `${feet((D.inches(L().h) + w) / 78)}<em>${w ? `${Math.abs(w)} in ${w > 0 ? 'longer' : 'shorter'} than your height` : 'same as your height'}</em>`; };
 const sizer = (id, n, v, lo, hi, t, sub) => `<h3>${n}</h3><label class="sk siz"><span><b id="${id}v">${t}</b><small>${sub}</small></span><input type="range" id="${id}" min="${lo}" max="${hi}" value="${v}" aria-label="${n}" style="--v:${(v - lo) / (hi - lo) * 100}%;--m:100%"></label>`;
 const BODY = {
-  skills: () => `<div class="row">${Object.keys(D.BUILDS).map(b => H.btn('lpre', b, b, 'pill')).join('')}${H.btn('lpre', 'Start from zero', '', 'pill')}</div><p class="idl">Pick a head start or slide your own. Points cost more past 60, and more again past 75.</p>${SKILLS.map(([g, S]) => `<h3>${g}</h3>${S.map(s => row(s, g)).join('')}`).join('')}`,
+  skills: () => `<div class="row">${Object.entries(ARCH).map(([k, a]) => H.btn('lpre', a.n, k, 'pill')).join('')}${H.btn('lpre', 'Start from zero', '', 'pill')}</div><p class="idl">Pick a head start or slide your own. Points cost more past 60, and more again past 75.</p>${SKILLS.map(([g, S]) => `<h3>${g}</h3>${S.map(s => row(s, g)).join('')}`).join('')}`,
   body: () => `${X.P ? sizer('lht', 'Height', D.inches(L().h), SIZE.lo, SIZE.hi, feet(L().h), 'Taller reaches more shots. Shorter is quicker.') + sizer('lws', 'Wingspan', D.wing(L()), SIZE.wlo, SIZE.whi, span(), 'Long arms bother shots, block and steal from farther out. Short arms are easier to shoot with.') : ''}<h3>Frame</h3><div class="row">${FRAMES.map(([v, n]) => pill('bulk', v, n, (L().bulk || 1) === v)).join('')}</div><h3>Skin</h3>${sw('skin', D.SKINS, L().skin)}<h3>Tattoos</h3><div class="row">${INKS.map(([k, n]) => pill('tat', k, n, (L().tat || '') === k)).join('')}</div>`,
   hair: () => `<h3>Cut</h3>${heads('style', D.STYLES.map(q => [q, HAIRN[q] || cap(q)]), L().style)}${L().style === 'wrap' ? `<h3>Durag color</h3>${sw('wrap', cols(), L().wrap || X.t.c2)}` : ''}<h3>Color</h3>${sw('hair', [...D.HAIRS, '#e9e6e0', '#22c55e', '#e87fb0'], L().hair)}`,
   face: () => `<h3>Facial hair</h3>${heads('beard', D.BEARDS, L().beard === true ? 1 : L().beard || '')}<h3>Eyes</h3>${sw('eye', D.EYES, L().eye || D.EYES[0])}${X.P ? '' : `<h3>Skin</h3>${sw('skin', D.SKINS, L().skin)}`}`,
@@ -66,7 +67,7 @@ const put = (w, re) => { L().out = 'fit'; L().wd = w; X.save(); draw(true, re); 
 export const studioActs = {
   lwp: k => { piece = k; draw(); }, lfr: () => put(shuffleFit(), 'wings'), lwd: v => { const i = v.indexOf(':'); put({ ...closet(L()), [v.slice(0, i)]: v.slice(i + 1) }); }, lfit: i => { if (i === 'warm') { L().out = 'warm'; X.save(); return draw(true); } put({ ...FITS[+i][1] }, 'flex'); },
   ltab: k => { tab = k; draw(); }, lturn: d => { const g = getMode(); if (g instanceof LockerRoom) g.turn += +d * .8; },
-  lpre: b => { if (b) { const p = D.preset(b); X.attr = p.a; L().h = p.h; L().hset = 1; L().ws = 3; } else X.attr = blank(); X.sync?.(X.attr); draw(true, b ? 'flex' : ''); },
+  lpre: b => { if (b) { const p = D.preset(b, KITS); X.attr = p.a; L().h = p.h; L().hset = 1; L().ws = 3; } else X.attr = blank(); X.sync?.(X.attr); draw(true, b ? 'flex' : ''); },
   lrand: () => { const n = D.makeLook(), l = L(); Object.assign(l, { skin: n.skin, hair: n.hair, style: n.style, beard: n.beard, shoe: n.shoe, band: n.band, nb: n.band ? 0 : 1, eye: D.EYES[Math.floor(Math.random() * D.EYES.length)], tat: INKS[Math.floor(Math.random() * 4)][0] }); X.save(); draw(true, 'wings'); },
   lvo: i => { L().voice = +i; X.save(); draw(true); say.sample?.(+i); }, lshot: () => H.shotLab(X.js, full(), () => { const x = X; studio(x); }),
   ldone: () => { if (X.nw && X.P && left() > 25 && !armed) { armed = 1; tab === 'skills' || (tab = 'skills', draw()); return H.note(`You still have ${left()} points to spend. Press again to start anyway`); } X.finish(); },
