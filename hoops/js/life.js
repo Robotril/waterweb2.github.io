@@ -8,7 +8,7 @@ import * as C from './league.js';
 import { feed } from './bond.js';
 
 const c100 = v => clamp(v, 0, 100), S = () => C.S;
-const blank = () => ({ v: B.schema, rep: { pop: 20, media: 50, sent: 50, pro: 50, brand: 50 }, life: { conf: 50, morale: 60, inj: null }, rel: { coach: 50, mates: 50, agent: 50, family: 70, friends: 60, partner: 0 }, why: [], inbox: [], cool: {}, soc: { posts: [], dms: [], used: [], mute: [], next: 1, unread: 0 }, press: { log: [], due: null, said: [] }, agent: null, partner: null, pro: null, fam: null, set: { social: 1, press: 1, personal: 1 } });
+const blank = () => ({ v: B.schema, rep: { pop: 20, media: 50, sent: 50, pro: 50, brand: 50 }, life: { conf: 50, morale: 60, inj: null }, rel: { coach: 50, mates: 50, agent: 50, family: 70, friends: 60, partner: 0 }, why: [], inbox: [], cool: {}, soc: { posts: [], dms: [], used: [], mute: [], next: 1, unread: 0 }, press: { log: [], due: null, said: [], who: {} }, agent: null, partner: null, pro: null, fam: null, set: { social: 1, press: 1, personal: 1 } });
 const fill = (a, b) => { for (const k in b) if (a[k] === undefined) a[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') fill(a[k], b[k]); return a; };
 export function ensureX(j) { const v = (j.x ??= {}).v; fill(j.x, blank()); j.x.v = B.schema; if (j.role === 'player' && j.stage === 'pro' && !j.x.pro && j.me) { const g = j.career?.g || 0; j.x.pro = { pick: j.me.pk || 0, trust: c100(clamp(30 + Math.min(g, 40) * .6 + (j.x.rel.coach - 50) * .4 + (ovr(j.me.attr) - 62) * .5, 26, 90)), press: 30 }; } if (v === undefined && j.fans) j.x.rep.pop = c100(Math.sqrt(j.fans) / 1.6); } C.hooks.push(ensureX);
 export const x = () => S().x;

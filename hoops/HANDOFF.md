@@ -16,7 +16,26 @@ A 3D basketball game that runs in the browser on a computer or phone. Three ways
 
 All teams, players, schools and brands are invented. Players can keep many saves and carry them between devices with a save code (see Saves). There is no login and no multiplayer.
 
-## Newest: how players move, how games are decided, and four career systems
+## Newest: reporters who remember you, scenes for every choice, and the out-of-bounds fix
+
+**Reporters** (`js/reporters.js`)
+- Seventeen people cover the league: eight in the press room, eight sideline reporters for local stations, and Kendall Brooks on every national game. Each has their own look, outlet, questions, and things they like and dislike.
+- Your answers move how each one feels about you, from "Gone cold on you" to "Trusts you". It shows next to their name, on the Life and people page, and in how they greet you. A friend makes a good answer count for more and a bad one for less.
+- Your home station usually sends the same person, so you get to know each other.
+- **Exclusives:** now and then a reporter who likes you asks for a sit-down. You have four games to say yes. It is two questions about something real (your game, a big win, a rivalry, a controversy, your future), and it brings fans and a news story.
+
+**Looks and places**
+- Every team has its own cheer squad: uniforms in team colors, bows, two-color pom-poms and different hair. They dance at half-time and behind you after a win.
+- Dinners rotate through seven restaurants and never repeat back to back.
+
+**Scenes**
+- Team interviews before the draft, training camp, signings, agents and life decisions now play as scenes. In interviews the team name, coach and general manager are always on screen, and they are the people who really run that team in your save. Skip drops back to a text page. With cutscenes off, everything is text.
+
+**On the floor**
+- When somebody steps out you see them go over the line, and the camera stays on that sideline. On sideline throw-ins for your team, a teammate throws the ball in to you. After a made basket your coach's trust still decides who brings it up.
+- The Shoot button now shows in the final round of the 3-point contest. The dunk contest had the same problem.
+
+## The round before: how players move, how games are decided, and four career systems
 
 **On the floor**
 - **Movement and contact** (`js/motion.js`): players build up speed, brake and plant a foot before turning. Weight and strength decide who gives ground. A beaten defender has to chase. Tired legs slow everything. All the numbers are in `TUNE` at the top.
@@ -34,7 +53,7 @@ All teams, players, schools and brands are invented. Players can keep many saves
 
 **Also fixed:** a cutscene that ended in the middle of a frame could throw an error. On small phones held sideways the timeout count covered your team's name and the broadcast banner covered messages.
 
-## The round before: one 3D look everywhere, a calendar, and the save fix
+## Earlier: one 3D look everywhere, a calendar, and the save fix
 
 - **One player model for everything** (`js/poly.js`): games, cutscenes, menus, the customizer, benches and draft night all use the same low-poly people, with the same body and moves. Clothes (`js/wardrobe.js`) are built on that body. Cutscene faces blink, talk with the voice, and smile or focus.
 - **Every cutscene is 3D** (`js/scenes.js`, `js/dayscenes.js`, `js/drafts.js`). A 2D comic press conference was tried and replaced; it is only in the git history. `js/cine.js` runs captions, choices and Skip, and tells the camera which part of the screen they cover so faces stay clear.
@@ -110,7 +129,7 @@ Plain JavaScript modules and Three.js. There is no build step: open `index.html`
 | The game on the floor | `match.js`, `motion.js`, `plays.js`, `defense.js`, `dunks.js`, `baller.js`, `poly.js`, `mocap.js`, `bond.js` |
 | On-screen display and menus | `hud.js`, `main.js`, `screens.js`, `profile.js`, `desk.js`, `ui.js`, `cards.js`, `creator.js` |
 | League and career rules | `league.js`, `path.js`, `life.js`, `legacy.js`, `rival.js`, `training.js`, `money.js`, `balance.js` (all tuning numbers for careers) |
-| The wider basketball world | `globe.js`, `press.js`, `newsroom.js`, `social.js`, `media.js` |
+| The wider basketball world | `globe.js`, `press.js`, `newsroom.js`, `social.js`, `media.js`, `reporters.js` |
 | Scenes | `story.js` (which scene, what is said), `dayscenes.js` (activities and draft stage), `drafts.js` (draft night flow), `scenes.js`, `sets.js`, `shows.js`, `cine.js` (player) |
 | Commentary and voices | `caster.js` (what to say), `voice.js` and `speak.js` (playback), `lines.js` and `says.js` (made by the tools, do not edit by hand) |
 
@@ -119,15 +138,15 @@ To add an activity: add a scene class in `dayscenes.js`, add its lines to `DAY` 
 ## Recordings
 
 - 4,334 commentary clips from six commentators, plus voices for your player, teammates, coach, reporters and others.
-- The audio is not in git (about 66 MB). It sits in Cloudflare storage. `tools/fetch-audio.sh` downloads it into `audio/`.
-- **ElevenLabs credits:** about 42,600 of the 60,000 you approved are used. About 17,400 are left. This round used about 3,700.
+- The audio is not in git (about 70 MB). It sits in Cloudflare storage. `tools/fetch-audio.sh` downloads it into `audio/`.
+- **ElevenLabs credits:** about 45,600 of the 60,000 you approved are used. About 14,400 are left. This round used about 3,000.
 
 To add lines:
 
 1. Write them in the matching text file in `tools/voice/` (`fans.txt`, `draft.txt`, `talk.txt`, `context.txt`).
 2. `talk.py prompt <group>` prints only the lines that are not recorded yet. Generate those in ElevenLabs.
 3. Set `WORK` to a folder for the downloads, then run `cut.py` to split them. `pack.py` (commentary) or `talk.py pack` (everyone else) adds them to the game.
-4. Raise the number in `mp3?5` in `js/voice.js` and `js/speak.js`, then upload (below).
+4. Raise the number in `mp3?` in `js/voice.js` and `js/speak.js`, then upload (below).
 
 ## Putting it live
 
@@ -158,6 +177,7 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 | `move.js`, `late.js` | Speed, contact, tired legs; the end of close games, every play |
 | `balance.js def\|foe\|look\|tired\|plays [games] [seed]` | Points per possession for defenses, player types and plays |
 | `depth.js [pro\|gm\|coach\|old]` | Rivalries, training caps, money, playbooks, being fired, old saves |
+| `press.js people\|talk\|contest` | Reporters and exclusives, team interviews and camp, dinners, the contest buttons |
 | `ui.js`, `pages.js`, `music.js` | Menus, pages, soundtrack |
 | `dunks.js`, `finish.js` | Every dunk, and live finishes |
 

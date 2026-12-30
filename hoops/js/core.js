@@ -66,7 +66,7 @@ function fit() {
 addEventListener('resize', fit);
 export function setMode(m) {
   if (mode) { mode.exit?.(); scrub(mode.scene, mode.kept); }
-  mode = m; paused = false; input.clear(); if (m) { const k = m.constructor.name + (m.full ? 5 : ''); if (!known.has(k)) known.set(k, { q: 0, lim: .026, bad: [] }); Q = known.get(k); probe = null; setQ(Q.q); } fit(); return m;
+  mode = m; paused = false; input.clear(); if (m) { const k = m.constructor.name + (m.full ? 5 : ''); if (!known.has(k)) known.set(k, { q: 0, lim: .026, bad: [] }); Q = known.get(k); probe = null; setQ(Q.q); m.enter?.(); } fit(); return m;
 }
 const spent = []; // big drawings to empty once nothing can ask for them again
 export function scrub(root, kept) { // gives everything a finished scene was using back to the graphics chip, shadow maps included

@@ -163,3 +163,110 @@ Your jumper looks scary right now. = [impressed] Your jumper looks SCARY right n
 Save some of those for the game! = [laughs] Save some of those for the game!
 Come sit. You were cooking out there. = [excited] Come sit. You were cooking out there!
 Shake it off. You will get it back. = [warmly] Shake it off. You'll get it back.
+
+# Exclusives, familiar faces and the draft interviews (December 30)
+@pro
+Thanks for doing this. I want to get it right. = [curious, warm] Thanks for doing this. I want to get it right.
+Take me through your game. What did you have to rebuild? = Take me through your game. What did you have to rebuild?
+Everybody saw the ending. What did they miss? = [curious, warm] Everybody saw the ending. What did they miss?
+When did this stop being just another game for you? = When did this stop being just another game for you?
+I would rather hear it from you. What happened out there? = [curious, warm] I would rather hear it from you. What happened out there?
+Where do you see yourself two years from now? = Where do you see yourself two years from now?
+@dex
+No callers, no commercials. Just you and me. = [challenging] No callers, no commercials. Just you and me.
+Are you as good as people say? Do not be polite. = Are you as good as people say? Do not be polite.
+Admit it. You loved shutting them up. = [challenging] Admit it. You loved shutting them up.
+Do you hate them? You can say it here. = Do you hate them? You can say it here.
+You lost your cool. Do you regret it, or not? = [challenging] You lost your cool. Do you regret it, or not?
+Would you leave this team tomorrow if the money was right? = Would you leave this team tomorrow if the money was right?
+@kind
+I have been looking forward to this all week! = [warm, excited] I have been looking forward to this all week!
+What is the part of your game you are proudest of? = What is the part of your game you are proudest of?
+What did it feel like when that place went crazy? = [warm, excited] What did it feel like when that place went crazy?
+The fans live for this one. Do you feel that too? = The fans live for this one. Do you feel that too?
+That was a hard night. Are you okay? = [warm, excited] That was a hard night. Are you okay?
+What are you dreaming about right now? = What are you dreaming about right now?
+@local
+Sit down, sit down. I brought coffee. = [folksy] Sit down, sit down. I brought coffee.
+Who taught you to play like that? = Who taught you to play like that?
+My neighbor honked his horn until midnight. What did you do? = [folksy] My neighbor honked his horn until midnight. What did you do?
+I have covered this one for forty years. What is it like from the inside? = I have covered this one for forty years. What is it like from the inside?
+Folks here want to know if that was really you. Was it? = [folksy] Folks here want to know if that was really you. Was it?
+Will we still be watching you in this town next year? = Will we still be watching you in this town next year?
+@nat
+This one runs everywhere tonight. Are you ready? = [professional] This one runs everywhere tonight. Are you ready?
+What separates you from everybody else your age? = What separates you from everybody else your age?
+Was that the night your story changed? = [professional] Was that the night your story changed?
+Does a great player need a great rival? = Does a great player need a great rival?
+The country saw that clip. What should they know? = [professional] The country saw that clip. What should they know?
+When it is all over, what do you want people to say? = When it is all over, what do you want people to say?
+@ex
+Player to player. No cliches. = [gruff] Player to player. No cliches.
+What do defenders still not know about you? = What do defenders still not know about you?
+I saw your face in that last timeout. What were you thinking? = [gruff] I saw your face in that last timeout. What were you thinking?
+I had one of those guys. Does yours make you better? = I had one of those guys. Does yours make you better?
+I have been there. What did you say to your teammates after? = [gruff] I have been there. What did you say to your teammates after?
+Your body will not do this forever. Do you have a plan? = Your body will not do this forever. Do you have a plan?
+@pod
+Okay, we are rolling. Get comfortable. = [friendly] Okay, we are rolling. Get comfortable.
+What does your head sound like in the fourth quarter? = What does your head sound like in the fourth quarter?
+Tell me about the first ten minutes after the buzzer. = [friendly] Tell me about the first ten minutes after the buzzer.
+Is any of it real, or is it all for show? = Is any of it real, or is it all for show?
+What were you like the morning after? = [friendly] What were you like the morning after?
+If basketball ended tomorrow, who would you be? = If basketball ended tomorrow, who would you be?
+@stu
+Good to have you in the studio. = [measured] Good to have you in the studio.
+What has changed in your game since the start of the year? = What has changed in your game since the start of the year?
+What did that win prove about this group? = [measured] What did that win prove about this group?
+How do you keep a rivalry from getting personal? = How do you keep a rivalry from getting personal?
+Looking back, how would you handle that moment now? = [measured] Looking back, how would you handle that moment now?
+What does the next step look like for you? = What does the next step look like for you?
+@side
+Good to see you again. = [happy] Good to see you again!
+There you are. I saved you a good one. = [playful] There you are! I saved you a good one.
+You always make my job easy. = [warm] You always make my job easy.
+Let us try this again. = [cool, professional] Let's try this again.
+We meet again. = [friendly] We meet again.
+@gm
+Come on in. Have a seat. = [welcoming] Come on in. Have a seat.
+Tell us about a time you failed. = Tell us about a time you failed.
+What happens if you do not play much this year? = What happens if you don't play much this year?
+Who do you guard? = Who do you guard?
+Why you, and not the player next to you? = Why you, and not the player next to you?
+That is exactly what we were hoping to hear. = [impressed] That's exactly what we were hoping to hear.
+Good answer. We like that. = Good answer. We like that.
+All right. Fair enough. = All right. Fair enough.
+Okay. We will write that down. = Okay. We'll write that down.
+Hm. Okay. = [doubtful] Hm. Okay.
+@co
+Come on in. Have a seat. = [welcoming] Come on in. Have a seat.
+Tell us about a time you failed. = Tell us about a time you failed.
+What happens if you do not play much this year? = What happens if you don't play much this year?
+Who do you guard? = Who do you guard?
+Why you, and not the player next to you? = Why you, and not the player next to you?
+That is exactly what we were hoping to hear. = [impressed] That's exactly what we were hoping to hear.
+Good answer. We like that. = Good answer. We like that.
+All right. Fair enough. = All right. Fair enough.
+Okay. We will write that down. = Okay. We'll write that down.
+Hm. Okay. = [doubtful] Hm. Okay.
+I want quick decisions with the ball today. = I want quick decisions with the ball today.
+Two a days. Legs are gone. Show me who you are now. = Two a days. Legs are gone. Show me who you are now.
+Somebody else is playing your spot, and playing it well. What are you going to do about it? = Somebody else is playing your spot, and playing it well. What are you going to do about it?
+Then show me. = Then show me.
+We are glad you picked us. Now the work starts. = We are glad you picked us. Now the work starts.
+We need you now. Your locker is ready. = We need you now. Your locker is ready.
+Welcome to the team. We are going to win together. = Welcome to the team. We are going to win together.
+@me
+I got benched, and I earned it back. = [calm] I got benched, and I earned it back.
+I do not really fail. = [cocky] I don't really fail.
+I went one for eleven. Then I shot five hundred a day. = I went one for eleven. Then I shot five hundred a day.
+I will be ready when you call. = I'll be ready when you call.
+I will be honest, I expect to play. = I'll be honest, I expect to play.
+Then somebody made a mistake. = [cocky] Then somebody made a mistake.
+Whoever is hurting us. = Whoever is hurting us.
+Whoever you tell me to. = Whoever you tell me to.
+I am more of a scorer. = I'm more of a scorer.
+Watch the last five minutes of my games. = Watch the last five minutes of my games.
+We would both help. I will help sooner. = We'd both help. I'll help sooner.
+Have you seen them play? = [laughs] Have you seen them play?
+Thank you. I will not waste it. = [sincere] Thank you. I won't waste it.
