@@ -6,9 +6,10 @@ import * as C from './league.js';
 import { x, apply, form } from './life.js';
 import * as M from './media.js';
 import { cine } from './cine.js';
+import { PressRoom } from './comicpress.js';
 import { locker, studioActs, setup as studioSetup } from './creator.js';
 import { FilmRoom, Gym, Dinner, Recovery, Truck, Office } from './dayscenes.js';
-import { Tunnel, Bus, Concourse, HalfTalk, Party, Press, Interview, Faceoff, Shootaround, suitLook, walkLook } from './scenes.js';
+import { Tunnel, Bus, Concourse, HalfTalk, Party, Interview, Faceoff, Shootaround, suitLook, walkLook } from './scenes.js';
 let H, extra = {}; export const setup = h => { H = h; studioSetup(h); };
 const last = n => String(n).split(' ').pop(), short = n => { const a = String(n).split(' '); return a.length > 1 ? `${a[0][0]}. ${a.at(-1)}` : n; };
 const spare = k => extra[k + C.S.id] ??= D.makeLook(); // the same made-up staff member all session
@@ -112,16 +113,10 @@ export function after(m, r, big, next, kind) { // an interview on the floor, or 
 }
 
 // ---------- the press room ----------
-let tm = 0; const champ = () => ['parade', 'awards'].includes(C.S.phase);
-let quiet = 0; const room = () => { const g = getMode(); if (g instanceof Press) return g; const c = cast(); return setMode(new Press({ ...c, champ: champ() })) || getMode(); };
-export function press(res = '') {
-  clearTimeout(tm); const d = x().press.due; if (!d) return H.hub(); const q = M.question(), w = M.DESK[q.w], s = room(); s.ask(); s.talk = -1; myVoice(); say.load('me' + say.me); clearTimeout(quiet); quiet = setTimeout(() => say.auto(q.t), 350);
-  H.show(`<h2>${champ() ? 'Championship press conference' : d.kind === 'pre' ? 'Pre-game press conference' : 'Post-game press conference'}</h2>${res ? `<p>${esc(res)}.</p>` : ''}<section class="card" style="--c:#2f7f86;--k:#f2efe9"><span>${w.n}, ${w.k}</span><h3 class="q">"${esc(q.t)}"</h3>${q.f ? `<small class="fact">${esc(q.f)}</small>` : ''}</section><nav>${M.answers().map(a => H.btn('pressa', `${a[1]}<small>"${esc(a[2])}"</small>`, a[0])).join('')}</nav>${H.btn('pressskip', 'Leave the room', '', 'pill')}`);
-}
-export function answer(k) { // say it out loud, up close, then the next hand goes up
-  const text = M.answers().find(a => a[0] === k)[2], tone = k, r = M.say(k), s = room(); s.cast[0].mood = ['humorous', 'confident', 'credit'].includes(tone) || champ() ? 1 : ['provocative', 'deflect', 'execute', 'dismissive', 'own'].includes(tone) ? 2 : 0; s.say(); sfx.click(); clearTimeout(quiet); const len = say.auto(text);
-  const next = () => { clearTimeout(tm); say.stop(); if (getMode() !== s) return; s.cast[0].mood = champ() ? 1 : 0; s.talk = -1; if (r.more) press(r.t); else { H.note(r.t); H.hub(); } };
-  H.show(`<p class="lab">Press conference</p><p class="subt" aria-live="polite"><b>${esc(short(C.S.me.name))}:</b> "${esc(text)}"</p>${H.btn('pressn', 'Continue', '', 'pill')}`, { low: 1 }); H.acts.pressn = next; clearTimeout(tm); tm = setTimeout(next, len ? len * 1000 + 700 : cfg.scenes ? Math.max(2600, 1300 + text.length * 48) : 300);
+const champ = () => ['parade', 'awards'].includes(C.S.phase), MOOD = { humorous: 'happy', confident: 'happy', credit: 'happy', provocative: 'locked', deflect: 'locked', execute: 'locked', dismissive: 'locked', own: 'tired', critical: 'tired' };
+export function press() { // a question, five ways to answer it, then the next hand goes up
+  const d = x().press.due; if (!d) return H.hub(); const c = cast(), me = short(C.S.me.name); let last = ''; const ask = () => { const q = M.question(), w = M.DESK[q.w]; return { a: 1, w: w.n, k: w.k, t: q.t, f2: q.f, f: s => s.ask(q.w) }; }, opts = () => M.answers().map(a => ({ id: a[0], t: a[1], d: a[2], say: [{ w: me, t: a[2] }], go: () => { const r = M.say(a[0]); last = r.t; more = r.more; const L = [{ a: 0, w: me, t: a[2], f: s => s.answer(MOOD[a[0]] || (champ() ? 'happy' : 'calm')) }]; if (more) L.push(ask()); return L; }, next: () => more ? opts() : null })); let more = 0; say.load('me' + say.me);
+  cine(() => new PressRoom({ team: c.team, look: c.look, coach: c.coach, champ: champ(), name: (n => n.length > 1 ? n.at(-1) : n[0])(String(C.S.me.name).trim().split(/\s+/)) }), { title: champ() ? 'Championship press conference' : d.kind === 'pre' ? 'Before the game' : 'After the game', lines: [ask()], choices: opts(), done: () => { if (x().press.due) M.skip(); H.hub(); if (last) H.note(last); } });
 }
 
 // The locker room customizer lives in creator.js

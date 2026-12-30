@@ -1,6 +1,6 @@
 # Blacktop Dynasty: handoff
 
-Written 29 December 2026.
+Written 30 December 2026.
 
 - **Play it:** https://blacktop-dynasty.potcake.workers.dev
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
@@ -16,7 +16,14 @@ A 3D basketball game that runs in the browser on a computer or phone. Three ways
 
 All teams, players, schools and brands are invented. Players can keep many saves and carry them between devices with a save code (see Saves). There is no login and no multiplayer.
 
-## What changed in the last round
+## Newest: two art styles, a calendar, and the save fix
+
+- **On the court, faceted low-poly players** (`js/poly.js`): one piece per limb so no joints show, with hair, headbands, numbers, sleeves and shoes that read on a phone. They draw about a third fewer triangles than before.
+- **Off the court, an inked 2D comic.** Only the press conference is converted so far (`js/comic.js`, `js/comicpress.js`). The other scenes still use the 3D models. **`COMIC.md` explains the format** and what the next four scenes need.
+- **Calendar:** see your schedule and sim ahead to a chosen game (`js/calendar.js`).
+- **Saves that would not open after simming** were caused by a call-up offer stored without a team. That is fixed, and saves already damaged by it are repaired when they load.
+
+## The round before
 
 **Before the game**
 - Every career game now opens with a scene: the bus, the tunnel, the hallway, the locker room, a shootaround, or a face-off at half court with the other team's best player, where you pick your reply. The last two you saw are never picked.
@@ -36,7 +43,7 @@ All teams, players, schools and brands are invented. Players can keep many saves
 - The game used to lower its picture quality after a slow moment and never raise it again. It now climbs back by itself, and frees memory between scenes. If a phone takes the picture away, it comes back or offers a button.
 - Pages that failed to open now retry once on their own. Saves reconnect after a phone drops the connection, and fall back to the online copy if the one on the device is damaged. Settings has a "Last problems" list to copy if it ever happens again.
 
-## The round before that
+## Two rounds before
 
 **A scene for everything you click**
 - Film, extra reps, team dinner, recovery, kids' clinic, smoothie truck, private workout and team interview each play a short scene with spoken lines, then show what you gained. Every scene can be skipped.
@@ -127,6 +134,8 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 | `bond.js`, `rules.js`, `coach.js` | Chemistry and trust, fouls and ejections, coaching |
 | `booth.js`, `context.js` (`national\|east\|west`) | Who says what, and that it is true |
 | `world.js`, `path.js`, `stats.js` | Calendar, draft route, statistics |
+| `comic.js scene\|leak` | Comic scenes: follow the save, mouths move, nothing overlaps, memory is given back, speed |
+| `calendar.js page\|pro\|coach\|gm\|college [secs]` | The calendar, and simming seasons while reopening the save at every step |
 | `ui.js`, `pages.js`, `music.js` | Menus, pages, soundtrack |
 | `dunks.js`, `finish.js` | Every dunk, and live finishes |
 

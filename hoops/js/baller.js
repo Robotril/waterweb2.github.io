@@ -2,6 +2,7 @@
 import { THREE, V3, mat, mesh, box, canvasTex, clamp, damp, lerp } from './core.js';
 import { MOCAP } from './mocap.js';
 import { celBody, express, tattoo } from './cel.js';
+import { polyBody } from './poly.js';
 const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 2, 7);
 const G = {
   up: cap(.062, .2), fore: cap(.052, .2), hand: new THREE.IcosahedronGeometry(.072, 0), thigh: cap(.085, .3), shin: cap(.065, .3),
@@ -17,11 +18,11 @@ function hull(k, w = .011) { // dark outline: the same shape pushed out a little
   const P = new Float32Array(p.count * 3), N = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const o = i - i % 3 + (2 - i % 3), d = m.get(key(o)); P.set([p.getX(o) + d.x * w, p.getY(o) + d.y * w, p.getZ(o) + d.z * w], i * 3); N.set([-d.x, -d.y, -d.z], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return g;
 }
 const trim = m => { m.userData.trim = 1; return m; };
-export function bake(g, M = VC, w) { // merge a joint's solid pieces into one mesh, so a player costs about 14 draws instead of 45
+export function bake(g, M = VC, w) { // merge a joint's solid pieces into one mesh, so a player costs about 14 draws instead of 45. w is the ink line; below zero there is none and every face is flat
   const ms = g.children.filter(o => o.isMesh && !o.material.map); if (!ms.length) return; let n = 0; const gs = ms.map(o => { o.updateMatrix(); const k = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix); n += k.attributes.position.count; return k; });
-  gs.slice().forEach((k, j) => { k.computeBoundingSphere(); if (k.boundingSphere.radius < .062 || ms[j].userData.trim) return; const h = hull(k, w); gs.push(h); ms.push(INK); n += h.attributes.position.count; });
-  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let i = 0; gs.forEach((k, j) => { P.set(k.attributes.position.array, i * 3); N.set(k.attributes.normal.array, i * 3); const c = ms[j].material.color; for (let v = 0; v < k.attributes.position.count; v++) c.toArray(C, (i + v) * 3); i += k.attributes.position.count; k.dispose(); });
-  const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.BufferAttribute(N, 3)); b.setAttribute('color', new THREE.BufferAttribute(C, 3)); ms.forEach(o => o.isMesh && g.remove(o)); mesh(b, M, 0, 0, 0, g);
+  if (!(w < 0)) gs.slice().forEach((k, j) => { k.computeBoundingSphere(); if (k.boundingSphere.radius < .062 || ms[j].userData.trim) return; const h = hull(k, w); gs.push(h); ms.push(INK); n += h.attributes.position.count; });
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let i = 0; gs.forEach((k, j) => { P.set(k.attributes.position.array, i * 3); N.set(k.attributes.normal.array, i * 3); const c = ms[j].material.color; if (k.attributes.color) C.set(k.attributes.color.array, i * 3); else for (let v = 0; v < k.attributes.position.count; v++) c.toArray(C, (i + v) * 3); i += k.attributes.position.count; k.dispose(); });
+  const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.BufferAttribute(N, 3)); b.setAttribute('color', new THREE.BufferAttribute(C, 3)); if (w < 0) b.computeVertexNormals(); ms.forEach(o => o.isMesh && g.remove(o)); mesh(b, M, 0, 0, 0, g);
 }
 const DOWN = V3(0, -1, 0), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), t = V3(), d = V3();
 // feet in the air: [right, left] as x, y, z
@@ -37,7 +38,7 @@ export class Baller {
   }
   make(k) {
     k = this.look = { skin: '#8d5a3b', hair: '#1b1512', style: 'fade', c1: '#e4432d', c2: '#ffffff', shoe: '#ffffff', num: 7, h: 1, cel: 2, ...k }; if (k.fit === 'suit') k.band = 0; if (k.cap) { k.band = 0; if (k.style !== 'long' && k.style !== 'locs') k.style = 'bald'; }
-    this.root.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); }); this.root.clear(); this.fx = null; this.s = 1.08 * k.h; this.root.scale.setScalar(this.s); if (k.cel && !k.low) return celBody(this, k, bake, trim);
+    this.root.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); }); this.root.clear(); this.fx = null; this.s = 1.08 * k.h; this.root.scale.setScalar(this.s); if (k.cel === 2 && !k.low && !k.wr) return polyBody(this, k, bake); if (k.cel && !k.low) return celBody(this, k, bake, trim);
     const skin = mat(k.skin), c1 = mat(k.c1), c2 = mat(k.c2), warm = k.fit === 'warm', suit = k.fit === 'suit', dress = suit || k.fit === 'polo' || k.fit === 'tee', arm = warm || suit ? c1 : skin, pant = mat(k.pants || k.c1), leg = k.fit ? pant : skin; // fit: warm-up suit, suit and tie, polo or T-shirt; none is a uniform
     const b = this.body = new THREE.Group(), W = clamp((1 + (k.h - 1) * 1.5) * (k.bulk || 1), .86, 1.24); this.root.add(b); // guards run lean, centers run wide
     mesh(G.hips, k.fit ? pant : c1, 0, .04, 0, b).scale.set(W, 1, .72); trim(mesh(G.belt, dress ? '#1b1f27' : c2, 0, .135, 0, b)).scale.set(W, 1, .72);
