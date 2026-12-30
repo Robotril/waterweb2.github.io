@@ -16,10 +16,11 @@ A 3D basketball game that runs in the browser on a computer or phone. Three ways
 
 All teams, players, schools and brands are invented. Players can keep many saves and carry them between devices with a save code (see Saves). There is no login and no multiplayer.
 
-## Newest: two art styles, a calendar, and the save fix
+## Newest: one 3D look everywhere, a calendar, and the save fix
 
-- **On the court, faceted low-poly players** (`js/poly.js`): one piece per limb so no joints show, with hair, headbands, numbers, sleeves and shoes that read on a phone. They draw about a third fewer triangles than before.
-- **Off the court, an inked 2D comic.** Only the press conference is converted so far (`js/comic.js`, `js/comicpress.js`). The other scenes still use the 3D models. **`COMIC.md` explains the format** and what the next four scenes need.
+- **One player model for everything** (`js/poly.js`): games, cutscenes, menus, the customizer, benches and draft night all use the same low-poly people, with the same body and moves. Clothes (`js/wardrobe.js`) are built on that body. Cutscene faces blink, talk with the voice, and smile or focus.
+- **Every cutscene is 3D** (`js/scenes.js`, `js/dayscenes.js`, `js/drafts.js`). A 2D comic press conference was tried and replaced; it is only in the git history. `js/cine.js` runs captions, choices and Skip, and tells the camera which part of the screen they cover so faces stay clear.
+- **Franchise dead end fixed:** a team under 8 players near the salary cap could be left with nobody it could sign. $1M players are now always listed and always available then.
 - **Calendar:** see your schedule and sim ahead to a chosen game (`js/calendar.js`).
 - **Saves that would not open after simming** were caused by a call-up offer stored without a team. That is fixed, and saves already damaged by it are repaired when they load.
 
@@ -88,7 +89,7 @@ Plain JavaScript modules and Three.js. There is no build step: open `index.html`
 
 | Area | Files in `js/` |
 |---|---|
-| The game on the floor | `match.js`, `defense.js`, `dunks.js`, `baller.js`, `cel.js`, `mocap.js`, `bond.js` |
+| The game on the floor | `match.js`, `defense.js`, `dunks.js`, `baller.js`, `poly.js`, `mocap.js`, `bond.js` |
 | On-screen display and menus | `hud.js`, `main.js`, `screens.js`, `profile.js`, `ui.js`, `cards.js`, `creator.js` |
 | League and career rules | `league.js`, `path.js`, `life.js`, `legacy.js`, `balance.js` (all tuning numbers for careers) |
 | The wider basketball world | `globe.js`, `press.js`, `newsroom.js`, `social.js`, `media.js` |
@@ -134,7 +135,7 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 | `bond.js`, `rules.js`, `coach.js` | Chemistry and trust, fouls and ejections, coaching |
 | `booth.js`, `context.js` (`national\|east\|west`) | Who says what, and that it is true |
 | `world.js`, `path.js`, `stats.js` | Calendar, draft route, statistics |
-| `comic.js scene\|leak` | Comic scenes: follow the save, mouths move, nothing overlaps, memory is given back, speed |
+| `cutscenes.js scene\|leak` | Cutscenes: follow the save, use the game's players, mouths move, faces stay clear, memory is given back, speed |
 | `calendar.js page\|pro\|coach\|gm\|college [secs]` | The calendar, and simming seasons while reopening the save at every step |
 | `ui.js`, `pages.js`, `music.js` | Menus, pages, soundtrack |
 | `dunks.js`, `finish.js` | Every dunk, and live finishes |
