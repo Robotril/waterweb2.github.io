@@ -16,7 +16,25 @@ A 3D basketball game that runs in the browser on a computer or phone. Three ways
 
 All teams, players, schools and brands are invented. Players can keep many saves and carry them between devices with a save code (see Saves). There is no login and no multiplayer.
 
-## Newest: one 3D look everywhere, a calendar, and the save fix
+## Newest: how players move, how games are decided, and four career systems
+
+**On the floor**
+- **Movement and contact** (`js/motion.js`): players build up speed, brake and plant a foot before turning. Weight and strength decide who gives ground. A beaten defender has to chase. Tired legs slow everything. All the numbers are in `TUNE` at the top.
+- **Shooting:** a contest counts height, jump, reach and tired legs. A perfect release only goes in every time for a good shooter in rhythm. A miss tells you why.
+- **Plays** (`js/plays.js`): pick and roll, pick and pop, post up, down screen, clear out, five out. Computer teams run the ones that suit their roster.
+- **Late game:** teams that are behind foul, hurry and use a timeout. Tied teams hold for the last shot.
+- **Zones** move while the pass is in the air, close the lane and leave poor shooters. Man-to-man gave up 1.07 points per possession and the 2-3 zone 1.10, over about 2,300 possessions each.
+
+**In your career**
+- **Rivalries** (`js/rival.js`): they grow from real events only (draft night, the rookie race, close games, playoffs, awards, your old team). They show up in the matchup, the game title, reporter questions, your answers, the news and the Rivalries page.
+- **Training and mentor** (`js/training.js`): one plan at a time, paid for in energy, at most 9 points a season. A mentor speeds it up, and later you can teach a younger teammate. Coaches and general managers set practice load or pair veterans with young players.
+- **Front office** (`js/money.js`, franchise only): ticket price, crowds, wages, upgrades, an owner with a list of goals each season, job security and franchise records. If you are fired you pick one of three teams that still want you.
+- **Playbook:** coaches and general managers pick three plays. They change games on the floor and simmed games. A coach can also call the next play from the sideline.
+- The screens for all four are in `js/desk.js`. Old saves fill in what is new when they open.
+
+**Also fixed:** a cutscene that ended in the middle of a frame could throw an error. On small phones held sideways the timeout count covered your team's name and the broadcast banner covered messages.
+
+## The round before: one 3D look everywhere, a calendar, and the save fix
 
 - **One player model for everything** (`js/poly.js`): games, cutscenes, menus, the customizer, benches and draft night all use the same low-poly people, with the same body and moves. Clothes (`js/wardrobe.js`) are built on that body. Cutscene faces blink, talk with the voice, and smile or focus.
 - **Every cutscene is 3D** (`js/scenes.js`, `js/dayscenes.js`, `js/drafts.js`). A 2D comic press conference was tried and replaced; it is only in the git history. `js/cine.js` runs captions, choices and Skip, and tells the camera which part of the screen they cover so faces stay clear.
@@ -24,7 +42,7 @@ All teams, players, schools and brands are invented. Players can keep many saves
 - **Calendar:** see your schedule and sim ahead to a chosen game (`js/calendar.js`).
 - **Saves that would not open after simming** were caused by a call-up offer stored without a team. That is fixed, and saves already damaged by it are repaired when they load.
 
-## The round before
+## Before that
 
 **Before the game**
 - Every career game now opens with a scene: the bus, the tunnel, the hallway, the locker room, a shootaround, or a face-off at half court with the other team's best player, where you pick your reply. The last two you saw are never picked.
@@ -89,9 +107,9 @@ Plain JavaScript modules and Three.js. There is no build step: open `index.html`
 
 | Area | Files in `js/` |
 |---|---|
-| The game on the floor | `match.js`, `defense.js`, `dunks.js`, `baller.js`, `poly.js`, `mocap.js`, `bond.js` |
-| On-screen display and menus | `hud.js`, `main.js`, `screens.js`, `profile.js`, `ui.js`, `cards.js`, `creator.js` |
-| League and career rules | `league.js`, `path.js`, `life.js`, `legacy.js`, `balance.js` (all tuning numbers for careers) |
+| The game on the floor | `match.js`, `motion.js`, `plays.js`, `defense.js`, `dunks.js`, `baller.js`, `poly.js`, `mocap.js`, `bond.js` |
+| On-screen display and menus | `hud.js`, `main.js`, `screens.js`, `profile.js`, `desk.js`, `ui.js`, `cards.js`, `creator.js` |
+| League and career rules | `league.js`, `path.js`, `life.js`, `legacy.js`, `rival.js`, `training.js`, `money.js`, `balance.js` (all tuning numbers for careers) |
 | The wider basketball world | `globe.js`, `press.js`, `newsroom.js`, `social.js`, `media.js` |
 | Scenes | `story.js` (which scene, what is said), `dayscenes.js` (activities and draft stage), `drafts.js` (draft night flow), `scenes.js`, `sets.js`, `shows.js`, `cine.js` (player) |
 | Commentary and voices | `caster.js` (what to say), `voice.js` and `speak.js` (playback), `lines.js` and `says.js` (made by the tools, do not edit by hand) |
@@ -137,6 +155,9 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 | `world.js`, `path.js`, `stats.js` | Calendar, draft route, statistics |
 | `cutscenes.js scene\|leak` | Cutscenes: follow the save, use the game's players, mouths move, faces stay clear, memory is given back, speed |
 | `calendar.js page\|pro\|coach\|gm\|college [secs]` | The calendar, and simming seasons while reopening the save at every step |
+| `move.js`, `late.js` | Speed, contact, tired legs; the end of close games, every play |
+| `balance.js def\|foe\|look\|tired\|plays [games] [seed]` | Points per possession for defenses, player types and plays |
+| `depth.js [pro\|gm\|coach\|old]` | Rivalries, training caps, money, playbooks, being fired, old saves |
 | `ui.js`, `pages.js`, `music.js` | Menus, pages, soundtrack |
 | `dunks.js`, `finish.js` | Every dunk, and live finishes |
 
@@ -146,7 +167,7 @@ All of them passed on this version. The robot ran six careers of about a minute 
 
 - **Nobody has listened to the new recordings.** Their length and position were checked by software, and one voice was checked word by word. Please listen to half-time, the chant and a face-off.
 - **Speed was measured on a test machine without a graphics card,** not on a real phone. If it still stutters for you, note the device and the moment.
-- **The 2-3 zone may be a little weak.** In 28 computer games it gave up 1.18 points per possession against 1.05 for man-to-man. That is a small sample and it was not changed.
+- **The feel of the new movement was tuned with numbers, not by a person playing.** If it feels heavy or slow, say so: it is a few numbers in `js/motion.js`.
 - A coach never sees the activity scenes, because those are a player's day.
 
 ## Waiting on you

@@ -180,3 +180,8 @@ nav.two .wide{grid-column:1/-1}.calb{display:flex;flex-wrap:wrap;gap:8px}.calb b
 .rvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:3px}.rv{background:var(--s1);padding:16px 18px;border-left:8px solid var(--c)}.rv h4{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 4px;font:italic 800 25px/1 var(--dsp)}.rv p{margin:6px 0}
 .panel .bar+p{margin-top:10px}.panel .seg+p{margin-top:12px}
 @media(max-height:480px){#coach .ds{gap:0;padding:3px 8px 6px;font-size:14px}}
+/* Narrow phones held sideways: the defense chips, the scoreboard and the broadcast banner each get their own space */
+@media(orientation:landscape){body.touch #tv{top:calc(150px + var(--sat))}}
+@media(orientation:landscape) and (max-width:900px){body.touch #bug{left:auto;right:calc(66px + var(--sar,0px));translate:none}}
+@media(orientation:landscape) and (max-width:700px){#plan button{padding:4px 6px 3px;font-size:16px}#plan small{font-size:13px}}
+@media(orientation:landscape) and (max-width:640px){#plan{top:calc(66px + var(--sat))}body.touch #strip{left:180px}body.touch #tv span+span{display:none}}
