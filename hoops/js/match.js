@@ -275,7 +275,7 @@ export class Match {
     if (ch === 'd' && !D) sfx.unchant(.5); if (D && close && !ch && this.cleared && this.sc > 4 && played > Math.min(40, this.o.half * .4) && this.t - (this.chT ?? -99) > (late ? 9 : 24)) { this.chT = this.t; sfx.chant('d', clamp(this.sc, 6, 14)); }
     else if (live && this.off === H && this.run[H] >= 5 && !ch && this.t - (this.goT ?? -99) > 40) { this.goT = this.t; sfx.chant('go', 6); }
   }
-  punchy() { this.stop = .045; this.punch = .18; this.shake = Math.max(this.shake || 0, .16); }
+  punchy() { this.stop = .07; this.punch = .18; this.shake = Math.max(this.shake || 0, .16); }
   // ---- practice sessions: free throws, dribbling, dunking. Points only count for what really happened ----
   pmode(dt) {
     const o = this.o, P = this.pr ??= { t: o.pm === 'ft' ? 0 : 60, s: 0, n: 0, seen: new Set(), c: 0 }, p = this.ps[0]; if (this.phase === 'end') return; if (o.pm === 'ft') { if (!this.fts && this.phase === 'live' && P.n < 10) { this.fq = null; this.line({ p, q: p, n: 10 }); } return; }

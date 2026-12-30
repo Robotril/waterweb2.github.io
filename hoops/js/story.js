@@ -8,8 +8,8 @@ import * as M from './media.js';
 import { cine } from './cine.js';
 import { PressRoom } from './comicpress.js';
 import { locker, studioActs, setup as studioSetup } from './creator.js';
-import { FilmRoom, Gym, Dinner, Recovery, Truck, Office } from './dayscenes.js';
-import { Tunnel, Bus, Concourse, HalfTalk, Party, Interview, Faceoff, Shootaround, suitLook, walkLook } from './scenes.js';
+import { FilmRoom, Gym, Dinner, Recovery, Truck, Office, Tunnel, Bus, Concourse, HalfTalk, Party, Interview, Faceoff, Shootaround } from './comicrooms.js';
+import { walkLook } from './scenes.js';
 let H, extra = {}; export const setup = h => { H = h; studioSetup(h); };
 const last = n => String(n).split(' ').pop(), short = n => { const a = String(n).split(' '); return a.length > 1 ? `${a[0][0]}. ${a.at(-1)}` : n; };
 const spare = k => extra[k + C.S.id] ??= D.makeLook(); // the same made-up staff member all session
@@ -20,7 +20,8 @@ const myVoice = () => say.me = C.S.me?.look?.voice || 0;
 function cast(squad) {
   myVoice();  const t = H.myT(), P = C.isP(), ps = squad || (C.S.team >= 0 ? C.lineup(C.S.team) : []), mates = ps.filter(p => !p.me).map(p => ({ ...D.geared(p, t.c2), c1: t.c1, c2: t.c2, name: p.name })); while (mates.length < 5) mates.push({ ...D.makeLook(), name: D.NAME(), c1: t.c1, c2: t.c2 });
   const star = P ? { ...H.myLook(), name: C.S.me.name } : mates.shift(), boss = C.S.team >= 0 && C.S.teams[C.S.team].coach?.look || spare('boss');
-  return { team: t, look: star, name: star.name, mates, coach: P ? boss : { ...C.S.me.look }, walk: walkLook(P ? star : C.S.me.look, t, !P), second: spare('second') };
+  const used = new Set([star.num]); for (const m of mates) { while (used.has(m.num)) m.num = ((m.num || 0) + 11) % 56; used.add(m.num); } // no two shirts alike
+  return { team: t, look: star, name: star.name, mates, boss: !P, coach: P ? boss : { ...C.S.me.look }, walk: walkLook(P ? star : C.S.me.look, t, !P), second: spare('second') };
 }
 
 // ---------- before a game ----------
@@ -44,7 +45,7 @@ function scene(o) { // a scene before every game. Whatever you saw in the last t
 export function before(o, go) { // o: { big, home, name, squad, foe }. go receives small bonuses for the game
   if (!on()) return go({}); const s = C.S, sc = s.scenes ??= { n: 0 }; const k = o.kind || scene(o); sc.last = k; sc.past = [k, ...(sc.past || [])].slice(0, 3); sc.n++; C.save(); const c = cast(o.squad), mate = short(c.mates[0].name), me = short(C.S.me.name);
   if (k === 'tunnel') { let S1; const F = form(), rel = x().rel.mates, t = F?.debut ? 'First one is always the hardest. After that, it is just hoops.' : rel < 36 ? 'Look, we are still figuring each other out. But if you are open, I will find you.' : rel > 72 && rnd() < .5 ? 'You and me, same as always. Let\'s eat.' : fresh('tun', ['Hey, you hear that crowd? Oh, this is going to be fun.', 'I could not even sleep last night. You good?', 'Okay, okay. Look at this place. It is packed.', 'They have been talking all week. Let\'s go quiet them down.', 'Just play your game tonight. I got your back.']);
-    cine(() => { S1 = new Tunnel(c); S1.hold = C.isP(); return S1; }, { title: o.big ? o.title || 'Big game tunnel' : 'Tunnel walk', lines: [{ t: 'Crowd roaring in the distance', d: 3 }, { a: 1, w: mate, t }, ...(C.isP() ? [] : [{ t: 'The lights hit as you reach the floor', d: 3 }])], choices: C.isP() ? shuffle(TUN).map(q => ({ id: q.id, t: q.t, d: q.d, say: [{ w: 'You', t: q.say }, { w: 'You', t: q.back }], go: () => { apply(q.fx, 'Tunnel talk'); return [{ a: 0, w: me, t: q.say }, { a: 1, w: mate, t: q.back }, { t: 'The lights hit as you reach the floor', d: 3, f: s => s.hold = 0 }]; } })) : null, done: () => { C.save(); go({}); } }); }
+    cine(() => { S1 = new Tunnel(c); S1.hold = C.isP(); return S1; }, { title: o.big ? o.title || 'Big game tunnel' : 'Tunnel walk', lines: [{ t: 'Crowd roaring in the distance', d: 3 }, { a: 1, w: mate, t }, ...(C.isP() ? [] : [{ t: 'The lights hit as you reach the floor', d: 3, f: s => s.lights() }])], choices: C.isP() ? shuffle(TUN).map(q => ({ id: q.id, t: q.t, d: q.d, say: [{ w: 'You', t: q.say }, { w: 'You', t: q.back }], go: () => { apply(q.fx, 'Tunnel talk'); return [{ a: 0, w: me, t: q.say }, { a: 1, w: mate, t: q.back }, { t: 'The lights hit as you reach the floor', d: 3, f: s => s.lights() }]; } })) : null, done: () => { C.save(); go({}); } }); }
   if (k === 'foe') { const F = o.foe, them = short(F.p.name), look = { ...D.geared(F.p, F.t.c2) }, mate = D.geared(F.t.players?.[1] || (F.t.id >= 0 && typeof F.t.id === 'number' ? C.order(F.t.id)[1] : 0) || { look: D.makeLook(), build: 'Slasher' }, F.t.c2); let S1;
     return cine(() => S1 = new Faceoff({ ...c, home: o.home, foe: { t: F.t, look, mate } }), { title: 'At half court, before the game', lines: [{ t: `${F.p.name} walks over from the other end`, d: 3 }, { a: 1, w: them, t: fresh('foe', FOE) }], choices: shuffle(BACK).map(q => ({ id: q.id, t: q.t, d: q.d, say: [{ w: 'You', t: q.say }, { w: 'You', t: q.back }], go: () => { apply(q.fx, `Words with ${F.p.name}`); if (q.heat && C.S.team >= 0 && typeof F.t.id === 'number') apply({ heat: { [F.t.id]: q.heat } }, ''); return [{ a: 0, w: me, t: q.say, f: () => { S1.shake = q.shake; } }, { a: 1, w: them, t: q.back }]; } })), done: () => { C.save(); go({}); } }); }
   if (k === 'shoot') return cine(() => new Shootaround({ ...c, home: o.home, foe: o.foe || { t: c.team } }), { title: 'Shootaround, an hour before the game', lines: [{ t: 'Nothing but the ball and the net', d: 3.4 }, { a: 1, w: mate, t: 'Your jumper looks scary right now.' }, { a: 0, w: me, t: 'Everything feels good tonight. Keep them coming.' }, { a: 1, w: mate, t: 'Save some of those for the game!' }], done: () => { C.save(); go({ edge: .015 }); } });
@@ -67,7 +68,7 @@ const DAY = {
 }, SET = { film: FilmRoom, work: Gym, mates: Dinner, rest: Recovery, clinic: class extends Gym { constructor(o) { super(o, 1); } }, smoothie: Truck, workout: Gym, office: Office };
 export function activity(k, res, go, { host = null, team = null } = {}) { // the short scene for something you chose to do. res is what came of it. With cutscenes off it goes straight to the result
   const D = DAY[k]; if (!on() || !D) return go(); const c = cast(C.S.path && !['workout', 'office'].includes(k) && C.S.path.mates ? [...C.S.path.mates] : 0); if (team) c.team = team; const me = short(C.S.me.name), who = k === 'film' || k === 'office' ? 'Coach' : short(c.mates[0].name), L = D[1], n = fresh('day-' + k, L.map((_, i) => i));
-  cine(() => new SET[k](c), { title: D[0], host, lines: [...L[n].map(([a, t]) => ({ a: a === 'Coach' ? -1 : a, w: a === 0 ? me : a === 1 ? who : 'Coach', t })), { t: res || 'Done', d: k === 'smoothie' ? 5 : 2.6 }], done: go });
+  cine(() => new SET[k](c), { title: D[0], host, lines: [...L[n].map(([a, t]) => ({ a: a === 'Coach' ? 9 : a, w: a === 0 ? me : a === 1 ? who : 'Coach', t })), { t: res || 'Done', d: k === 'smoothie' ? 5 : 2.6 }], done: go });
 }
 
 // ---------- during and after ----------

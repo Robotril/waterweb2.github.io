@@ -15,7 +15,7 @@ export function glossy(m, k = 1) {
       vec3 gv = normalize(gW - cameraPosition); float gf = pow(1. - clamp(-gv.y, 0., 1.), 3.), board = fract(sin(floor(gW.x * 8.7) * 12.9898) * 43758.5453);
       vec2 hit = gW.xz + (gv.xz / max(-gv.y, .06) + (board - .5) * .05) * 13.; vec2 cell = abs(fract(hit / vec2(6.4, 7.6)) - .5) * vec2(6.4, 7.6); float lamp = (1. - smoothstep(.5, 1.9, cell.x)) * (1. - smoothstep(1., 2.9, cell.y)) * step(abs(hit.x), 22.);
       outgoingLight += vec3(1., .95, .86) * lamp * (.035 + .3 * gf) * gK; outgoingLight *= 1. + (board - .5) * .05 * gK;
-      if (rK > 0.) { vec2 q = gR.xy / gR.w; float sp = 1.6 + board; vec4 r = texture2D(rMap, q) * .28; r += texture2D(rMap, q + vec2(0., 2.2) * rPx * sp) * .18; r += texture2D(rMap, q - vec2(0., 2.2) * rPx * sp) * .18; r += texture2D(rMap, q + vec2(1.6, 4.4) * rPx * sp) * .18; r += texture2D(rMap, q - vec2(1.6, 4.4) * rPx * sp) * .18; float a = min(1., r.a) * rK * gK * (.3 + .5 * gf); outgoingLight = outgoingLight * (1. - a) + r.rgb * (a / max(r.a, .001)) * min(1., r.a); }
+      if (rK > 0.) { vec2 q = gR.xy / gR.w; float sp = 2.7 + board * 1.5; vec4 r = texture2D(rMap, q) * .28; r += texture2D(rMap, q + vec2(0., 2.2) * rPx * sp) * .18; r += texture2D(rMap, q - vec2(0., 2.2) * rPx * sp) * .18; r += texture2D(rMap, q + vec2(1.6, 4.4) * rPx * sp) * .18; r += texture2D(rMap, q - vec2(1.6, 4.4) * rPx * sp) * .18; float a = min(1., r.a) * rK * gK * (.2 + .4 * gf); outgoingLight = outgoingLight * (1. - a) + r.rgb * (a / max(r.a, .001)) * min(1., r.a); }
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'gloss'; return m;

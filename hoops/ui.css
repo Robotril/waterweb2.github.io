@@ -173,3 +173,6 @@ nav.two .wide{grid-column:1/-1}.calb{display:flex;flex-wrap:wrap;gap:8px}.calb b
 /* the whole scoreboard fits a phone held upright, shot clock included */
 @media(max-width:560px) and (orientation:portrait){#bug{height:46px}#bug .t{font-size:25px;padding-left:7px;gap:6px}#bug .t .bl .logo{width:29px;height:29px}#bug .t b#s0,#bug .t b#s1{font-size:35px;min-width:47px}#bug .ck{font-size:23px;padding-inline:9px}#bug small{top:47px;font-size:13px}#bug #shc{min-width:38px;font-size:26px;padding-inline:4px}}
 @media(max-width:450px) and (orientation:portrait){#bug{transform-origin:50% 0;scale:.88}}@media(max-width:400px) and (orientation:portrait){#bug{scale:.83}}@media(max-width:365px) and (orientation:portrait){#bug{scale:.77}}
+/* the name of the place steps aside once it has been read, so it never sits on a face */
+#cine.comic .bt b{animation:btout .35s 3.2s both}@keyframes btout{to{opacity:0;visibility:hidden}}
+@media(max-width:520px){#cine.comic .bt{max-width:calc(100vw - 118px)}#cine.comic .bt b{font-size:19px;line-height:1.05}}
