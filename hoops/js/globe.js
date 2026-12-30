@@ -31,6 +31,7 @@ export const tname = r => { const t = team(r); return r[0] === 'n' || r[0] === '
 const proDay = (w = S().week) => Math.round(w * 170 / S().sched.length), poDay = () => 176 + (S().po?.round || 0) * 14;
 const onPath = () => { const s = S(), p = s.path; return s.stage === 'path' && p?.id && (p.stage === 'season' || p.stage === 'tour') ? p : null; };
 const userDay = n => { const L = LG[HOME[W().ui]] || LG.college; return n < B.seasonGames ? L.s + Math.round((n + 1) * (L.e - L.s) / (B.seasonGames + 1)) : L.po + (n - B.seasonGames) * 3; }; // the day of the prospect's nth game
+export const myDay = i => onPath() ? userDay(i) : proDay(i + 1); // the day of your team's game number i
 export function today() { // the one place that turns career progress into a date
   const s = S(), w = W(); if (onPath() && w) return Math.max(1, w.un ? userDay(w.un - 1) : 1); if (s.phase === 'reg' || s.phase === 'allstar') return Math.max(1, proDay()); if (s.phase === 'playoffs') return poDay(); if (s.phase === 'offseason') return { contracts: 262, declare: 262, draft: 266, fa: 275 }[s.step] || 262; return s.phase === 'olympics' ? 247 : 238;
 }

@@ -116,7 +116,8 @@ export function campResult(t, score) { // a training camp contract: earn one of 
 }
 export function toRoute() { const s = S(); s.camp = null; s.path = { ...(s.path || {}), stage: 'choose' }; if (s.phase === 'offseason') C.newSeason(); C.save(); } // choose a new place to play
 export function callUp() { // a pro team with a need offers a deal in the middle of the year
-  const s = S(), p = P(); if (!p || p.k === 'college' || p.stage !== 'season' || p.wk < 4 || s.called === s.season) return null; const { g } = grade(), a = avgG(s.gl.slice(-4)); if (g < 58 || a < 6.8) return null; const w = watching()[0]; if (!w || w.i < 30) return null; s.called = s.season; const aff = p.k === 'dev' && club().up.find(t => C.need(t, s.me.build) > 0); return { t: aff ?? w.t, yr: 2, sal: 1 }; }
+  const s = S(), p = P(); if (!p || p.k === 'college' || p.stage !== 'season' || p.wk < 4 || s.called === s.season) return null; const { g } = grade(), a = avgG(s.gl.slice(-4)); if (g < 58 || a < 6.8) return null; const w = watching()[0]; if (!w || w.i < 30) return null; s.called = s.season; const aff = p.k === 'dev' && club().up.find(t => C.need(t, s.me.build) > 0); return { t: typeof aff === 'number' ? aff : w.t, yr: 2, sal: 1 }; }
+C.hooks.push(j => { if (j.callo && !TEAMS[j.callo.t]) { j.callo = null; j.called = 0; } }); // offers used to be written without a team, which kept the whole save from opening
 export function acceptCall(o) { const s = S(); C.join(o.t, 16, o.yr, o.sal); s.x.pro = { pick: 0, trust: 30, press: 14 }; endPath(); C.news(`${s.me.name} is called up by the ${TEAMS[o.t].city} ${TEAMS[o.t].name}.`); feel('morale', 14, 'Called up to the pros'); C.save(); }
 
 // Combine measurements: the same every time you ask, taken from the player's own build
