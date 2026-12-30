@@ -5,6 +5,7 @@ import { B } from './balance.js';
 import { EV, on, emit } from './events.js';
 import * as C from './league.js';
 import { charm, x, why, form } from './life.js';
+import * as RV from './rival.js';
 const S = () => C.S, pr = () => x().press, cap = v => clamp(v, 0, 100);
 export const DESK = { pro: { n: 'Priya Raman', k: 'Beat writer', s: 'professional' }, hot: { n: 'Dex Marlow', k: 'Talk radio', s: 'provocative' }, kind: { n: 'June Abara', k: 'Fan site', s: 'supportive' }, local: { n: 'Walt Pickering', k: 'Local paper', s: 'local' }, nat: { n: 'Simone Achebe', k: 'National desk', s: 'national' }, ex: { n: 'Terrence Vole', k: 'Former player, analyst', s: 'former player' }, pod: { n: 'Kira Osman', k: 'Podcast host', s: 'curious' }, stu: { n: 'Theo Lang', k: 'Studio show', s: 'measured' } };
 // tone: reputation effects, rivalry heat, and what the room remembers
@@ -54,6 +55,7 @@ const Q = {
 // Questions that only exist because something happened. They come before the general ones.
 const CTX = {
   pre: [
+    ['rival', o => o.rv, 'ex', 'Who on that team gives you problems? Be honest.', o => o.rv.t],
     ['cut', o => o.F?.cut, 'pod', 'The ball is not finding you much out there. Is everything all right with your teammates?', () => 'Teammate chemistry is low'], ['more', o => o.F?.more, 'pod', "Your minutes keep going up. What does the coach's trust mean to you?", () => `About ${Math.round(C.myShare() * 100)}% of the minutes tonight`],
     ['hotlast', o => o.F?.hot, 'pod', 'You had a big one last time out. How do you follow that up?', o => `${o.F.last} points last game, averaging ${o.F.avg.toFixed(1)}`], ['coldlast', o => o.F?.quiet, 'stu', 'Last game was a quiet one for you. What changes tonight?', o => `${o.F.last} points last game, averaging ${o.F.avg.toFixed(1)}`],
     ['skid', o => o.sk <= -3, 'pro', "That is a lot of losses in a row. What has to change tonight?", o => `${-o.sk} straight losses`],
@@ -64,12 +66,14 @@ const CTX = {
     ['last', o => o.lost, 'ex', "They beat you last time. What did you see on the film?", o => `Last meeting: lost to the ${o.n}`],
     ['goal', o => o.po && !o.vow, 'nat', "The playoffs are here. Is this a championship team?"]],
   won: [
+    ['rival', o => o.rv, 'pod', 'If you had to sum up tonight in one sentence, what is it?', o => o.rv.t],
     ['ej', o => o.ej, 'stu', 'Is there anything you would do over?', () => 'You were ejected tonight'], ['bench', o => o.off && o.p >= 6, 'stu', 'You came off the bench and made a difference. Is that a role you can live with?', o => `${o.p} points off the bench`],
     ['high', o => o.high, 'kind', "That is a career high! When did you know it was that kind of night?", o => `Career high: ${o.p} points`],
     ['close', o => o.close, 'ex', "It came down to the last few possessions. Who wanted the ball?", o => `Final ${o.sc}`],
     ['streak', o => o.sk >= 3, 'pro', "You are on a real streak now. How do you keep it from getting comfortable?", o => `${o.sk} straight wins`],
     ['mates', o => o.a >= 5, 'pro', "You moved the ball all night. How much of this is trust in your teammates?", o => `${o.a} assists`]],
   lost: [
+    ['rival', o => o.rv, 'pro', "What did they take away that you weren't ready for?", o => o.rv.t],
     ['ej', o => o.ej, 'stu', 'Is there anything you would do over?', () => 'You were ejected tonight'],
     ['out', o => o.out, 'nat', "The season is over. What do you say to the people who believed in this team?"],
     ['close', o => o.close, 'hot', "You had chances at the end. What happened on those last possessions?", o => `Final ${o.sc}`],
@@ -80,7 +84,7 @@ const CTX = {
 };
 // what the answer to a pointed question opens up next
 const NEXT = { provocative: ['hot', 'That is going to be on their wall by morning. Is that what you want?'], deflect: ['hot', 'So none of this is on you?'], execute: ['pro', 'Have you said that to your teammates directly?'], dismissive: ['hot', 'People will read that as nerves. Are they wrong?'], own: ['kind', 'Your teammates say you are hard on yourself. Is that fair?'], credit: ['local', 'Who deserves more attention than they are getting?'] };
-function facts(o = {}) { const s = S(), t = s.path ? null : s.teams[s.team], L = s.path ? (s.gl || []).map(g => g.w) : []; let sk = t?.sk || 0; if (s.path) for (const w of [...L].reverse()) { if (!sk || (w ? sk > 0 : sk < 0)) sk += w ? 1 : -1; else break; } const id = TEAMS.find(q => q.name === o.n)?.id; return { sk, inj: x().life.inj?.n, first: !s.career.g, ex: !s.path && id !== undefined && s.me.ex === id, lost: pr().beat?.[o.n] === 1, po: !!s.po, F: form(), vow: pr().said.some(c => c.k === 'title' && c.s === s.season), ...o }; }
+function facts(o = {}) { const s = S(), t = s.path ? null : s.teams[s.team], L = s.path ? (s.gl || []).map(g => g.w) : []; let sk = t?.sk || 0; if (s.path) for (const w of [...L].reverse()) { if (!sk || (w ? sk > 0 : sk < 0)) sk += w ? 1 : -1; else break; } const id = TEAMS.find(q => q.name === o.n)?.id; return { sk, inj: x().life.inj?.n, first: !s.career.g, ex: !s.path && id !== undefined && s.me.ex === id, lost: pr().beat?.[o.n] === 1, po: !!s.po, F: form(), rv: s.path ? null : RV.facts(o.n), vow: pr().said.some(c => c.k === 'title' && c.s === s.season), ...o }; }
 export function due(kind, o) { if (!x().set.press) return; pr().due = { kind, o, step: 0, asked: [] }; emit(EV.press, { kind }); }
 on(EV.result, d => { // major nights always have a press conference; ordinary ones sometimes
   if (!C.isP() || !S().x) return; const s = S(), n = d.o?.name || TEAMS[d.opp]?.name, m = d.m, claim = pr().said.find(c => c.k === 'win' && c.o === n && !c.d); if (claim) { claim.d = d.r.win ? 1 : -1; } const big = d.po || d.big || d.riv || s.career.g === 1 || m.pts >= C.goal(0)[1] * 1.6 || m.ej; pr().due = null; if (big || rnd() < B.press.every) due(d.r.win ? 'won' : 'lost', { n, p: m.pts, a: m.ast, sc: d.r.score.join('-'), close: Math.abs(d.r.score[0] - d.r.score[1]) <= 3, high: !!s.me.hh, ej: m.ej || 0, off: !d.r.sim && (d.r.share0 ?? 1) < .62, fg: [m.fgm || 0, m.fga || 0], gave: d.r.score[1] - d.r.score[0] >= 10, out: !d.r.win && !!(d.path ? d.big : d.out?.some(l => /season ends/.test(l[1]))) });
@@ -98,7 +102,7 @@ export function question() { // a follow-up on something you said before beats a
 export const answers = () => { const D = pr().due, k = Object.keys(ANS[D.kind]); D.opts ??= shuffle(k).slice(0, 5); return D.opts.map(a => [a, ...ANS[D.kind][a]]); };
 export function say(tone) {
   const s = S(), X = x(), D = pr().due, a = ANS[D.kind][tone], half = D.q.w === 'hot' && ['dismissive', 'deflect'].includes(tone) ? 1.5 : 1, out = []; for (const k in a[2]) { const d = k in X.life ? a[2][k] * half : Math.round(charm(a[2][k] * half) * 10) / 10, b = k in X.rep ? X.rep : k in X.life ? X.life : X.rel; b[k] = cap(b[k] + d); out.push(`${{ media: 'Media reputation', pro: 'Professional reputation', pop: 'Popularity', sent: 'Fan sentiment', conf: 'Confidence', morale: 'Morale', mates: 'Teammates', coach: 'Coach', family: 'Family', brand: 'Brand image' }[k]} ${d > 0 ? 'up' : 'down'}`); } const t = TEAMS.find(t => t.name === D.o.n); if (a[3] && t && s.team >= 0) { s.heat[t.id] = cap((s.heat[t.id] || 0) + a[3]); out.push(`Rivalry with the ${t.name} up`); }
-  if (D.q.k === 'goal' && ['confident', 'provocative'].includes(tone)) pr().said.unshift({ id: (pr().n = (pr().n || 0) + 1), k: 'title', t: a[1], o: '', s: s.season }); if (D.step === 0 && NEXT[tone]) D.next = NEXT[tone];
+  if (D.q.k === 'rival') { const t = RV.said(tone); if (t) out.push(t); } if (D.q.k === 'goal' && ['confident', 'provocative'].includes(tone)) pr().said.unshift({ id: (pr().n = (pr().n || 0) + 1), k: 'title', t: a[1], o: '', s: s.season }); if (D.step === 0 && NEXT[tone]) D.next = NEXT[tone];
   if (a[4]) { pr().said.unshift({ id: (pr().n = (pr().n || 0) + 1), k: a[4], t: a[1], o: D.o.n, s: s.season }); pr().said.length = Math.min(pr().said.length, B.press.memory); } pr().log.unshift({ s: s.season, w: DESK[D.q.w].n, q: D.q.t, a: a[1] }); pr().log.length = Math.min(pr().log.length, B.press.memory); D.step++; D.q = null; D.opts = null; const more = D.step < 2; if (!more) { if (D.kind === 'pre') pr().pk = D.k; pr().due = null; why('Press conference', out.join(', ')); } C.save(); return { more, t: out.join(', ') || 'The room moves on' };
 }
 export const skip = () => { const D = pr().due; if (D?.kind === 'pre') pr().pk = D.k; pr().due = null; C.save(); };

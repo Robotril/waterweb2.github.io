@@ -175,3 +175,8 @@ nav.two .wide{grid-column:1/-1}.calb{display:flex;flex-wrap:wrap;gap:8px}.calb b
 /* the name of the place steps aside once it has been read, so it never sits on a face */
 #cine .bt b{animation:btout .35s 3.2s both}@keyframes btout{to{opacity:0;visibility:hidden}}
 @media(max-width:520px){#cine .bt{max-width:calc(100vw - 118px)}#cine .bt b{font-size:19px;line-height:1.05}}
+/* Playbook, training, rivalries and the front office */
+.panel .tx{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;text-align:left;padding:14px 16px;min-height:96px}.tx b{font:italic 800 23px/1 var(--dsp)}.tx small{font-size:15px;line-height:1.35}.panel .grid:has(.tx){grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}.tx.on small,.dg.on small{color:inherit}
+.rvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:3px}.rv{background:var(--s1);padding:16px 18px;border-left:8px solid var(--c)}.rv h4{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 4px;font:italic 800 25px/1 var(--dsp)}.rv p{margin:6px 0}
+.panel .bar+p{margin-top:10px}.panel .seg+p{margin-top:12px}
+@media(max-height:480px){#coach .ds{gap:0;padding:3px 8px 6px;font-size:14px}}
