@@ -53,6 +53,9 @@ export class Baller {
       const p = ph + (k > 0 ? 0 : Math.PI), sw = Math.sin(p) * stride, L = this.leg[k], hx = -k * .115, st = .03 + crouch * .12 + wide * .14;
       let fx = -k * st + dx * sw, fy = .01 + Math.max(0, Math.cos(p)) * (.05 + run * .3) * (sp > .3 ? 1 : 0), fz = dz * sw + (sp < .3 ? k * .05 : 0);
       if (air) { fx = -k * .03; fy = tuck * (k > 0 ? .5 : .22) + .03; fz = -tuck * (k > 0 ? -.25 : .4) - .06; if (kick && k > 0) { fy = .16; fz = .4; } if (legs && LEGS[legs]) { const g = LEGS[legs][k > 0 ? 0 : 1], q = .4 + tuck * .6; fx = -k * .1 + g[0] * q; fy = .03 + g[1] * q; fz = g[2] * q; } }
+      if (!air && !fall && !spin) { // a foot on the floor stays where it landed until it is lifted again
+        const dn = sp > .3 ? Math.cos(p) < 0 : 1; L.ex ??= 0; L.ez ??= 0; if (dn) { if (!L.dn) { this.toWorld(t.set(fx + L.ex, 0, fz + L.ez), L.g ??= V3()); L.dn = 1; } this.toLocal(L.g, t); L.ex = t.x - fx; L.ez = t.z - fz; const e = Math.hypot(L.ex, L.ez), m = sp > .3 ? .2 : .13; if (e > m) { if (e > .6) L.ex = L.ez = 0; else { L.ex *= m / e; L.ez *= m / e; } L.dn = 0; } } else { L.dn = 0; const f = Math.exp(-13 * dt); L.ex *= f; L.ez *= f; } fx += L.ex; fz += L.ez;
+      } else L.dn = L.ex = L.ez = 0;
       if (fall) { fx = -k * .16; fy = .04; fz = .55 * fall; }
       L.u.position.set(hx, hy, 0); t.set(fx, fy - hy, fz); this.ik(L, t, LEG, -1); L.ft.rotation.set(-(L.u.rotation.x + L.f.rotation.x) * .8 + (air ? .5 : 0), 0, 0);
     }
