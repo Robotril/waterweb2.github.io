@@ -61,12 +61,12 @@ export const view = { w: 1, h: 1, tall: false };
 function fit() {
   view.w = innerWidth || 1; view.h = innerHeight || 1; view.tall = view.h > view.w;
   renderer.setPixelRatio(ratio); renderer.setSize(view.w, view.h, false); gfx.size(view.w * ratio, view.h * ratio);
-  if (mode?.flat) mode.size(view.w, view.h); else if (mode) { mode.camera.aspect = view.w / view.h; mode.camera.updateProjectionMatrix(); gfx.draw(mode); }
+  if (mode) { mode.camera.aspect = view.w / view.h; mode.camera.updateProjectionMatrix(); gfx.draw(mode); }
 }
 addEventListener('resize', fit);
 export function setMode(m) {
-  if (mode) { mode.exit?.(); if (mode.scene) scrub(mode.scene, mode.kept); }
-  mode = m; paused = false; input.clear(); if (m && !m.flat) { const k = m.constructor.name + (m.full ? 5 : ''); if (!known.has(k)) known.set(k, { q: 0, lim: .026, bad: [] }); Q = known.get(k); probe = null; setQ(Q.q); } fit(); return m;
+  if (mode) { mode.exit?.(); scrub(mode.scene, mode.kept); }
+  mode = m; paused = false; input.clear(); if (m) { const k = m.constructor.name + (m.full ? 5 : ''); if (!known.has(k)) known.set(k, { q: 0, lim: .026, bad: [] }); Q = known.get(k); probe = null; setQ(Q.q); } fit(); return m;
 }
 const spent = []; // big drawings to empty once nothing can ask for them again
 export function scrub(root, kept) { // gives everything a finished scene was using back to the graphics chip, shadow maps included
@@ -89,8 +89,8 @@ export function step(dt) { input.poll(); const m = mode; for (let i = 0; i < (m?
 function loop(t) {
   requestAnimationFrame(loop);
   const real = (t - last) / 1000; last = t; if (!mode) return;
-  try { step(Math.min(real, .05)); mode.flat ? mode.draw() : gfx.draw(mode); fails = 0; } catch (e) { console.error(e); if (++fails > 40) { fails = 0; crash.fn?.(e); } }
-  if (!mode.flat && ++frames > 45 && real < .25 && !document.hidden) keepUp(real);
+  try { step(Math.min(real, .05)); gfx.draw(mode); fails = 0; } catch (e) { console.error(e); if (++fails > 40) { fails = 0; crash.fn?.(e); } }
+  if (++frames > 45 && real < .25 && !document.hidden) keepUp(real);
 }
 function keepUp(real) { // too slow for a moment: step down. Smooth for a while: step back up. If stepping down did not help, the chip was never the problem, so take the good picture back
   ft = damp(ft, real, 2, real); slow = damp(slow, real > Q.lim ? 1 : 0, 1, real); const t = performance.now() / 1000;

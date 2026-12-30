@@ -7,7 +7,7 @@ const SPOT = { front: [.5, 4.6], wing: [2.3, 4.1], base: [2.9, 1.9], under: [2.7
 export class DunkLab {
   constructor({ look, team, id, hang, swing }) {
     this.menu = true; this.scene = newScene('#0e1218', { sun: 2.9, hemi: 1.45, fog: [24, 48] }); this.camera = new THREE.PerspectiveCamera(40, view.w / view.h, .1, 120); this.court = buildCourt(this.scene, { c1: team.c1, c2: team.c2, id: team.id, logo: (team.name || 'BLACKTOP').toUpperCase() });
-    this.b = new Baller({ ...look, c1: team.c1, c2: team.c2, cel: 2 }); this.scene.add(this.b.root); this.ball = makeBall(); this.scene.add(this.ball); this.hang = hang; this.swing = swing; this.set(id);
+    this.b = new Baller({ ...look, c1: team.c1, c2: team.c2 }); this.scene.add(this.b.root); this.ball = makeBall(); this.scene.add(this.ball); this.hang = hang; this.swing = swing; this.set(id);
   }
   exit() { } set(id, hang, swing) { this.D = DK[id] || DK.one; if (hang !== undefined) { this.hang = hang; this.swing = swing; } this.t = 0; this.F = null; }
   spot() { const D = this.D; return D.ang === 'under' ? 'under' : D.ang === 'base' ? 'base' : D.still || D.put ? 'still' : 'front'; }

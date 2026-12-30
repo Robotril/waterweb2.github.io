@@ -1,8 +1,9 @@
 // People and furniture around the game: benches, coaching staff, the commentators' desk and the press room.
 import { THREE, V3, mesh, box, sign, canvasTex, rnd, pick } from './core.js';
 import { Baller, bake } from './baller.js';
+import { POLY } from './poly.js';
 import { makeLook, LOGO } from './data.js';
-const METAL = '#7d8592', DARK = '#262b35', BLACK = '#12161d', cyl = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n), VCM = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+const METAL = '#7d8592', DARK = '#262b35', BLACK = '#12161d', cyl = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n), VCM = POLY.clone(); VCM.flatShading = true; VCM.onBeforeCompile = POLY.onBeforeCompile;
 export const POLO = '#27496d', KHAKI = '#a08b66';
 
 // ---------- an extra: a whole person baked into one mesh that blends between a few poses, so a full bench costs less than one player ----------
@@ -10,7 +11,7 @@ const poseAt = (b, k, t) => typeof k[0] === 'function' ? k[0](b, t) : b.clip(k[0
 export class Extra {
   constructor(scene, look, x, z, yaw, idle, alt = idle, y = 0) { this.scene = scene; this.at = [x, y, z, yaw]; this.k = [idle, alt]; this.off = rnd(9); this.mix = 0; this.set(look); }
   set(look) {
-    if (this.o) { this.scene.remove(this.o); this.o.geometry.dispose(); } const b = new Baller({ ...look, num: null, low: 1 }), F = []; let C = null; b.place(0, 0, 0, 0);
+    if (this.o) { this.scene.remove(this.o); this.o.geometry.dispose(); } const b = new Baller({ ...look, num: null }), F = []; let C = null; b.place(0, 0, 0, 0);
     const N = 4, snap = () => { b.root.updateMatrixWorld(true); const P = [], c = []; b.root.traverse(o => { if (!o.isMesh) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld); P.push(g.attributes.position.array); if (!C) c.push(g.attributes.color.array); }); let n = 0; for (const p of P) n += p.length; const join = L => { const A = new Float32Array(n); let i = 0; for (const p of L) { A.set(p, i); i += p.length; } return A; }; C ??= join(c); return join(P); };
     for (const k of this.k) for (let i = 0; i < N; i++) { poseAt(b, k, k[1] + (k[2] - k[1]) * i / (N - 1)); F.push(snap()); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(F[0], 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals(); g.morphTargetsRelative = true;
@@ -38,7 +39,7 @@ export class Kit { // adds parts in the space of a spot on the floor, facing yaw
   add(geo, c, x, y, z, rx, rz, ink) { const o = this.put(mesh(geo, c, 0, 0, 0, this.g), x, y, z, rx, rz); if (!ink) o.userData.trim = 1; return this; }
   box(w, h, d, c, x, y, z, rx, rz, ink) { return this.add(new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, rz, ink); }
   sign(tex, w, h, x, y, z, rx) { this.scene.add(this.put(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })), x, y, z, rx)); return this; }
-  done() { bake(this.g); this.scene.add(this.g); this.g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return this.g; }
+  done() { bake(this.g, POLY); this.scene.add(this.g); this.g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return this.g; }
   chair(towel) { // folding chair
     this.box(.48, .05, .44, DARK, 0, .48, -.05, 0, 0, 1).box(.48, .32, .045, DARK, 0, .88, -.33, -.14, 0, 1); for (const x of [-.23, .23]) this.box(.03, 1.12, .03, METAL, x, .53, -.17, -.33).box(.03, .62, .03, METAL, x, .25, -.12, .62); if (towel) this.box(.3, .4, .02, '#f2efe9', 0, .86, -.29, -.14).box(.3, .4, .02, '#f2efe9', 0, .86, -.38, -.14); return this;
   }

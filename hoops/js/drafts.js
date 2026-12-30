@@ -2,7 +2,7 @@
 import { $, esc, cfg, rnd, pick, clamp, sfx, setMode, getMode } from './core.js';
 import { TEAMS, makeLook } from './data.js';
 import * as C from './league.js';
-import { DraftShow } from './comicrooms.js';
+import { DraftShow } from './dayscenes.js';
 import { reader } from './caster.js';
 import { say } from './speak.js';
 import { x } from './life.js';

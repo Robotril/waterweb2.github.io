@@ -2,6 +2,7 @@
 import { THREE, V3, mesh, box, sign, canvasTex, newScene, view, rnd, pick, clamp, lerp, sfx, scrub } from './core.js';
 import { celebrate } from './match.js';
 import { Baller, makeBall, jumpPose } from './baller.js';
+import { say } from './speak.js';
 import { makeLook } from './data.js';
 import { closet, outfit, suited } from './wardrobe.js';
 import { crowd, confetti, buildCourt } from './world.js';
@@ -13,13 +14,16 @@ export const walkLook = (l, t, coach) => coach || ['suit', 'street', 'fit'].incl
 
 export class Scene {
   constructor(o, sky = '#141a23', light = {}) { this.o = o; this.menu = true; this.t = 0; this.T = o.team; this.cast = []; this.extras = []; this.talk = -1; this.scene = o.host || newScene(sky, { sun: 2.5, hemi: 1.7, sunPos: [-4, 9, 7], span: 9, ...light }); this.camera = new THREE.PerspectiveCamera(36, view.w / view.h, .1, 120); this.K = new Kit(this.scene); }
-  act(look, x, z, yaw = 0, y = 0) { const b = new Baller({ ...look, cel: 1 }); b.place(x, y, z, yaw); this.scene.add(b.root); this.cast.push(b); b.mood = 0; return b; }
+  act(look, x, z, yaw = 0, y = 0) { const b = new Baller({ ...look, live: 1 }); b.place(x, y, z, yaw); this.scene.add(b.root); this.cast.push(b); b.mood = 0; return b; }
   extra(...a) { const e = new Extra(this.scene, ...a); this.extras.push(e); return e; }
   warm(l) { return { ...l, fit: 'warm', c1: this.T.c1, c2: this.T.c2 }; }
   kit(l) { return { ...l, c1: this.T.c1, c2: this.T.c2, tname: this.T.name }; }
   shot(P, L, f = 36) { const c = this.camera; c.position.set(P[0], P[1], P[2]); c.lookAt(L[0], L[1], L[2]); const F = view.tall ? Math.min(74, f * 1.55) : f; if (c.fov !== F) { c.fov = F; c.updateProjectionMatrix(); } }
   walk(b, x, z, v, dt) { const p = b.root.position, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < .06) { b.pose(dt, {}); return true; } const s = Math.min(v, d / dt); p.x += dx / d * s * dt; p.z += dz / d * s * dt; b.yaw = Math.atan2(dx, dz); b.pose(dt, { vx: dx / d * v, vz: dz / d * v }); return false; }
-  update(dt) { this.t += dt; this.tick(dt, this.t); this.cast.forEach((b, i) => b.express(dt, this.talk === i ? 1 : 0, b.mood)); for (const e of this.extras) e.update(dt, this.t, e.on || 0); }
+  update(dt) { this.t += dt; this.tick(dt, this.t); const lv = say.level(); this.cast.forEach((b, i) => b.express(dt, this.talk === i ? lv === null ? 1 : 2 + lv : 0, b.mood)); for (const e of this.extras) e.update(dt, this.t, e.on || 0); this.frame(dt); }
+  frame(dt) { // slide the picture out from under the caption and the choices
+    const c = this.cover; if (!c) return; const W = view.w, H = view.h, o = this.slide ??= [c.r, c.b, 1], k = Math.min(1, dt * 7), Z = view.tall ? clamp(1.12 - c.b / H * .7, .66, 1) : 1; o[0] += (c.r - o[0]) * k; o[1] += (c.b - o[1]) * k; o[2] += (Z - o[2]) * k; const x = this.camera; x.zoom = o[2]; x.setViewOffset(W, H, o[0] * .42, o[1] * .46, W, H);
+  }
 }
 
 // ---------- the locker room, used for half-time, celebrations and the customizer ----------
@@ -38,7 +42,7 @@ function lockers(S, { board, podium, open } = {}) {
 export class LockerRoom extends Scene { // the customizer
   constructor(o) { super(o, '#2a2620'); lockers(this, { podium: 1, open: 1 }); this.K.done(); this.act(o.look, 0, 0, .2, .18); this.turn = .2; this.zoom = 0; this.z = 0; const el = document.getElementById('gl'); let x0 = null; const dn = e => { x0 = e.clientX; }, mv = e => { if (x0 !== null) { this.turn += (e.clientX - x0) * .012; x0 = e.clientX; } }, up = () => { x0 = null; }; el.addEventListener('pointerdown', dn); addEventListener('pointermove', mv); addEventListener('pointerup', up); this.exit = () => { el.removeEventListener('pointerdown', dn); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; sfx.music('menu'); sfx.setCrowd(0); }
   react(k) { this.re = { k, t: 0 }; }
-  wear(look) { const b = this.cast[0]; b.build({ ...look, cel: 1 }); b.mood = 1; this.sm = 1.2; }
+  wear(look) { const b = this.cast[0]; b.build({ ...look, live: 1 }); b.mood = 1; this.sm = 1.2; }
   tick(dt, t) { const b = this.cast[0], R = this.re; b.yaw += (this.turn - b.yaw) * Math.min(1, dt * 8); if (R && (R.t += dt) > 1.7) this.re = null; b.pose(dt, R ? celebrate(R.k, R.t) : { rh: V3(-.35, .92 + Math.sin(t * 1.6) * .012, .08), lh: V3(.35, .92 + Math.sin(t * 1.6) * .012, .08), nod: Math.sin(t * .9) * .03, side: Math.sin(t * .7) * .02 }); if ((this.sm = (this.sm || 0) - dt) < 0) b.mood = 0; this.z += ((this.zoom || 0) - this.z) * Math.min(1, dt * 5); const k = this.z, f = k > 0 ? 1.95 : .35, a = Math.abs(k), H = Math.max(0, (b.look.h || 1) - .96) * (1 - a) * 9; if (view.tall) this.shot([0, lerp(1.5, f, a), lerp(6.2, 3.4, a) + H], [0, lerp(-.3, f - .85, a), 0], 34); else this.shot([-.4, lerp(1.45, f, a), lerp(5.6, 3, a) + H], [lerp(-1.35, -.8, a) - H * .22, lerp(1.12, f - .05, a) + H * .1, 0], 34); }
 }
 export class HalfTalk extends Scene { // the coach at the board, the team on chairs
@@ -47,7 +51,36 @@ export class HalfTalk extends Scene { // the coach at the board, the team on cha
 }
 export class Party extends Scene { // the locker room after a big win
   constructor(o) { super(o, '#2a2620'); lockers(this, { open: 1 }); this.K.done(); const P = [[0, .7, 0], [-1.25, .1, .4], [1.25, .1, -.4], [-2.3, .9, .9], [2.3, .9, -.9]]; [o.look, ...o.mates].slice(0, 5).forEach((l, i) => { this.act(this.kit(l), ...P[i]).mood = 1; }); this.conf = confetti(this.scene, 260); sfx.music('parade'); sfx.cheer(.5); }
-  tick(dt, t) { this.cast.forEach((b, i) => { const h = Math.abs(Math.sin(t * 5 + i * 1.1)); b.root.position.y = i % 2 ? h * .16 : 0; if (i % 2) b.pose(dt, { rh: V3(-.3, 1.85 + h * .15, .2), lh: V3(.3, 1.8 + h * .15, .2), nod: Math.sin(t * 10 + i) * .1, side: Math.sin(t * 3 + i) * .08 }); else b.clip(i ? 'win1' : 'win', t + i * .9, dt, {}); }); if (Math.random() < dt * 9) this.conf.burst(V3(rnd(-2.5, 2.5), 2.7, rnd(-1, 2)), 14); this.conf.update(dt); const u = t % 8; if (u < 4) this.shot([Math.sin(t * .25) * 1.4, 1.5, 5.4 - u * .16], [0, 1.15, 0], 38); else this.shot([-1.1 + (u - 4) * .2, 1.35, 3.1], [0, 1.45, .5], 34); }
+  tick(dt, t) { this.cast.forEach((b, i) => { const h = Math.abs(Math.sin(t * 5 + i * 1.1)); b.root.position.y = i % 2 ? h * .16 : 0; if (i % 2) b.pose(dt, { rh: V3(-.3, 1.85 + h * .15, .2), lh: V3(.3, 1.8 + h * .15, .2), nod: Math.sin(t * 10 + i) * .1, side: Math.sin(t * 3 + i) * .08 }); else b.clip(i ? 'win0' : 'win', t + i * .9, dt, {}); }); if (Math.random() < dt * 9) this.conf.burst(V3(rnd(-2.5, 2.5), 2.7, rnd(-1, 2)), 14); this.conf.update(dt); const u = t % 8; if (u < 4) this.shot([Math.sin(t * .25) * 1.4, 1.5, 5.4 - u * .16], [0, 1.15, 0], 38); else this.shot([-1.1 + (u - 4) * .2, 1.35, 3.1], [0, 1.45, .5], 34); }
+}
+
+// ---------- the press room ----------
+const DESKS = { // the regulars, dressed the way they sound: [face, clothes]
+  pro: [{ skin: '#b97a4e', hair: '#1b1512', style: 'long' }, { jk: 'blaz', jc: '#2f5d6b', tp: 'turt', tc: '#f2efe9', pn: 'dress', pc: '#22304a', sh: 'loaf', sc: '#4a2f22' }], hot: [{ skin: '#f1c9a5', hair: '#7a3b22', style: 'spiky', beard: 'goatee' }, { jk: 'lea', jc: '#14181f', tp: 'tee', tc: '#c23b2e', pn: 'jean', pc: '#27395a', sh: 'boot', sc: '#4a2f22' }],
+  kind: [{ skin: '#6a3f28', hair: '#1b1512', style: 'afro' }, { tp: 'hood', tc: '#d9a441', pn: 'jean', pc: '#27395a', sh: 'snk', sc: '#f2efe9', ey: 'round' }], local: [{ skin: '#f1c9a5', hair: '#c9cbd2', style: 'fade', beard: 'stache' }, { jk: 'card', jc: '#6a5236', tp: 'tie', tc: '#f2efe9', t2: '#3f8f5a', pn: 'dress', pc: '#3a3f47', sh: 'drs', sc: '#4a2f22', ey: 'clear' }],
+  nat: [{ skin: '#4a2a1c', hair: '#1b1512', style: 'bun' }, { jk: 'blaz', jc: '#7a2f45', tp: 'shirt', tc: '#f2efe9', pn: 'dress', pc: '#14181f', sh: 'loaf', sc: '#14181f', nk: 'pearl' }], ex: [{ skin: '#5d3826', hair: '#1b1512', style: 'bald', beard: 1, h: 1.05 }, { jk: 'suit', jc: '#39424f', tp: 'tie', tc: '#f2efe9', t2: '#d9a441', pn: 'dress', pc: '=', sh: 'drs', sc: '#14181f' }],
+  pod: [{ skin: '#dba678', hair: '#3b2418', style: 'curls' }, { jk: 'den', jc: '#3f6fb0', tp: 'tee', tc: '#f2efe9', pn: 'cargo', pc: '#7d8a4a', sh: 'high', sc: '#c23b2e', ey: 'round' }], stu: [{ skin: '#dba678', hair: '#2b1a14', style: 'fade' }, { jk: 'suit', jc: '#22304a', tp: 'tie', tc: '#f2efe9', t2: '#c23b2e', pn: 'dress', pc: '=', sh: 'drs', sc: '#14181f' }]
+};
+export class Press extends Scene {
+  constructor(o) {
+    super(o, '#1b2029', { sun: 2.5, hemi: 1.5, sunPos: [-3, 7, 6] }); const s = this.scene, K = this.K, T = this.T; box(9.4, 4.6, .1, '#2b3240', 0, 2.3, -1.1, s); const w = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshLambertMaterial({ map: wall(T) })); w.position.set(-.25, 1.75, -1.02); w.receiveShadow = true; s.add(w); for (const q of [-1, 1]) for (let i = 0; i < 7; i++) K.at(q * (3.12 + i * .22), -.95 + (i % 2) * .06).box(.19, 4.4, .12, i % 2 ? '#1f3457' : '#1a2c4b', 0, 2.2, 0); const fl = mesh(new THREE.PlaneGeometry(20, 14), '#4d4540', 0, 0, 3, s); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true;
+    box(9.4, 4.2, .1, '#8b8478', 0, 2.1, 6.9, s).receiveShadow = true; box(9.4, .5, .06, T.c1, 0, 1.05, 6.82, s); for (const x of [-1, 1]) box(.1, 4.2, 8.2, '#797266', x * 4.7, 2.1, 2.9, s).receiveShadow = true; K.at(-2.6, 6.8, Math.PI).box(1.1, 2.2, .08, '#4a2f22', 0, 1.1, 0).box(.06, .16, .06, '#c8cdd6', .4, 1.05, .06); K.at(1.9, 6.8, Math.PI).box(1.7, 1.05, .06, '#12161d', 0, 2.35, 0); const tv = new THREE.Mesh(new THREE.PlaneGeometry(1.56, .9), new THREE.MeshBasicMaterial({ color: T.c1 })); tv.position.set(1.9, 2.35, 6.75); tv.rotation.y = Math.PI; s.add(tv);
+    K.at(.15, .55).table(3.7, .78, .8); for (const [x, m] of [[-.62, 1], [-.28, 0], [.72, 1], [1.5, 0]]) { K.at(x, .62, x < 0 ? .1 : -.1, .81).mic(0, 0, 0).box(.12, .1, .1, m ? T.c1 : '#f2efe9', 0, .19, -.07, -.4); } K.at(0, 0, 0, .81).bottle(-1.15, 0, .5).bottle(1.72, 0, .45); for (const x of [-.95, .3]) K.box(.1, .035, .2, '#12161d', x, .02, .74).box(.06, .01, .07, '#8fb3a0', x, .04, .69); K.box(.3, .006, .38, '#f2efe9', 1.02, .01, .5);
+    K.at(-.5, -.3).chair(); K.at(1.05, -.3).chair(); if (o.champ) { const G = '#e0b34a'; K.at(1.78, .3, 0, .81).box(.34, .09, .34, G, 0, .045, 0).add(new THREE.CylinderGeometry(.15, .1, .38, 9), G, 0, .28, 0).add(new THREE.IcosahedronGeometry(.16, 1), '#f0c862', 0, .6, 0); this.conf = confetti(s, 160); }
+    this.act({ ...this.kit(o.look), ...(o.champ ? { fit: 'warm', cap: '#12161d', capb: 1 } : { tow: 1 }) }, -.5, -.28, .08); this.act(suitLook(o.coach, T.c1), 1.05, -.28, -.12); this.cast[1].mood = o.champ ? 1 : 0; this.act({ ...outfit(DESKS.pro[0], closet({ out: 'fit', wd: DESKS.pro[1] }), T) }, 1.15, 2.55, Math.PI + .45); this.mic = new THREE.Group(); mesh(new THREE.CylinderGeometry(.02, .016, .2, 7), '#12161d', 0, 0, 0, this.mic); mesh(new THREE.IcosahedronGeometry(.045, 1), '#39424f', 0, .13, 0, this.mic); box(.09, .07, .09, T.c1, 0, .06, 0, this.mic); s.add(this.mic);
+    // the front rows, seen from behind: near enough to frame the picture
+    [[-1.75, 2.95, { phone: 1 }, 'phone'], [-.55, 3.3, { lap: 1 }, 'type'], [2.05, 3.2, { board: 1 }, 'type'], [-2.1, 4.6, { board: 1 }, 'type'], [2.3, 4.7, { phone: 1 }, 'phone'], [-1.1, 5.2, {}, 'sit']].forEach(([x, z, k, p]) => { const y = Math.PI + Math.atan2(x, z) * .8; K.at(x, z, y).chair(); this.extra(person({ fit: 'tee', c1: pick(PAL), c2: '#f2efe9', pants: '#39424f', ...k }), x, z, y, POSE[p]); }); for (const x of [-2.75, 2.75]) { const y = Math.PI + Math.atan2(x, 2.6); K.at(x, 2.6, y).tripod(1, 1.25); this.extra(staffLook({ set: 1, c1: '#262b35', pants: '#12161d' }), x + Math.sin(y) * -.46, 2.6 + Math.cos(y) * -.46, y, POSE.shoot); } K.done(); this.fl = [-1.9, -.3, 2.1].map(x => { const f = mesh(new THREE.OctahedronGeometry(.12, 0), new THREE.MeshBasicMaterial({ color: '#fff' }), x, 1.62, 3.4, s); f.castShadow = false; f.scale.setScalar(0); return f; }); this.mode = 'ask'; this.n = 0; this.t0 = 0; sfx.music(null); sfx.setCrowd(0);
+  }
+  ask(w) { if (this.who !== w) { this.who = w; const [l, d] = DESKS[w] || DESKS.pro; this.cast[2].build({ ...outfit(l, closet({ out: 'fit', wd: d }), this.T), live: 1 }); } this.mode = 'ask'; this.t0 = this.t; this.n++; this.cast[0].mood = this.o.champ ? 1 : 0; }
+  pick() { this.mode = 'pick'; this.t0 = this.t; }
+  answer(m) { this.mode = 'answer'; this.t0 = this.t; this.tone = m; this.cast[0].mood = { happy: 1, locked: 2 }[m] || 0; }
+  tick(dt, t) {
+    const [h, c, r] = this.cast, k = t - this.t0, sp = this.talk === 0, g = Math.sin(t * 3.1), hot = sp && this.tone === 'locked'; h.clip('sitlaugh', .6 + Math.sin(t * .6) * .25, dt, { snap: 8 }); h.hands(sp ? V3(hot ? -.1 : -.2 - .06 * g, .98 + (hot ? .16 : .1) * Math.max(0, g), hot ? .58 : .5) : V3(-.07, .87, .52), V3(sp ? .2 : .07, .87 + (sp ? .05 * Math.max(0, -g) : 0), .52)); h.head.rotation.y = sp ? Math.sin(t * .7) * .16 + .1 : .34 + Math.sin(t * .7) * .05; h.head.rotation.x += sp ? g * .04 : 0;
+    c.clip('sitlaugh', .5 + Math.sin(t * .4) * .2, dt, { snap: 8 }); if (this.o.champ) c.hands(V3(-.62, 1.24, .02), V3(.15, .87, .5)); else { c.hands(V3(-.05 + Math.sin(t * 6) * .02, .87, .5), V3(.18, .87, .48)); c.head.rotation.x += sp ? .02 : .12; c.head.rotation.y = sp ? -.45 : 0; }
+    const q = this.talk === 2; r.pose(dt, { rh: q ? V3(-.1, 1.36, .24) : V3(-.18, 1.12, .3), lh: q ? V3(.26, 1.1 + Math.max(0, Math.sin(t * 2.7)) * .12, .32) : V3(.24, 1.02, .22), nod: q ? Math.sin(t * 2.7) * .05 : Math.sin(t * 1.4) * .03 }); r.palm(1, this.mic.position); this.mic.position.y += .06; this.mic.rotation.set(-.35, 0, .1);
+    this.fl.forEach(f => { if (rnd() < dt * (this.o.champ ? 1.6 : sp ? .8 : .35)) f.v = 1; f.v = Math.max(0, (f.v || 0) - dt * 8); f.scale.setScalar(f.v * 1.2); }); if (this.conf) { if (rnd() < dt * 3) this.conf.burst(V3(rnd(-2, 2), 3, .4), 9); this.conf.update(dt); }
+    const T = view.tall; if (this.mode === 'ask' && this.n < 2 && k < 2) this.shot([.4 - k * .12, 1.95, 5.3], [.1, 1.12, 0], T ? 34 : 40); else if (this.mode === 'ask') this.shot([.2 + Math.min(k, 9) * .012, 1.5, -.35], [T ? 1.1 : 1.02, 1.42, 2.55], T ? 27 : 34); else if (this.mode === 'answer' && k > 3.2) this.shot([-1.75 + (k - 3.2) * .02, 1.42, 1.75], [-.44, 1.27, -.25], T ? 28 : 33); else this.shot([.1 + Math.sin(t * .3) * .05, 1.5, 2.35 - Math.min(k, 6) * .02], [-.46, 1.2, -.25], T ? 28 : 35);
+  }
 }
 
 // ---------- the tunnel walk ----------
@@ -65,7 +98,7 @@ export class Tunnel extends Scene {
   }
   tick(dt, t) {
     const [h, a, b, c, co] = this.cast, go = (q, x, z, v) => this.walk(q, x, z, v, dt); this.crowd.update(dt); if (this.hold && t > 4.9) t = this.t = 4.9; this.fl.forEach(f => { if (rnd() < dt * 1.1) f.v = 1; f.v = Math.max(0, (f.v || 0) - dt * 7); f.scale.setScalar(f.v * 1.5); f.rotation.z += dt * 9; });
-    if (t < 3.1) { go(h, -.55, .7, 2.1); go(a, -.12, -.35, 1.2); go(b, -1.15, -1.5, 1.1); go(c, 1.05, -1.9, 1.2); go(co, 1.8, -.9, .8); if (t > 2.6) { h.yaw = Math.PI; a.yaw = 0; } this.shot([.75, 1.75, h.root.position.z + 2.6], [-.25, 1.35, h.root.position.z - 4], 40); }
+    if (t < 3.1) { go(h, -.55, .7, 2.1); go(a, -.12, -.35, 1.2); go(b, -1.15, -1.5, 1.1); go(c, 1.05, -1.9, 1.2); go(co, 1.8, -.9, .8); if (t > 2.6) { h.yaw = Math.PI; a.yaw = 0; } this.shot([view.tall ? .25 : .75, 1.75, h.root.position.z + (view.tall ? 3 : 2.6)], [-.25, 1.35, h.root.position.z - 4], 40); }
     else if (t < 5) { const k = ease((t - 3.1) / .45) * (1 - ease((t - 4.5) / .4)), reach = V3(-.16, 1.05 + k * .22, .16 + k * .38); h.yaw = Math.PI - .15; a.yaw = -.35; h.pose(dt, { lh: V3(.1, reach.y, reach.z), nod: .02 }); a.pose(dt, { rh: V3(-.05, 1.05 + k * .22, .16 + k * .36) }); h.mood = a.mood = 1; for (const q of [b, c, co]) q.pose(dt, { rh: q === b ? V3(-.1, 1.2 + Math.abs(Math.sin(t * 8)) * .1, .3) : null, lh: q === b ? V3(.1, 1.2, .3) : null }); this.talk === 0 ? this.shot([1.75, 1.75, -.5], [-.5, 1.6, .72], 38) : this.shot([2.35, 1.78, 1.9 - (t - 3.1) * .08], [-.3, 1.55, .1], 36); }
     else { const z = -13; go(h, 0, z, 3.6); go(a, 1.15, z, 3.5); go(b, -1.2, z, 3.5); go(c, .6, z + 1.3, 3.4); go(co, 1.9, z + 2, 1.9); this.crowd.cheer(1); this.shot([Math.sin(t) * .15, .95, Math.max(-7, h.root.position.z + 3.4)], [0, 1.7, h.root.position.z - 6], 46); }
   }
@@ -101,7 +134,7 @@ export class Concourse extends Scene {
     this.act(o.walk.wr ? o.walk : { ...o.walk, set: 1, duffel: 1 }, -5.5, 5.2, Math.PI / 2); [0, 1].forEach(i => this.act({ ...this.fan(i, 1), phone: i }, 2 + i * .8, 4.4 + i * .5, -Math.PI / 2 - .2)); sfx.music('city'); sfx.setCrowd(.05);
   }
   fan(i = 0, near) { const T = this.T, j = rnd() < .45; return person({ fit: j ? undefined : pick(['tee', 'polo', 'warm']), c1: j ? pick([T.c1, T.c2]) : pick(PAL), c2: j ? T.c2 : '#f2efe9', pants: pick(['#27395a', KHAKI, '#2b303a']), num: j ? 1 + i : null, cap: rnd() < .35 ? pick([T.c1, '#d9a441']) : 0, shoe: pick(['#f2efe9', '#c23b2e']), band: 0, h: +rnd(.86, 1).toFixed(2) }); }
-  tick(dt, t) { for (const c of this.cr) c.update(dt); for (const m of this.movers) { const p = m.b.root.position; p.x += m.dir * m.v * dt; if (p.x > 11) p.x = -13; if (p.x < -13) p.x = 11; m.b.yaw = m.dir * Math.PI / 2; m.b.pose(dt, { vx: m.dir * m.v }); } const [h, a, b] = this.cast, there = this.walk(h, .9, 4.5, 1.5, dt); if (there) { h.yaw = Math.PI / 2; h.mood = 1; const w = Math.sin(t * 7) * .06; h.pose(dt, this.sign ? { rh: V3(-.05 + w, 1.12, .36), lh: V3(.14, 1.06, .34), nod: .2 } : { rh: V3(-.42, 1.55 + w, .2) }); } for (const q of [a, b]) { q.mood = 1; q.pose(dt, { rh: V3(-.22, there ? 1.72 + Math.abs(Math.sin(t * 7)) * .12 : 1.1, .28) }); } if (t < 4.2) this.shot([lerp(-3, -1, ease(t / 4.2)), 6.6, 11.5], [lerp(-1.5, .5, ease(t / 4.2)), .6, -1.4], 42); else this.shot([lerp(1.2, .7, ease((t - 4.2) / 6)), 1.95, 8.4], [1.35, 1.25, 4], 40); }
+  tick(dt, t) { for (const c of this.cr) c.update(dt); for (const m of this.movers) { const p = m.b.root.position; p.x += m.dir * m.v * dt; if (p.x > 11) p.x = -13; if (p.x < -13) p.x = 11; m.b.yaw = m.dir * Math.PI / 2; m.b.pose(dt, { vx: m.dir * m.v }); } const [h, a, b] = this.cast, there = this.walk(h, .9, 4.5, 1.5, dt); if (there) { h.yaw = Math.PI / 2; h.mood = 1; const w = Math.sin(t * 7) * .06; h.pose(dt, this.sign ? { rh: V3(-.05 + w, 1.12, .36), lh: V3(.14, 1.06, .34), nod: .2 } : { rh: V3(-.42, 1.55 + w, .2) }); } for (const q of [a, b]) { q.mood = 1; q.pose(dt, { rh: V3(-.22, there ? 1.72 + Math.abs(Math.sin(t * 7)) * .12 : 1.1, .28) }); } if (t < 4.2) this.shot([lerp(-3, -1, ease(t / 4.2)), 6.2, 11.8], [lerp(-1.8, .5, ease(t / 4.2)), .1, -.6], 42); else this.shot([lerp(1.2, .7, ease((t - 4.2) / 6)), 1.95, 8.4], [1.35, 1.25, 4], 40); }
 }
 
 // ---------- the interview on the floor, staged inside the arena the game was just played in ----------
@@ -114,7 +147,7 @@ export class Interview extends Scene {
 // ---------- on the floor before the game, both teams warming up ----------
 class Floor extends Scene {
   constructor(o) {
-    super(o, '#11151c', { sun: 2.6, hemi: 1.45, sunPos: [6, 15, 11], span: 11, fog: [24, 48] }); const h = o.home === false ? o.foe.t : o.team; this.court = buildCourt(this.scene, { kind: 'arena', c1: h.c1, c2: h.c2, id: h.id, logo: h.ab || h.short || '', away: o.team.c1 }); this.balls = []; sfx.music('show'); sfx.setCrowd(.07);
+    super(o, '#11151c', { sun: 2.6, hemi: 1.45, sunPos: [6, 15, 11], span: 11, fog: [24, 48] }); const h = o.home === false ? o.foe.t : o.team; this.court = buildCourt(this.scene, { kind: 'arena', c1: h.c1, c2: h.c2, id: h.id, logo: h.ab || h.short || '', away: o.team.c1, full: 1 }); this.balls = []; sfx.music('show'); sfx.setCrowd(.07);
   }
   eye(b) { return b.head.getWorldPosition(this.v ??= V3()).y || 1.7; } // tall players keep their heads in the picture
   ball() { const b = makeBall(); this.scene.add(b); this.balls.push(b); return b; }

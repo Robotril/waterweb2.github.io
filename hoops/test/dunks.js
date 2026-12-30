@@ -3,7 +3,7 @@ const { start } = require('./h.js');
 (async () => { const { p, errs, end } = await start({ w: 420, h: 260 });
   const R = await p.evaluate(async () => {
     const [U, D, B, W, c] = await Promise.all(['dunks', 'data', 'baller', 'world', 'core'].map(f => import(`/js/${f}.js`))), out = [], V = c.V3, dt = 1 / 60;
-    for (const h of [.92, 1, 1.12]) { const b = new B.Baller({ ...D.makeLook(), h, c1: '#fff', c2: '#000', cel: 2 }), ball = B.makeBall();
+    for (const h of [.92, 1, 1.12]) { const b = new B.Baller({ ...D.makeLook(), h, c1: '#fff', c2: '#000' }), ball = B.makeBall();
       for (const K of U.LIB) for (const far of [0, 1]) for (const [side, x, z] of K.still || K.put ? [['front', .5, 2.7]] : K.far > 1 ? [['front', .3, 6.1]] : K.ang === 'under' ? [['under', 2.4, 2.1], ['under', -2.2, 2.5], ['front', 1, 4]] : K.ang === 'base' ? [['base', 2.4, 1.8], ['base', -2.4, 2]] : [['front', .2, 4.4], ['wing', -2, 3.6], ['wing', 1.8, 3]]) {
         const HP = W.HOOPS[far], away = far ? -1 : 1, from = V(x, 0, far ? W.FULL - z : z), yaw = side === 'under' ? Math.atan2(-Math.sign(x), 0) : Math.atan2(HP.x - from.x, HP.z - from.z); b.root.position.copy(from); b.yaw = yaw; for (let i = 0; i < 30; i++) b.pose(dt, { rh: V(-.14, 1.05, .37), lh: V(.14, 1.05, .37), vx: Math.sin(yaw) * 5, vz: Math.cos(yaw) * 5 });
         const F = U.plan(b, K, from, HP, { yaw, side, hang: .3 }), e = { id: K.id, h, side, far, gap: 9, jump: 0, bj: 0, glass: 0, floor: 0, spin: 0, head: 0, grip: 0, hit: +F.hit.toFixed(2), arm: 0 }; let pr = null, pb = null, py = b.yaw, ph = '', n = 0, ph0; const g = V(), w = V(), hands = [V(), V()];
