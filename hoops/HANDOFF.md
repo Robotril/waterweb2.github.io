@@ -179,6 +179,8 @@ To add an activity: add a scene class in `dayscenes.js`, add its lines to `DAY` 
 
 ## Recordings
 
+How the commentary, music and crowd are meant to work is in `SOUND.md`.
+
 - 4,334 commentary clips from six commentators, plus voices for your player, teammates, coach, reporters and others.
 - The audio is not in git (about 70 MB). It sits in Cloudflare storage. `tools/fetch-audio.sh` downloads it into `audio/`.
 - **ElevenLabs credits:** about 45,600 of the 60,000 you approved are used. About 14,400 are left. The latest rounds used none.
