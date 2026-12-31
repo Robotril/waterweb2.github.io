@@ -1,0 +1,793 @@
+{
+ "source": "commit f8f1a5e, measured by running the browser game",
+ "court": {
+  "rim": [
+   0,
+   3.05,
+   1.6
+  ],
+  "farRimZ": 25.6,
+  "arc": 6.7,
+  "cornerThreeX": 6.6,
+  "halfWidth": 7.5,
+  "halfLength": 13.6,
+  "fullLength": 27.2
+ },
+ "gameDefaults": {
+  "periods": 4,
+  "secondsPerPeriod": 120,
+  "shotClock": 24,
+  "players": 5,
+  "foulsToFoulOut": 6
+ },
+ "gamesBothTeamsTotal": {
+  "games": 11,
+  "setup": "5 on 5, computer against computer, 4 x 120 s, all players made at level 80",
+  "perGame": {
+   "pts": 66.8,
+   "fga": 49.9,
+   "fgm": 25.2,
+   "tpa": 17.9,
+   "tpm": 6.9,
+   "fta": 11.6,
+   "ftm": 9.5,
+   "reb": 14.3,
+   "orb": 3.3,
+   "ast": 21.7,
+   "stl": 5.3,
+   "blk": 2.4,
+   "to": 5.5,
+   "pf": 14.7,
+   "dnk": 9.5,
+   "oop": 2.2,
+   "ank": 1.3
+  }
+ },
+ "move": {
+  "setup": "stick held fully one way in the front court, height as generated; seconds and metres per second",
+  "rows": [
+   {
+    "skill": 50,
+    "noBall": {
+     "top": 5.408,
+     "to90": 0.3,
+     "stop": 0.3
+    },
+    "withBall": {
+     "top": 5.084,
+     "to90": 0.3,
+     "stop": 0.283
+    }
+   },
+   {
+    "skill": 70,
+    "noBall": {
+     "top": 6.034,
+     "to90": 0.233,
+     "stop": 0.283
+    },
+    "withBall": {
+     "top": 5.653,
+     "to90": 0.25,
+     "stop": 0.283
+    }
+   },
+   {
+    "skill": 90,
+    "noBall": {
+     "top": 6.508,
+     "to90": 0.217,
+     "stop": 0.283
+    },
+    "withBall": {
+     "top": 6.148,
+     "to90": 0.217,
+     "stop": 0.267
+    }
+   }
+  ]
+ },
+ "shots": {
+  "setup": "open, standing, full energy, 600 tries a cell, so allow about 0.05. late = seconds past the end of the green window",
+  "rows": [
+   {
+    "who": "you",
+    "skill": 50,
+    "dist": 3,
+    "green": 0.888,
+    "late +0.03s": 0.422,
+    "late +0.08s": 0.292,
+    "late +0.15s": 0.082,
+    "win": 0.056,
+    "ideal": 0.52
+   },
+   {
+    "who": "you",
+    "skill": 50,
+    "dist": 5,
+    "green": 0.885,
+    "late +0.03s": 0.418,
+    "late +0.08s": 0.29,
+    "late +0.15s": 0.097,
+    "win": 0.056,
+    "ideal": 0.52
+   },
+   {
+    "who": "you",
+    "skill": 50,
+    "dist": 7.2,
+    "green": 0.887,
+    "late +0.03s": 0.307,
+    "late +0.08s": 0.17,
+    "late +0.15s": 0.028,
+    "win": 0.056,
+    "ideal": 0.52
+   },
+   {
+    "who": "you",
+    "skill": 50,
+    "dist": 8.5,
+    "green": 0.887,
+    "late +0.03s": 0.178,
+    "late +0.08s": 0.068,
+    "late +0.15s": 0.02,
+    "win": 0.056,
+    "ideal": 0.52
+   },
+   {
+    "who": "you",
+    "skill": 70,
+    "dist": 3,
+    "green": 0.947,
+    "late +0.03s": 0.483,
+    "late +0.08s": 0.355,
+    "late +0.15s": 0.18,
+    "win": 0.067,
+    "ideal": 0.504
+   },
+   {
+    "who": "you",
+    "skill": 70,
+    "dist": 5,
+    "green": 0.93,
+    "late +0.03s": 0.487,
+    "late +0.08s": 0.365,
+    "late +0.15s": 0.165,
+    "win": 0.067,
+    "ideal": 0.504
+   },
+   {
+    "who": "you",
+    "skill": 70,
+    "dist": 7.2,
+    "green": 0.923,
+    "late +0.03s": 0.378,
+    "late +0.08s": 0.295,
+    "late +0.15s": 0.067,
+    "win": 0.067,
+    "ideal": 0.504
+   },
+   {
+    "who": "you",
+    "skill": 70,
+    "dist": 8.5,
+    "green": 0.935,
+    "late +0.03s": 0.272,
+    "late +0.08s": 0.135,
+    "late +0.15s": 0.027,
+    "win": 0.067,
+    "ideal": 0.504
+   },
+   {
+    "who": "you",
+    "skill": 90,
+    "dist": 3,
+    "green": 1,
+    "late +0.03s": 0.603,
+    "late +0.08s": 0.448,
+    "late +0.15s": 0.245,
+    "win": 0.077,
+    "ideal": 0.488
+   },
+   {
+    "who": "you",
+    "skill": 90,
+    "dist": 5,
+    "green": 1,
+    "late +0.03s": 0.585,
+    "late +0.08s": 0.458,
+    "late +0.15s": 0.31,
+    "win": 0.077,
+    "ideal": 0.488
+   },
+   {
+    "who": "you",
+    "skill": 90,
+    "dist": 7.2,
+    "green": 1,
+    "late +0.03s": 0.492,
+    "late +0.08s": 0.352,
+    "late +0.15s": 0.192,
+    "win": 0.077,
+    "ideal": 0.488
+   },
+   {
+    "who": "you",
+    "skill": 90,
+    "dist": 8.5,
+    "green": 1,
+    "late +0.03s": 0.363,
+    "late +0.08s": 0.207,
+    "late +0.15s": 0.043,
+    "win": 0.077,
+    "ideal": 0.488
+   },
+   {
+    "who": "computer",
+    "skill": 50,
+    "dist": 3,
+    "green": 0.892,
+    "late +0.03s": 0.317,
+    "late +0.08s": 0.23,
+    "late +0.15s": 0.043,
+    "win": 0.056,
+    "ideal": 0.52
+   },
+   {
+    "who": "computer",
+    "skill": 50,
+    "dist": 5,
+    "green": 0.877,
+    "late +0.03s": 0.345,
+    "late +0.08s": 0.223,
+    "late +0.15s": 0.032,
+    "win": 0.056,
+    "ideal": 0.52
+   },
+   {
+    "who": "computer",
+    "skill": 50,
+    "dist": 7.2,
+    "green": 0.867,
+    "late +0.03s": 0.282,
+    "late +0.08s": 0.152,
+    "late +0.15s": 0.033,
+    "win": 0.056,
+    "ideal": 0.52
+   },
+   {
+    "who": "computer",
+    "skill": 50,
+    "dist": 8.5,
+    "green": 0.885,
+    "late +0.03s": 0.152,
+    "late +0.08s": 0.035,
+    "late +0.15s": 0.038,
+    "win": 0.056,
+    "ideal": 0.52
+   },
+   {
+    "who": "computer",
+    "skill": 70,
+    "dist": 3,
+    "green": 0.942,
+    "late +0.03s": 0.462,
+    "late +0.08s": 0.332,
+    "late +0.15s": 0.148,
+    "win": 0.067,
+    "ideal": 0.504
+   },
+   {
+    "who": "computer",
+    "skill": 70,
+    "dist": 5,
+    "green": 0.942,
+    "late +0.03s": 0.425,
+    "late +0.08s": 0.315,
+    "late +0.15s": 0.127,
+    "win": 0.067,
+    "ideal": 0.504
+   },
+   {
+    "who": "computer",
+    "skill": 70,
+    "dist": 7.2,
+    "green": 0.923,
+    "late +0.03s": 0.348,
+    "late +0.08s": 0.253,
+    "late +0.15s": 0.027,
+    "win": 0.067,
+    "ideal": 0.504
+   },
+   {
+    "who": "computer",
+    "skill": 70,
+    "dist": 8.5,
+    "green": 0.95,
+    "late +0.03s": 0.235,
+    "late +0.08s": 0.078,
+    "late +0.15s": 0.038,
+    "win": 0.067,
+    "ideal": 0.504
+   },
+   {
+    "who": "computer",
+    "skill": 90,
+    "dist": 3,
+    "green": 1,
+    "late +0.03s": 0.508,
+    "late +0.08s": 0.382,
+    "late +0.15s": 0.215,
+    "win": 0.077,
+    "ideal": 0.488
+   },
+   {
+    "who": "computer",
+    "skill": 90,
+    "dist": 5,
+    "green": 1,
+    "late +0.03s": 0.518,
+    "late +0.08s": 0.377,
+    "late +0.15s": 0.232,
+    "win": 0.077,
+    "ideal": 0.488
+   },
+   {
+    "who": "computer",
+    "skill": 90,
+    "dist": 7.2,
+    "green": 1,
+    "late +0.03s": 0.423,
+    "late +0.08s": 0.297,
+    "late +0.15s": 0.115,
+    "win": 0.077,
+    "ideal": 0.488
+   },
+   {
+    "who": "computer",
+    "skill": 90,
+    "dist": 8.5,
+    "green": 1,
+    "late +0.03s": 0.3,
+    "late +0.08s": 0.185,
+    "late +0.15s": 0.028,
+    "win": 0.077,
+    "ideal": 0.488
+   }
+  ]
+ },
+ "dunks": {
+  "setup": "average build, runs in from 3 m out in front; metres and seconds; ballAtHit is x, y, z from the point on the floor under the rim",
+  "rows": {
+   "one": {
+    "name": "One-hand slam",
+    "takeoff": 0.133,
+    "hit": 0.61,
+    "ballTop": 3.266,
+    "feetTop": 1.153,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.101
+    ]
+   },
+   "two": {
+    "name": "Two-hand slam",
+    "takeoff": 0.133,
+    "hit": 0.604,
+    "ballTop": 3.29,
+    "feetTop": 1.123,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "left": {
+    "name": "Left-hand slam",
+    "takeoff": 0.133,
+    "hit": 0.619,
+    "ballTop": 3.284,
+    "feetTop": 1.202,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "stand": {
+    "name": "Standing two-hand dunk",
+    "takeoff": 0.133,
+    "hit": 0.601,
+    "ballTop": 3.295,
+    "feetTop": 1.106,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "stand1": {
+    "name": "Standing one-hand dunk",
+    "takeoff": 0.133,
+    "hit": 0.61,
+    "ballTop": 3.267,
+    "feetTop": 1.155,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.101
+    ]
+   },
+   "put": {
+    "name": "Putback slam",
+    "takeoff": 0.133,
+    "hit": 0.604,
+    "ballTop": 3.288,
+    "feetTop": 1.124,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "base": {
+    "name": "Baseline slam",
+    "takeoff": 0.133,
+    "hit": 0.614,
+    "ballTop": 3.256,
+    "feetTop": 1.179,
+    "turn": 0,
+    "ballAtHit": [
+     0.001,
+     3.24,
+     0.104
+    ]
+   },
+   "rev": {
+    "name": "Reverse",
+    "takeoff": 0.133,
+    "hit": 0.614,
+    "ballTop": 3.32,
+    "feetTop": 1.175,
+    "turn": 3.142,
+    "ballAtHit": [
+     0,
+     3.241,
+     0.104
+    ]
+   },
+   "rev2": {
+    "name": "Two-hand reverse",
+    "takeoff": 0.133,
+    "hit": 0.625,
+    "ballTop": 3.35,
+    "feetTop": 1.238,
+    "turn": 3.142,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.101
+    ]
+   },
+   "half": {
+    "name": "180 reverse",
+    "takeoff": 0.133,
+    "hit": 0.622,
+    "ballTop": 3.304,
+    "feetTop": 1.22,
+    "turn": 3.142,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "toma": {
+    "name": "Tomahawk",
+    "takeoff": 0.133,
+    "hit": 0.607,
+    "ballTop": 3.27,
+    "feetTop": 1.149,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.241,
+     0.101
+    ]
+   },
+   "fly": {
+    "name": "High-flying tomahawk",
+    "takeoff": 0.133,
+    "hit": 0.766,
+    "ballTop": 3.5,
+    "feetTop": 1.361,
+    "turn": 0,
+    "ballAtHit": [
+     0.001,
+     3.242,
+     0.105
+    ]
+   },
+   "cock": {
+    "name": "Cock-back two-hand",
+    "takeoff": 0.133,
+    "hit": 0.609,
+    "ballTop": 3.255,
+    "feetTop": 1.165,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.102
+    ]
+   },
+   "ham": {
+    "name": "Hammer",
+    "takeoff": 0.133,
+    "hit": 0.617,
+    "ballTop": 3.266,
+    "feetTop": 1.194,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.242,
+     0.109
+    ]
+   },
+   "dbl": {
+    "name": "Double clutch",
+    "takeoff": 0.133,
+    "hit": 0.684,
+    "ballTop": 3.246,
+    "feetTop": 1.23,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.104
+    ]
+   },
+   "dblr": {
+    "name": "Double-clutch reverse",
+    "takeoff": 0.133,
+    "hit": 0.716,
+    "ballTop": 3.383,
+    "feetTop": 1.34,
+    "turn": 3.142,
+    "ballAtHit": [
+     0.001,
+     3.242,
+     0.105
+    ]
+   },
+   "pump": {
+    "name": "Double pump",
+    "takeoff": 0.133,
+    "hit": 0.716,
+    "ballTop": 3.334,
+    "feetTop": 1.301,
+    "turn": 0,
+    "ballAtHit": [
+     0.001,
+     3.242,
+     0.103
+    ]
+   },
+   "wind": {
+    "name": "Windmill",
+    "takeoff": 0.133,
+    "hit": 0.715,
+    "ballTop": 3.333,
+    "feetTop": 1.245,
+    "turn": 0,
+    "ballAtHit": [
+     0.001,
+     3.241,
+     0.105
+    ]
+   },
+   "wind2": {
+    "name": "Two-hand windmill",
+    "takeoff": 0.133,
+    "hit": 0.703,
+    "ballTop": 3.404,
+    "feetTop": 1.209,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "rwind": {
+    "name": "Reverse windmill",
+    "takeoff": 0.133,
+    "hit": 0.737,
+    "ballTop": 3.42,
+    "feetTop": 1.349,
+    "turn": 3.142,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "crad": {
+    "name": "Rock the cradle",
+    "takeoff": 0.133,
+    "hit": 0.711,
+    "ballTop": 3.357,
+    "feetTop": 1.253,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.241,
+     0.102
+    ]
+   },
+   "spin": {
+    "name": "360",
+    "takeoff": 0.133,
+    "hit": 0.734,
+    "ballTop": 3.289,
+    "feetTop": 1.273,
+    "turn": 6.283,
+    "ballAtHit": [
+     0,
+     3.242,
+     0.103
+    ]
+   },
+   "back": {
+    "name": "Behind the back",
+    "takeoff": 0.133,
+    "hit": 0.771,
+    "ballTop": 3.24,
+    "feetTop": 1.394,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "legs": {
+    "name": "Between the legs",
+    "takeoff": 0.133,
+    "hit": 0.794,
+    "ballTop": 3.286,
+    "feetTop": 1.435,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.101
+    ]
+   },
+   "line": {
+    "name": "Free-throw line",
+    "takeoff": 0.133,
+    "hit": 0.822,
+    "ballTop": 3.665,
+    "feetTop": 1.479,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "glass": {
+    "name": "Off the glass, self-served",
+    "takeoff": 0.133,
+    "hit": 0.73,
+    "ballTop": 3.7,
+    "feetTop": 1.253,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.241,
+     0.102
+    ]
+   },
+   "oop1": {
+    "name": "One-hand alley-oop",
+    "takeoff": 0.133,
+    "hit": 0.617,
+    "ballTop": 3.299,
+    "feetTop": 1.195,
+    "turn": 0,
+    "ballAtHit": [
+     0.001,
+     3.242,
+     0.108
+    ]
+   },
+   "oop2": {
+    "name": "Two-hand alley-oop",
+    "takeoff": 0.133,
+    "hit": 0.608,
+    "ballTop": 3.265,
+    "feetTop": 1.146,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.101
+    ]
+   },
+   "oopr": {
+    "name": "Reverse alley-oop",
+    "takeoff": 0.133,
+    "hit": 0.679,
+    "ballTop": 3.428,
+    "feetTop": 1.263,
+    "turn": 3.142,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.102
+    ]
+   },
+   "oopw": {
+    "name": "Windmill alley-oop",
+    "takeoff": 0.133,
+    "hit": 0.772,
+    "ballTop": 3.414,
+    "feetTop": 1.349,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "oops": {
+    "name": "360 alley-oop",
+    "takeoff": 0.133,
+    "hit": 0.785,
+    "ballTop": 3.345,
+    "feetTop": 1.384,
+    "turn": 6.283,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "oopl": {
+    "name": "Between-the-legs alley-oop",
+    "takeoff": 0.133,
+    "hit": 0.851,
+    "ballTop": 3.28,
+    "feetTop": 1.535,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.24,
+     0.1
+    ]
+   },
+   "oopg": {
+    "name": "Off-the-backboard alley-oop",
+    "takeoff": 0.133,
+    "hit": 0.717,
+    "ballTop": 3.425,
+    "feetTop": 1.231,
+    "turn": 0,
+    "ballAtHit": [
+     0,
+     3.242,
+     0.104
+    ]
+   }
+  }
+ }
+}

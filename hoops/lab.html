@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Blacktop Dynasty movement lab</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:ital,wght@0,800;1,800&family=Sofia+Sans+Semi+Condensed:wght@400;600;800&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#20242e;color:#f4efe4;font:600 15px/1.35 "Sofia Sans Semi Condensed",sans-serif;height:100dvh;display:grid;grid-template-columns:1fr 320px;overflow:hidden}
+#v{position:relative;min:0}canvas{width:100%;height:100%;display:block;touch-action:none}#side{overflow:auto;padding:16px 16px 28px;background:#171a22}h1{font:800 28px/1 "Sofia Sans Extra Condensed",sans-serif;margin:0 0 12px}h2{font-size:15px;margin:18px 0 6px}
+.r{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;color:inherit;background:#2b303c;border:0;border-radius:6px;padding:9px 11px;min-height:40px;cursor:pointer}button[aria-pressed=true]{background:#f2b632;color:#17140c}button:focus-visible,input:focus-visible{outline:3px solid #7fc8ff;outline-offset:2px}
+input[type=range]{width:100%;accent-color:#f2b632;height:32px}#read{position:absolute;left:16px;top:14px;background:rgba(18,20,27,.86);border-radius:8px;padding:10px 14px;pointer-events:none;font-variant-numeric:tabular-nums}#read b{font-size:22px;display:block}.bad{color:#ff8d7a}.ok{color:#8fe3a4}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:46dvh 1fr}}
+</style></head><body><div id="v"><canvas id="gl"></canvas><div id="read"></div></div>
+<div id="side"><h1>Movement lab</h1><div class="r"><button id="play" aria-pressed="true">Playing</button><button id="one">One frame</button><button id="bones" aria-pressed="false">Skeleton</button><button id="trail" aria-pressed="true">Ball path</button></div><h2><label for="sp">Speed <span id="spn">100%</span></label></h2><input id="sp" type="range" min="5" max="150" value="100"><h2>Move</h2><div class="r" id="mv"></div><h2>Build</h2><div class="r" id="bd"></div></div>
+<script type="module" src="js/lab.js"></script></body></html>

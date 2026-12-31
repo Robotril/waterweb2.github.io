@@ -1,0 +1,15 @@
+# Said during a normal night: where a prospect is projected, somebody going to the bench, the cheerleaders. p_ and o_ follow a name.
+@A
+p_top: is projected to go in the top three of this year's draft. | sits right at the top of the draft boards.
+p_mid: is projected to go early in the draft.
+p_late: is looking at a late pick right now, and still climbing.
+p_out: isn't on the draft boards yet. Nights like this can change that.
+o_out: heads to the bench for a rest. | comes out of the game. Quick breather.
+i_cheer: And here come the cheerleaders!
+@B
+p_top: is a top three pick, if you ask me. | is why every scout in the league is in this building.
+p_mid: is going to get that phone call early on draft night.
+p_late: has a real shot at being drafted. Keep stacking good games.
+p_out: still has to convince the scouts. That starts tonight.
+o_out: has earned that rest. | needs a towel after that stretch. Hard minutes.
+i_cheer: Look at that routine! That takes practice.

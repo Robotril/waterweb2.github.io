@@ -1,0 +1,27 @@
+# Season context for the booth: said right after a name, unless the category starts with i_. The pair of numbers lines (avg, lastn) are recorded by one voice each.
+@A
+c_hot: is coming off a big one last game. | was special last time out. Let's see if it carries over.
+c_quiet: had a quiet one last game, and wants this one badly. | is looking to bounce back tonight.
+c_above: is already past the season average! | usually needs a whole game to get this many.
+c_below: usually has more than this by now.
+c_up: has been scoring more and more lately.
+c_bench: comes off the bench, and earns every minute.
+c_more: is playing more and more these days. That's a coach starting to believe.
+c_debut: is making a debut tonight. You only get one first game.
+c_feed: has these teammates looking that way every trip.
+c_cut: isn't seeing the ball much. That kind of trust takes time.
+c_lean: is the one they lean on, night after night.
+i_in: And here's a change. Fresh legs off the bench. | Checking back in now.
+@B
+c_hot: was cooking last game, and you can see the confidence. | played great last time out. Same look tonight.
+c_quiet: didn't have it last game. Watch for a big answer. | heard about that last game all week, trust me.
+c_above: has blown right by the usual number!
+c_below: is well short of the usual number so far.
+c_up: gets better every single week. That's work.
+c_bench: has to make the most of short minutes. That's hard to do.
+c_more: has earned these minutes. Coaches notice everything.
+c_debut: has to be feeling it tonight. First game, big lights.
+c_feed: has everybody's trust, and you see it in the passing.
+c_cut: is wide open over there! They have to share it.
+c_lean: carries a lot for this team.
+i_in: I like this move. Let's see what the bench can do. | Good. Get the kid back out there.

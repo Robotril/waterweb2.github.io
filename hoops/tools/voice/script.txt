@@ -1,0 +1,132 @@
+# New booth lines. "@ voice" starts a voice, "category:" starts a category, one line per clip. Original lines, written to the rhythm of the clips document:
+# the play-by-play voice goes short and loud, the partner answers with what the replay shows. No player or team names, so every line fits every game.
+@ E
+two: He'll take it. Two more. | Drops it in! | Got that one to go! | Soft touch, and it's good. | That'll play! | Up and in!
+mid: Pulls up. Got it! | Fifteen feet, pure. | Stops, pops, count it! | That's his spot, and that's two.
+lay: Takes it all the way! | Slips right through, lays it home! | Kisses it off the glass! | Nobody home! Easy two! | Look at him go! Got it!
+tough: Oh, how did he make that? | Falling down, and it drops! | He had no business making that! | Hung up there forever, and it goes!
+three: Lets it fly... yes! | Three ball... got it! | Fires from the corner... bottom! | Left him open, and he made them pay! | Oh, he buried it! | Rainbow... good! | Nothing but string!
+deep: From the logo! Oh my goodness! | He shot that from the bus stop! | Way, way out there... good!
+dunk: Oh! He threw it down! | Hammers it home! | Clear the runway! | Up high, down hard! | With two hands and bad intentions! | Goodness gracious! What a slam!
+poster: Oh, no he didn't! Right on top of him! | Somebody frame that one! | He met him up there, and he won!
+and1: And a foul! Count it! | It goes, and he'll shoot one more! | Through the bump! Three-point play coming!
+ankle: Oh, he lost his footing! | He sent him skating! | Down goes the defender!
+cross: Shakes him! | Left, right, gone! | Oh, what a move!
+steal: Stolen! Here they come! | Took it right from him! | Knocked loose, and they're off! | Quick hands!
+picked: Read it all the way! | Threw it to the wrong team!
+block: Get it out of here! | Not tonight! | Sent back! | Oh, what a block!
+chase: From behind! Where did he come from?
+rebd: Cleans the glass. | Pulls it down. | One and done.
+rebo: Keeps it alive! | Another chance! | Still theirs!
+miss: Off the mark. | Won't go. | In and out! | Short. | Rattles out. | Left it on the rim.
+heat: He's got it going now! | Don't look now, but he can't miss!
+fire: Somebody cool him off!
+clutch: He got it! He got it! | Ice in his veins! | Oh, what a shot! What a moment!
+run: They're rolling, and this building knows it! | They need a timeout. Fast.
+clk: Hurry it up... too late! Shot clock.
+lead: And they're in front! | Out in front again!
+tie: All square!
+close: Hold on to something. We've got a finish.
+endclose: Ballgame! Oh, what a ballgame!
+@ W
+two: That'll do. | Two for the good guys, or the other guys. | Got it to fall! | Easy as Sunday morning! | In she goes! | Smooth!
+mid: Pull up... money! | Right there, every day! | Rose up and rang it! | Elbow. Good!
+lay: Walks right in! | Glides on by, lays it in! | Off the window! | Front door was open! | See you at the rim!
+tough: Now how in the world? | He threw that up there and it listened! | Two men on him, didn't matter!
+three: For three... you bet! | Good night, everybody! | Splash! | Wide open... and he knew it! | From way over there... yes, sir! | Corner pocket! | He doesn't miss those!
+deep: That one had a layover! | From the next county! It's good! | Are you kidding me? From there?
+dunk: Whoa! Did the rim survive that? | He tore it down! | Look out below! | Slammed that thing! | Shake the building, young fella! | Oh, that was angry!
+poster: Have mercy! On his head! | He did not move, and he should have! | Call that man's family!
+and1: Count the bucket! And one! | Got hit, didn't care! | Bucket's good, and there's more!
+ankle: He's on ice skates! | Put him on the deck! | Whoa, where'd he go?
+cross: Shook him loose! | Now you see him! | Too quick!
+steal: Pickpocket! | He took his cookies! | Turned him over! And away we go! | Gimme that!
+picked: Jumped the lane! | Saw that one coming a mile off!
+block: No, sir! | Swatted! | Return to sender! | Took that shot personally!
+chase: He ran him down! Never give up on a play!
+rebd: Snatches it. | Got the board. | That's all, folks. One shot.
+rebo: Second helping! | They got it back! | Hustle board!
+miss: No, sir. | Clanked it. | Halfway down and out! | Not that time. | Too strong. | Iron says no.
+heat: Uh-oh. He's cooking tonight! | Get this man the ball again!
+fire: He's hotter than the parking lot in July!
+clutch: Yes! Yes! Yes! | That's why you give it to him! | Oh mama! He did it!
+run: The dam just broke! | Somebody call timeout, quick!
+clk: Tick, tick, tick... that's the horn!
+lead: New leader! | They've gone in front!
+tie: Dead even!
+close: Don't you dare change the channel.
+endclose: It's over! Go hug somebody!
+@ M
+two: Finds the bottom. | He's got two more. | Too easy.
+mid: Rises... knocks it down! | Creates the space, and buries it! | Turnaround... good!
+lay: Slices through, and scores! | Turns the corner, and finishes! | Beats everybody to the rim!
+tough: Off balance... and in! | You cannot defend it any better than that!
+three: Catch, shoot, splash! | Pulls up from three... yes! | He never hesitated! | Kicked to the corner... got it! | Another one from outside!
+deep: From way outside! Unbelievable!
+dunk: Rises... and THROWS it down! | Thunder in the paint! | Oh! With authority! | Attacks the rim, and wins!
+poster: Oh my goodness! Did you SEE that? | He tried to jump with him! Bad idea!
+and1: Contact, whistle, bucket! | Hit on the arm, still goes!
+steal: Turnover, and here they come! | Active hands! He's got it!
+block: Met him at the top! Denied! | Wiped it away!
+rebd: Controls the glass. | Ends the possession.
+rebo: Kept alive! | They get another look!
+miss: Doesn't fall. | Off the side of the rim. | That one never had a chance. | Good look. No luck.
+clutch: For the lead... GOT IT! | He wanted that moment, and he took it!
+@ D
+two: He got to his spot. That's all it is. | They gave him a runway. | That's patience. | You leave him there, that's what happens.
+mid: Nobody shoots that anymore. They should. | See the footwork? That's years of work.
+lay: Where was the help? | Somebody has to step in front of him. | Watch his eyes. He moves the big man with his eyes.
+tough: You just shake his hand on that one. | Good defense. Better offense.
+three: You can't give him that much room. | Look at the follow-through. He knew. | That's what the extra pass gets you. | Feet were set before the ball got there.
+deep: That's a bad shot. Unless you're him. | I need directions to where he shot that from.
+dunk: He took off from Tuesday. | That rim has a family. | I felt that one up here. | See the defender? Business decision. | Don't jump. Just don't jump.
+poster: That's going on somebody's wall. | He's going to see that in his sleep.
+and1: He sold it, and he earned it. | Look at that strength. He took the hit and never lost the ball.
+ankle: Somebody check on him. | That man needs new shoes. | He guarded where he was, not where he went.
+steal: Lazy pass. You pay for those. | He's been waiting on that pass all night.
+block: He timed that like a train. | You have to know who's back there. | Don't bring that in his house.
+rebo: Nobody boxed out. Nobody. | That's effort. Can't draw that up.
+miss: Rushed it. | Good look. I'd take it again. | He's fading when he doesn't have to. | Legs look a little heavy.
+heat: Just give him the ball and get out of the way. | Every hand in the building knows where it's going.
+clutch: Some people want that shot. Some people say they do. | Ice water. Look at his face.
+run: Somebody has to stop the bleeding. | They've stopped talking on defense. You can see it.
+@ F
+two: Too smooth, man. | Bag work, right there. | That's light work.
+lay: He was gone before they turned around! | Easy money! | Nobody wanted to help. | Too fast, man. Too fast.
+tough: Come on, now! That's not fair! | You can't guard that. You just can't.
+three: He's been in the gym, y'all. | You got to get a hand up there! | That's cash. | Why would you leave him? | Look at the bench! They knew!
+deep: He's got no conscience! I love it! | Range? What range?
+dunk: Oh, my! Get up there! | He's got bounce for days! | Did you see his head? By the rim! | Ooh, that was nasty! | Wake the neighbors up!
+poster: Oh, that's going viral! | He's in the picture now. Wrong side of it. | Don't check your phone tonight, big fella.
+and1: Grown man strength! | He wanted all of that!
+ankle: He broke him down! Oh, no! | Pick him up, somebody! | That's a dance lesson!
+steal: Sneaky hands! | That was a gift. | He baited him into it!
+block: Take that somewhere else! | Nope! Try again! | Oh, he sent that to the popcorn stand!
+rebo: He just wanted it more. | Box out! Come on!
+miss: That's a tough look. | He'll take that every time. | Rim's got a lid on it. | He short-armed it. | Settle down. Get a good one.
+heat: Oh, he feels it. Look at him! | The rim looks like a hula hoop right now.
+clutch: Give him the keys! | He was born for that!
+run: The energy just flipped, man! | You feel that? That's a run.
+move: Look at that handle! | He's got it on a string! | Watch his hips, not the ball.
+quiet: Good movement. Everybody touches it. | They're hunting that matchup. | He's calling for the screen. | Keep an eye on the weak side.
+close: This is the fun part. | Who wants it? That's all it is now.
+@ X
+two: They ran that to perfection. | That's the read, and he made it. | Great angle on the screen.
+lay: The help was a step late. | He saw the lane before it opened. | That starts with the spacing.
+tough: That's just shot making. | The defense did everything right.
+three: Look at the closeout. Way too late. | The drive drew two, and he's wide open. | That's the shot they want. | Rhythm, balance, bottom. | You cannot go under that screen.
+deep: That stretches a defense until it breaks. | He's a step past half court, and you still have to guard him!
+dunk: Oh, wow! | Nobody rotated, and he made them famous! | The pass was even better! | Look at that takeoff! | That's a statement.
+poster: Oh! You have to respect the attempt. | Wrong place. Wrong time.
+and1: He went looking for the contact. | Great finish through the body.
+ankle: He crossed his feet, and that was that. | One move, and the whole defense is scrambling.
+steal: He read the quarterback on that one. | That's film study. | Three passes earlier, that was coming.
+block: Perfect timing, no foul. | He stayed down on the fake. That's discipline. | Look how much ground he covered!
+rebo: You can't give this team two chances. | That's all positioning.
+miss: They forced that. | He's better than that shot. | Good contest. | Flat. No legs in it. | That's a win for the defense.
+heat: They have to send a second defender now. | He's not even looking at the rim. He's just shooting.
+clutch: That's what a star does with the ball in his hands. | You draw it up, and he makes it real.
+run: Defense is feeding all of this. | They need a stop, and a good shot after it.
+move: He's setting him up. | Change of pace. That's the whole trick. | He's got him leaning.
+quiet: Watch how they cover the pick and roll here. | They're packing the paint. | The weak side is wide awake. | This is a good matchup for them.
+close: Timeouts matter now. | One stop. That's all they need.

@@ -1,0 +1,31 @@
+# When something happens in the middle of a sentence: a shocked word first (whoap names the partner who was talking), and a way back into the story afterwards.
+
+@ M
+whoa: Oh, wait! | Whoa! | Hold on, hold on! | Oh, look at this! | Wait a minute! | Hang on now! | Oh! Watch this! | Whoa, whoa, whoa!
+whoap: Hold that thought, Darius! | Sorry, partner, look here! | Darius, hang on!
+back: Anyway, as I was saying... | Now, where was I? | Alright, back to it. | So, like I was saying...
+
+@ D
+whoa: Oh, wait! | Whoa! | Hold up, hold up! | Oh my! | Wait, wait, wait! | Hang on, man! | Ooh! Watch out! | Oh, hello!
+whoap: Hold that thought, Marcus! | Sorry, Marcus, look at this! | Marcus, wait!
+back: Anyway, like I was saying... | What was I saying? Oh, yeah. | Okay, so, back to my point. | Alright, where were we?
+
+@ E
+whoa: Oh, wait now! | Whoa! | Hold the phone! | Oh, my goodness! | Wait a second, folks! | Hang on, hang on! | Oh! Heads up! | Well, look here!
+whoap: Hold that thought, Tre! | Sorry, Tre, look at this! | Tre, hang on!
+back: Anyway, as I was saying, folks... | Now, where was I? | Alright, back to the story. | So, like I was saying...
+
+@ F
+whoa: Oh, wait! | Yo, whoa! | Hold up, hold up! | Oh, snap! | Wait, wait, wait! | Hang on, y'all! | Ooh! Look out! | Oh, okay then!
+whoap: Hold that thought, Hank! | My bad, Hank, look at this! | Hank, hold on!
+back: Anyway, like I was saying... | What was I saying? Oh, right. | Alright, so, back to it. | Where were we, man?
+
+@ W
+whoa: Oh, wait now! | Whoa, Nelly! | Hold your horses! | Well, I'll be! | Wait just a minute! | Hang on, folks! | Whoa! Look out! | Oh, would you look at that!
+whoap: Hold that thought, Nina! | Pardon me, Nina, look here! | Nina, hang on!
+back: Anyhow, as I was saying... | Now, where was I? | Alright, back to the story. | So, like I was telling you...
+
+@ X
+whoa: Oh, wait! | Whoa! | Hold on, hold on! | Oh my gosh! | Wait, wait, wait! | Hang on a second! | Ooh! Watch this! | Oh, wow!
+whoap: Hold that thought, Buck! | Sorry, Buck, look at this! | Buck, wait!
+back: Anyway, as I was saying... | Sorry, where was I? | Okay, back to my point. | So, like I was saying...

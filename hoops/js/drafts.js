@@ -1,0 +1,36 @@
+// Draft night, pick by pick. The league has already decided every pick; this only shows them, with the national pair calling it.
+import { $, esc, cfg, rnd, pick, clamp, sfx, setMode, getMode } from './core.js';
+import { TEAMS, makeLook } from './data.js';
+import * as C from './league.js';
+import { DraftShow } from './dayscenes.js';
+import { reader } from './caster.js';
+import { say } from './speak.js';
+import { x } from './life.js';
+const KIND = { college: 'College', sea: 'Overseas', dev: 'Development League', indy: 'Independent' };
+let live = null; export const showing = () => live;
+// L: the picks in order. mine: the pick that is you, if you are in the room. waiting: you are in the draft but have not heard your name. H: helpers from main.js
+export function watch(H, L, { waiting = false, done, label = 'Continue', stopAt = 0, past = 0, title = 'Draft night' } = {}) {
+  live?.end(); const s = C.S, mine = L.find(q => q.me), room = waiting || !!mine, first = L[0], T0 = TEAMS[first.t], fast0 = cfg.scenes ? 0 : 1; let i = 0, stage = 'open', tid = 0, speed = fast0 ? 3 : 1, over = false, note = '', shown = -1, fin = false;
+  const host = getMode()?.fresh === 'draft' ? getMode() : null, st = host || setMode(new DraftShow({ team: T0, look: H.myLook(), me: room, mom: { ...makeLook(), skin: H.myLook().skin, beard: 0, style: 'bun' }, fam: { ...makeLook(), skin: H.myLook().skin } })) || getMode(); st.fresh = 'draft'; const read = reader(L.map(q => q.p.split(' ').pop())); if (room) say.me = s.me?.look?.voice || 0;
+  const alive = () => live === me && getMode() === st, wait = (f, t) => { clearTimeout(tid); tid = setTimeout(() => { if (!alive()) return; if (document.hidden) return wait(f, .5); f(); }, t * 1000 / speed); };
+  const last = () => stopAt ? Math.min(L.length, stopAt) : L.length;
+  const draw = () => { if (!alive()) return; const q = L[Math.min(i, L.length - 1)], t = TEAMS[q.t], out = stage === 'pick', left = L.slice(0, stage !== 'clock' && stage !== 'open' ? i + 1 : i), end = stage === 'end', m = end && mine && i >= mine.n - 1 && !me.rest;
+    H.show(`<div class="dr"><div class="drt"><b>${esc(title)}</b><span>${end ? `${left.length} picks in` : `Pick ${q.n} of ${L.length}`}</span></div><ol class="drl" aria-label="Picks so far">${left.slice().reverse().slice(0, 16).map(p => `<li class="${p.me ? 'me' : ''}"><em>${p.n}</em>${H.chip(TEAMS[p.t])}<span>${esc(p.p)}<small>${esc(p.b)}</small></span></li>`).join('') || '<li class="no">Nobody yet</li>'}</ol><div class="drb">${end ? `<div class="drc" style="--c:${m ? TEAMS[mine.t].c1 : '#c23b2e'}"><small>${m ? `Number ${mine.n}` : 'That is the draft'}</small><b>${m ? `Welcome to ${esc(TEAMS[mine.t].city)}` : waiting ? 'Your name was not called' : 'Sixteen new pros'}</b><span>${note}</span></div>` : stage === 'open' ? `<div class="drc" style="--c:#c23b2e"><small>Live</small><b>Welcome to the draft</b><span>${esc(T0.city)} picks first</span></div>` : `<div class="drc" style="--c:${t.c1}"><small>${out ? `Number ${q.n}, ${esc(t.city)} ${esc(t.name)}` : 'On the clock'}</small><b>${out ? esc(q.p) : `${esc(t.city)} ${esc(t.name)}`}</b><span>${out ? `${esc(q.b)}. ${KIND[q.k] || 'Free agent'}${q.f ? `, ${esc(q.f)}` : ''}` : `Pick ${q.n}`}</span></div>`}
+      <nav>${end ? H.btn('drdone', label, '', 'hero') + (m && mine.n < L.length ? H.btn('drrest', 'Watch the rest') : '') + (left.length ? H.btn('dragain', 'Watch again', '', 'ghost') : '') : H.btn('drnext', stage === 'pick' ? 'Next pick' : 'Skip ahead', '', 'hero') + H.btn('drfast', speed > 1 ? 'Normal speed' : 'Faster') + H.btn('drskip', mine && !me.rest && i < mine.n - 1 ? 'Skip to my moment' : 'Skip to the end')}</nav></div></div>`, { over: 1 }); document.getElementById('screen').classList.add('draft'); };
+  const speak = (parts, then, min = 1.2) => { st.talk = 0; read.say(parts, { speed, done: () => { st.talk = -1; if (alive()) then(); }, min }); };
+  const clockIt = () => { stage = 'clock'; const q = L[i], t = TEAMS[q.t]; st.board(null, q.n, t); st.go(room && !me.rest && i % 3 === 1 ? 'green' : 'board'); draw(); wait(announce, i ? 1.7 : 2.2); };
+  const announce = () => { const q = L[i], t = TEAMS[q.t]; st.go('host'); speak([['M', 'dr_' + q.n], ['M', 'team', q.t], ['M', 'dr_sel'], ['M', 'name', q.p]], reveal, 2); };
+  const reveal = () => { const q = L[i], t = TEAMS[q.t]; stage = 'pick'; shown = i; st.board({ p: q.p, sub: `${q.b}${q.f ? `, ${q.f}` : ''}` }, q.n, t); draw(); sfx.cheer(q.me ? .8 : .22); st.cr.cheer(q.me ? 1 : .5); const lk = q.me ? H.myLook() : C.byId(q.id)?.look || makeLook();
+    if (q.me && room) { st.go('joy'); return speak([['M', 'dr_you']], () => { st.bring(lk, t, 1); wait(() => { st.go('mine'); st.talk = -1; const w = pick(['Mom, we did it. We really did it.', 'I just want to say thank you to everybody who believed in me.']), d = say.auto(w); read.caption(s.me.name, w); wait(() => { read.caption(); st.go('mine'); speak([['D', 'dr_you']], () => finish(), 1.5); }, Math.max(3, d + .4)); }, 3.4); }, 3); }
+    st.bring(lk, t); wait(() => speak([['D', q.n <= 2 ? 'dr_top' : q.n >= 11 && rnd() < .5 ? 'dr_late' : { college: 'dr_college', sea: 'dr_sea', dev: 'dr_dev', indy: 'dr_indy' }[q.k] || 'dr_late']], next, 1.6), .5); };
+  const next = () => { if (++i >= last()) { i = last() - 1; return finish(); } clockIt(); };
+  const finish = () => { if (stage === 'end') return; clearTimeout(tid); stage = 'end'; const m = mine && !me.rest; if (m) { i = mine.n - 1; note = `${past ? '' : `$${s.me.sal}M a year for ${s.me.yr} years. `}${mine.n <= 4 ? 'High picks play right away, and everyone will be watching.' : mine.n <= 10 ? 'A rotation spot is waiting if you earn it.' : 'Nobody expects much yet. That can be useful.'}`; st.go('mine'); } else { i = L.length - 1; note = waiting ? 'Plenty of careers started exactly here. Teams can still invite you to camp.' : `${esc(first.p)} went first, to the ${esc(T0.name)}.`; if (stopAt && stopAt < L.length) { i = stopAt - 1; note = 'You are on the clock.'; } st.go(waiting ? 'green' : 'wide'); if (!stopAt) speak(waiting ? [['M', 'dr_none'], ['D', 'dr_none']] : [['M', 'dr_end']], () => { }, 0); } draw(); };
+  const stop = () => { clearTimeout(tid); read.stop(); say.stop(); read.caption(); st.talk = -1; };
+  const me = live = { rest: 0, end: () => { if (over) return; over = true; stop(); live = null; sfx.setCrowd(0); }, st, get i() { return i; }, get stage() { return stage; }, get shown() { return shown; }, L };
+  Object.assign(H.acts, {
+    drnext: () => { stop(); if (stage === 'open') clockIt(); else if (stage === 'clock') reveal(); else next(); }, drfast: () => { speed = speed > 1 ? 1 : 2.2; draw(); },
+    drskip: () => { stop(); if (mine && !me.rest) { if (i < mine.n - 1) { i = mine.n - 1; return clockIt(); } st.bring(H.myLook(), TEAMS[mine.t], 1); st.board({ p: mine.p, sub: mine.b }, mine.n, TEAMS[mine.t]); } finish(); },
+    drrest: () => { me.rest = 1; stop(); i = mine.n; clockIt(); }, dragain: () => { me.end(); watch(H, L, { waiting, done, label, stopAt, past, title }); }, drdone: () => { me.end(); done(); }
+  });
+  draw(); if (host) st.go('wide'); read.ready(() => { if (alive() && stage === 'open') speak([['M', 'dr_open'], ['D', 'dr_open']], () => stage === 'open' && clockIt(), 2.5); }); return me;
+}
