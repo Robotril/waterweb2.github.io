@@ -4,7 +4,7 @@ Written 31 December 2026.
 
 - **Play it:** https://blacktop-dynasty.potcake.workers.dev
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
-- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `54e3f14b`
+- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `ddce9abe`
 
 ## What the game is
 
