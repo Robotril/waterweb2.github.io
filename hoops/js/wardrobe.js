@@ -39,7 +39,7 @@ const LONG = new Set(['ls', 'shirt', 'tie', 'bow', 'turt', 'knit', 'hood']), BAR
 export function outfit(l, w, t) {
   const c = v => v === 'team' ? t.c1 : v === 'team2' ? t.c2 : v, W = { ...DEF, ...w }; for (const k of ['jc', 'j2', 'tc', 't2', 'pc', 'sc', 'hc', 'bc']) W[k] = c(W[k]); if (W.pc === '=') W.pc = W.jk && W.jk !== 'fur' ? W.jc : W.tc;
   const bare = BARE.has(W.jk); W.bare = bare; W.arm = !bare ? W.jk === 'vars' ? W.j2 : W.jc : LONG.has(W.tp) ? W.tc : null; W.short = bare && ['tee', 'big', 'polo', 'camp'].includes(W.tp); W.cuffs = bare ? W.tp === 'hood' || W.tp === 'knit' ? shade(W.tc, .18) : W.tc : { vars: W.jc, bomb: shade(W.jc, .25), trk: W.j2, wind: W.j2 }[W.jk] || (LONG.has(W.tp) ? W.tc : W.jc);
-  const hat = W.ht && W.ht !== 'phon', { band, nb, ...o } = l; return { ...o, fit: 'wear', wr: W, c1: W.tc, c2: W.tc, pants: W.pc, shoe: W.sc, sole: W.sh === 'drs' || W.sh === 'loaf' || W.sh === 'chel' ? '#14181f' : W.sh === 'boot' ? '#4a2f22' : '#ffffff', num: null, band: 0, sleeve: 0, wrist: 0, goggles: 0, tie: 0, style: hat && !KEEP.has(l.style) ? 'buzz' : l.style };
+  const hat = W.ht && W.ht !== 'phon', { band, nb, ...o } = l; return { ...o, fit: 'wear', wr: W, c1: W.tc, c2: W.tc, pants: W.pc, shoe: W.sc, sole: W.sh === 'drs' || W.sh === 'loaf' || W.sh === 'chel' ? '#14181f' : W.sh === 'boot' ? '#4a2f22' : '#ffffff', num: null, band: 0, sleeve: 0, wrist: 0, goggles: 0, tie: 0, style: hat && !KEEP.has(l.style) ? 'buzz' : l.style, was: l.was || { num: l.num, style: l.style } };
 }
 export const suited = (l, tie) => outfit(l, { ...FITS[0][1], t2: tie }, { c1: tie, c2: '#f2efe9' });
 // ---------- drawing ----------

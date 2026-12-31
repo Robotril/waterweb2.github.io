@@ -1,4 +1,5 @@
 // Animated cutscenes with the close-up characters. Each scene is a small set, a cast and a list of camera shots; cine.js plays the words.
+import { shootAt, holdAt, dribAt } from './acts.js';
 import { THREE, V3, mesh, box, sign, canvasTex, newScene, view, rnd, pick, clamp, lerp, sfx, scrub, touch } from './core.js';
 import { celebrate } from './match.js';
 import { Baller, makeBall, jumpPose } from './baller.js';
@@ -148,8 +149,8 @@ class Floor extends Scene {
   eye(b) { return b.head.getWorldPosition(this.v ??= V3()).y || 1.7; } // tall players keep their heads in the picture
   ball() { const b = makeBall(); this.scene.add(b); this.balls.push(b); return b; }
   shooter(b, u, dt, ball, rim, C = 3.1) { // one jump shot on a loop: up, in, and back out to the same hands
-    const id = .6, p = b.root.position, j = jumpPose({}, Math.min(u, 1.25), id, u > id, .34), f = V3(Math.sin(b.yaw), 0, Math.cos(b.yaw)), at = (o, y) => V3(p.x + f.x * o, y, p.z + f.z * o); if (u < 1.25) { p.y = j.y; b.pose(dt, j.p); } else { p.y = 0; b.pose(dt, { rh: V3(-.2, 1.15, .42), lh: V3(.2, 1.15, .42), crouch: .15 }); }
-    if (u < id) ball.position.copy(at(j.o.z, p.y + j.o.y)); else if (u < id + .95) { const k = (u - id) / .95; ball.position.lerpVectors(at(.35, 2.35), rim, k); ball.position.y += Math.sin(k * Math.PI) * 1.3; this.net = 0; } else { const k = clamp((u - id - .95) / (C - id - 1.2)); if (!this.net) { this.net = 1; this.court.hoop.swish(); sfx.swish?.(); } const e = at(.45, 1.2); ball.position.set(lerp(rim.x, e.x, k), k < .35 ? lerp(3, .16, (k / .35) ** 2) : .16 + Math.abs(Math.sin((k - .35) / .65 * Math.PI)) * 1.1, lerp(rim.z, e.z, k)); }
+    const id = .6, p = b.root.position, j = jumpPose({}, Math.min(u, 1.25), id, u > id, .34), f = V3(Math.sin(b.yaw), 0, Math.cos(b.yaw)), at = (o, y) => V3(p.x + f.x * o, y, p.z + f.z * o), N = b.want, HB = this.hb ??= V3(); p.y = u < 1.25 ? j.y : 0; if (N) { if (u < id) { shootAt(b, dt, {}, u, id, 0, HB); this.fr = HB.clone(); } else if (u < C - .35) shootAt(b, dt, {}, u, id, id, ball.position); else holdAt(b, dt, HB); } else b.pose(dt, u < 1.25 ? j.p : { rh: V3(-.2, 1.15, .42), lh: V3(.2, 1.15, .42), crouch: .15 });
+    if (u < id) ball.position.copy(N ? HB : at(j.o.z, p.y + j.o.y)); else if (u < id + .95) { const k = (u - id) / .95; ball.position.lerpVectors(N && this.fr || at(.35, 2.35), rim, k); ball.position.y += Math.sin(k * Math.PI) * 1.3; this.net = 0; } else { const k = clamp((u - id - .95) / (C - id - 1.2)); if (!this.net) { this.net = 1; this.court.hoop.swish(); sfx.swish?.(); } const e = at(.45, 1.2); ball.position.set(lerp(rim.x, e.x, k), k < .35 ? lerp(3, .16, (k / .35) ** 2) : .16 + Math.abs(Math.sin((k - .35) / .65 * Math.PI)) * 1.1, lerp(rim.z, e.z, k)); }
   }
 }
 export class Faceoff extends Floor { // the other team's best player walks over to half court
@@ -167,7 +168,7 @@ export class Shootaround extends Floor { // getting loose with a teammate while 
   constructor(o) { super(o); this.act({ ...this.warm(o.look), num: null }, .9, 6.3, Math.PI + .18); this.act(this.warm(o.mates[0]), -1.5, 5.6, .9); this.act(this.warm(o.mates[1]), 3.7, 3.4, -2.2); this.act(this.warm(o.mates[2]), -3.9, 3.2, 1.9); this.b0 = this.ball(); this.b1 = this.ball(); this.rim = V3(0, 3.05, 1.6); this.court.crowd.base = .15; }
   tick(dt, t) {
     const [h, m, a, b] = this.cast; this.court.update(dt); h.yaw = Math.PI + .14; h.mood = m.mood = 1; this.shooter(h, t % 3.1, dt, this.b0, this.rim); m.yaw = .95; m.pose(dt, this.talk === 1 ? { rh: V3(-.28, 1.2 + Math.max(0, Math.sin(t * 3)) * .1, .34), nod: Math.sin(t * 3) * .04 } : { rh: V3(-.12, 1.2 + Math.abs(Math.sin(t * 7)) * .03, .34), lh: V3(.12, 1.2, .34) });
-    const d = Math.abs(Math.sin(t * 5.2)); a.pose(dt, { rh: V3(-.32, .75 + d * .25, .3), crouch: .3, lean: .14 }); a.toWorld(V3(-.34, .16 + d * .68, .36), this.b1.position); b.pose(dt, { rh: V3(-.2 + Math.sin(t) * .2, 1.9, .05), lh: V3(.2 + Math.sin(t) * .2, 1.9, .05), side: Math.sin(t) * .16 });
+    const d = Math.abs(Math.sin(t * 5.2)); if (!dribAt(a, dt, this.b1.position, { crouch: .35 })) { a.pose(dt, { rh: V3(-.32, .75 + d * .25, .3), crouch: .3, lean: .14 }); a.toWorld(V3(-.34, .16 + d * .68, .36), this.b1.position); } b.pose(dt, { rh: V3(-.2 + Math.sin(t) * .2, 1.9, .05), lh: V3(.2 + Math.sin(t) * .2, 1.9, .05), side: Math.sin(t) * .16 });
     if (this.talk === 1) { const y = this.eye(m); this.shot([.4, y, 8.5], [-1.3, y - .16, 5.6], 34); } else if (this.talk === 0) this.shot([-1.3, 1.62, 3.5], [.85, this.h0 ??= this.eye(h) - .05, 6.3], 38); else if (t % 9 < 5) this.shot([lerp(4.6, 3.2, ease((t % 9) / 5)), 1.3, 10.4], [0, 1.9, 4], 42); else this.shot([-3, 2.6, 10.6], [.3, 2, 3.4], 40);
   }
 }

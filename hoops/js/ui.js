@@ -1,5 +1,6 @@
 // The look of the menus: painted blacktop. Team colour laid down in slabs, court lines, big marks and the game's own players.
 // Everything here returns markup or decorates it. main.js, creator.js and screens.js decide what a screen does.
+import { holdAt } from './acts.js';
 import { THREE, V3, renderer, esc } from './core.js';
 import { Baller, makeBall } from './baller.js';
 import { logo, face } from './cards.js';
@@ -23,15 +24,15 @@ export const lines = (c = '') => `<svg class="ln-art ${c}" viewBox="0 0 100 94" 
 
 // ---------- the players, posed for posters ----------
 const POSES = { // where the hands go, how the body turns
-  stand: { yaw: .3, p: { rh: V3(-.34, .98, .1), lh: V3(.34, .98, .1) } }, ball: { yaw: .42, ball: V3(-.42, 1.02, .22), p: { rh: V3(-.42, 1.02, .1), lh: V3(.36, .98, .06) } },
-  shoot: { yaw: .55, ball: V3(-.1, 2.36, .3), p: { rh: V3(-.12, 2.2, .2), lh: V3(.1, 2.18, .24), crouch: .05 } }, left: { yaw: -.42, p: { rh: V3(-.34, .98, .1), lh: V3(.34, .98, .1) } }
+  stand: { yaw: .3, p: { rh: V3(-.34, .98, .1), lh: V3(.34, .98, .1) } }, ball: { yaw: .42, hold: V3(-.16, 1.08, .33), ball: V3(-.42, 1.02, .22), p: { rh: V3(-.42, 1.02, .1), lh: V3(.36, .98, .06) } },
+  shoot: { yaw: .55, hold: V3(-.06, 1.9, .26), ball: V3(-.1, 2.36, .3), p: { rh: V3(-.12, 2.2, .2), lh: V3(.1, 2.18, .24), crouch: .05 } }, left: { yaw: -.42, p: { rh: V3(-.34, .98, .1), lh: V3(.34, .98, .1) } }
 };
 const CUT = { bust: [18, 1.62, 4.6], half: [21, 1.48, 5.4], tall: [25, 1.62, 5.8], head: [15, 1.86, 3.7] }; // field of view, height the camera looks at, distance
 let RT, SC, CM, LUT; const shots = new Map();
 export function poster(look, pose = 'stand', cut = 'half', N = 360) {
   const key = pose + cut + N + JSON.stringify(look); if (shots.has(key)) return shots.get(key); const P = POSES[pose], [fov, y, z] = CUT[cut];
   if (!RT) { SC = new THREE.Scene(); SC.add(new THREE.HemisphereLight(0xffffff, 0x39404d, 1.7)); const a = new THREE.DirectionalLight(0xfff1dc, 2.9), b = new THREE.DirectionalLight(0xcfe0ff, 2); a.position.set(-3, 5, 5); b.position.set(4, 3, -3); SC.add(a, b); CM = new THREE.PerspectiveCamera(20, 1, .1, 30); LUT = Uint8Array.from({ length: 256 }, (_, i) => { const v = i / 255; return Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055)); }); RT = {}; }
-  const rt = RT[N] ??= new THREE.WebGLRenderTarget(N, N, { samples: 4 }), b = new Baller({ ...look, h: 1 }); b.place(0, 0, 0, P.yaw); for (let i = 0; i < 12; i++) b.pose(.2, P.p); b.express?.(.1, 0, 0); SC.add(b.root); let ball; if (P.ball) { ball = makeBall(); b.toWorld(P.ball, ball.position); SC.add(ball); }
+  const rt = RT[N] ??= new THREE.WebGLRenderTarget(N, N, { samples: 4 }), b = new Baller({ ...look, h: 1 }); b.place(0, 0, 0, P.yaw); let ball; if (P.ball) { ball = makeBall(); b.toWorld(P.ball, ball.position); SC.add(ball); } for (let i = 0; i < 12; i++) if (!P.ball || !holdAt(b, .2, ball.position, {}, P.hold)) b.pose(.2, P.p); b.express?.(.1, 0, 0); SC.add(b.root);
   CM.fov = fov; CM.position.set(0, y + .06, z); CM.lookAt(0, y, 0); CM.updateProjectionMatrix(); const al = renderer.getClearAlpha(), old = renderer.getRenderTarget(), buf = new Uint8Array(N * N * 4); renderer.setClearAlpha(0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(SC, CM); renderer.readRenderTargetPixels(rt, 0, 0, N, N, buf); renderer.setRenderTarget(old); renderer.setClearAlpha(al);
   SC.remove(b.root); if (ball) SC.remove(ball); b.root.traverse(o => { o.geometry?.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
   const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = ((N - 1 - y) * N + x) * 4, o = (y * N + x) * 4; for (let k = 0; k < 3; k++) im.data[o + k] = LUT[buf[i + k]]; im.data[o + 3] = buf[i + 3]; } g.putImageData(im, 0, 0);

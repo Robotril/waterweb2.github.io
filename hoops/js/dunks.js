@@ -92,7 +92,8 @@ const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c
 // The new bodies hold the ball for real: palms on it all the way up, the hand coming over the top as it goes down through the rim
 const SD = { 1: V3(.92, .1, .2), '-1': V3(-.92, .1, .2) };
 function inHand(b, p, u, ball) {
-  b.dk = b.want ? 1 : 0; if (!b.want || p.ball === undefined) return p; const w = p.ball, C = V3().lerpVectors(p.lh, p.rh, (w + 1) / 2), up = ss(.35, .9, u), dir = C.z < -.02 ? -1 : 1, two = 1 - Math.abs(w), h = s => ({ N: V3(s * (.25 + .7 * two), lerp(.55, -.55, up), dir * .75).normalize(), F: V3(-s * .1, lerp(.7, .55, up), dir * lerp(-.3, .8, up)), lead: 1 }), o = { ...p, ball: ball?.isVector3 ? ball : null, hold: { key: 'dunk', at: C } };
+  b.dk = b.want ? 1 : 0; if (!b.want || p.ball === undefined) return p; const w = p.ball, C = V3().lerpVectors(p.lh, p.rh, (w + 1) / 2), up = ss(.35, .9, u), dir = C.z < -.02 ? -1 : 1, two = 1 - Math.abs(w), h = s => ({ N: V3(s * (.25 + .7 * two), lerp(.55, -.55, up), dir * .75).normalize(), F: V3(-s * .1, lerp(.7, .55, up), dir * lerp(-.3, .8, up)), lead: 1 }), o = { ...p, ball: null, hold: { key: 'dunk', at: C } };
+  if (b.bk !== 'dunk') { b.palm(1, gr[0]); b.palm(-1, gr[1]); const m = V3().lerpVectors(gr[1], gr[0], (w + 1) / 2), B = ball?.position || ball; o.ball = B?.isVector3 && B.distanceTo(m) < .7 ? B.clone() : m; } // it starts from where the ball is, or from the hands going up for it
   if (w > -.45) { o.hold[1] = h(1); o.rh = null; } if (w < .45) { o.hold[-1] = h(-1); o.lh = null; } return o;
 }
 const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };

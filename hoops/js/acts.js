@@ -40,3 +40,9 @@ export function contestAct(f) { const I = moveInfo('block'); return { act: { n: 
 export const guardAct = (near, big) => ({ guard: 1, crouch: near ? .45 : .15, wide: near ? .8 : .3, ...(big ? { rh: V3(-.42, 1.75, .28), lh: V3(.42, 1.75, .28) } : {}) });
 // Two hands going to meet a pass, palms open to it. b: the ball in body space, eta: seconds until it arrives. near: the real ball, so no finger ends up inside it
 export function catchAct(b, eta, near) { if (eta > .5) return { near }; const at = V3(clamp(b.x * .5, -.3, .3), clamp(b.y, .95, 1.75), .44), open = .03 + .05 * ss(0, .2, eta), h = s => ({ off: V3(-s * open, 0, 0), N: V3(s * .8, .05, .6), F: V3(-s * .12, 1, .25) }); return { crouch: .25, near, quick: 14, hold: { key: 'meet', ghost: 1, at, 1: h(1), '-1': h(-1) } }; }
+
+// ---------- the same moments off the court: practice gyms, menus, contests ----------
+// b: a body, ball: the ball mesh's position. Each returns false for the old bodies, so the scene can fall back to its own pose
+export const shootAt = (b, dt, js, t, id, rel, ball) => !!b.want && (b.pose(dt, t < 0 ? { hold: carry(), crouch: .2, ball } : { ...shotAct(js, t, id, rel), ball: rel ? null : ball, near: rel ? ball : null }), true);
+export const holdAt = (b, dt, ball, x = {}, at) => !!b.want && (b.pose(dt, { hold: carry(at), ball, ...x }), true);
+export const dribAt = (b, dt, ball, x = {}, side = 1) => !!b.want && (b.pose(dt, { drib: { side, ...x.drib }, ball, ...x, ...(x.drib ? { drib: { side, ...x.drib } } : {}) }), true);

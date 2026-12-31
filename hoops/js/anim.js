@@ -38,7 +38,7 @@ export function bounce(ph, y, T, R = BALL) {
   return { y: b, hand: Math.max(b, y - v0 * t * Math.exp(-t / .055) - v1 * e * Math.exp(-e / .06)) - b, held: 0 }; // the hand slows down after the push and comes to meet the ball; it always stays above it
 }
 
-const TMP = new Pose(), T2 = new Pose(), a1 = V3(), a2 = V3(), a3 = V3(), a4 = V3(), a5 = V3(), a6 = V3(), n1 = V3(), n2 = V3(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q1 = Q(), q2 = Q(), q3 = Q(), q4 = Q();
+const E0 = new THREE.Euler(), TMP = new Pose(), T2 = new Pose(), a1 = V3(), a2 = V3(), a3 = V3(), a4 = V3(), a5 = V3(), a6 = V3(), n1 = V3(), n2 = V3(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q1 = Q(), q2 = Q(), q3 = Q(), q4 = Q();
 const basis = (o, x, n) => { a5.copy(x).normalize(); a6.copy(n).addScaledVector(a5, -n.dot(a5)).normalize(); m2.makeBasis(a5, a6, n2.crossVectors(a5, a6)); return o.setFromRotationMatrix(m2); }, B1 = Q(), B2 = Q();
 // Two bones reaching for a point. Keeps the way the limb was already bent, unless a pole says otherwise, and keeps its twist. S is the root, T the target; U and F are the turns of the two bones
 export function reach(S, U, F, l1, l2, T, pole, wp, mem, mk) {
@@ -75,7 +75,8 @@ export class Mover extends Baller {
 
   freeze() { // remember everything that is in motion; returns a function that puts it back, for when a body is posed only to measure something
     const L = [], see = (o, d = 0) => { for (const k in o) { const x = o[k]; if (typeof x === 'number' || typeof x === 'string' || typeof x === 'boolean' || x === undefined || x === null) L.push(() => o[k] = x); else if (x.isVector3 || x.isQuaternion) { const c = x.clone(); L.push(() => { x.copy(c); o[k] = x; }); } else if (d < 3) see(x, d + 1); } }, N = ['tf', 'hf', 'bf', 'wf', 'wt', 'hk', 'ft', 'ar', 'pw', 'pw3', 'ed', 'kd', 'dr', 'curl', 'hp']; for (const n of N) see(this[n]); for (const n of ['acc', 'sv']) { const v = this[n], c = v?.clone(); if (v) L.push(() => v.copy(c)); }
-    for (const n of ['key', 'bk', 'st', 'idle', 'lvx', 'lvz', 'go', 'cr', 'tw', 'wh', 'tx', 'tz', 'sdv', 'phase']) { const x = this[n]; L.push(() => this[n] = x); } return () => L.forEach(f => f());
+    for (const n of ['key', 'bk', 'st', 'idle', 'lvx', 'lvz', 'go', 'cr', 'tw', 'wh', 'tx', 'tz', 'sdv', 'phase', 'gu', 'spn', 'at', 'dk']) { const x = this[n]; L.push(() => this[n] = x); } see(this.w8); const bn = this.bf.on, ry = this.root.rotation.y; L.push(() => { this.bf.on = bn; this.root.rotation.y = ry; });
+    for (const o of [this.body, this.pelvis, this.head, this.neck, ...[1, -1].flatMap(k => [this.arm[k].u, this.arm[k].f, this.hand[k], this.fing[k], this.leg[k].u, this.leg[k].f, this.leg[k].ft])]) { const v = o.position.clone(), q = o.quaternion.clone(); L.push(() => { o.position.copy(v); o.quaternion.copy(q); }); } return () => L.forEach(f => f());
   }
 
   // ---------- step 1: the captured base ----------
@@ -95,6 +96,7 @@ export class Mover extends Baller {
     if (L) { sample(W, L.n, L.at, L); key = L.k || L.n + (L.mirror ? 'm' : ''); W.hip.y += L.lift || 0; if (L.kick) for (const n of ['t1', 'k1', 'a1']) W.q[n].premultiply(q1.setFromAxisAngle(AX, -.75 * L.kick)); if (L.tuck) for (const n of ['k1', 'a1', 'k-1', 'a-1']) W.q[n].premultiply(q1.setFromAxisAngle(AX, .9 * L.tuck)); if (this.go > .02 && !air && !L.whole) { this.stride(T2, gl.x, gl.z, dt, o.guard); W.mix(T2, this.go, 'low'); } }
     else { const rest = o.drib ? 'handle' : o.guard ? 'guard' : o.ready ? 'triple' : 'stand'; key = rest;
       if (o.drib) { const S = [0, .9, 1.8][this.dr.n % 3 | 0] + this.dr.ph * .9; sample(W, 'handle', S, { mirror: o.drib.side < 0 }); } else sample(W, rest, this.idle * (o.guard ? 1.15 : 1));
+      if (rest === 'stand' && this.calm) W.mix(this.easy(TMP), this.calm);
       if (o.alert) { sample(TMP, 'guard', this.idle * .8); W.mix(TMP, o.alert); }
       if (this.go > .004 || this.gu > .004) { this.stride(T2, gl.x, gl.z, dt, o.guard); if (o.guard) { W.mix(T2, this.go, 'low'); } else { W.mix(T2, this.go, 'low'); W.mix(T2, this.gu * (o.drib ? .72 : 1), 'up'); } } }
     if (air) key = 'air' + (L ? key : o.legs || ''); if (o.key) key = o.key;
@@ -108,6 +110,13 @@ export class Mover extends Baller {
     // step 3: momentum across changes
     this.show(W, dt, key, o.quick || 15); this.root.rotation.set(0, this.yaw + (o.spin || 0), 0);
     this.feet(dt, air || o.fall || L?.whole ? 1 : 0, sp, o); this.solve(dt, o);
+  }
+  // Standing around like anybody does: weight on one leg and then the other, arms hanging, breathing
+  easy(W) {
+    const t = this.idle * .55 + this.sd0, sh = Math.tanh(Math.sin(t) * 2.4), br = Math.sin(this.idle * 1.7); W.hip.set(sh * .026, .893, -.004); W.q.pelvis.setFromEuler(E0.set(.02, .05 * sh, sh * .045)); W.q.body.setFromEuler(E0.set(.025 + br * .008, -.04 * sh, -sh * .03)); W.q.head.setFromEuler(E0.set(.02, Math.sin(this.idle * .37 + this.sd0) * .13, sh * .02)); W.air = W.hold = 0;
+    for (const k of [1, -1]) { const w = -k * sh, S = V3().copy(this.thr[k]).applyQuaternion(W.q.pelvis).add(W.hip), T = V3(-k * .115 - k * (w < 0 ? .02 : 0), .055, w < 0 ? .05 : -.012); W.q['t' + k].identity(); W.q['k' + k].identity(); reach(S, W.q['t' + k], W.q['k' + k], .47, .41, T, V3(-k * .22, 0, 1), 1); W.q['a' + k].setFromAxisAngle(AY, -k * .22);
+      const U = V3(-k * (.15 + this.wd0), -1, -.05 + br * .006), F = V3(-k * .03, -1, .16); W.q['u' + k].setFromUnitVectors(DOWN, U.normalize()); W.q['f' + k].setFromUnitVectors(DOWN, F.normalize()); this.facing(k, W.q['h' + k], V3(k, -.1, -.22), V3(k * .05, -1, .16)); W['c' + k] = .34; }
+    return W;
   }
   // Joints from the wanted pose, with what is left of the last one
   show(W, dt, key, w) { const cut = key !== this.key; this.key = key; for (const n of BN) this.tf[n].step(W.q[n], dt, cut, w); this.hf.step(W.hip, dt, cut, w); }
@@ -168,7 +177,7 @@ export class Mover extends Baller {
     return { key: 'drib' + k, at, [k]: { off: V3(k * .03 * m, B.hand, -vz * m), N: V3(k * (.16 + .06 * w), -1, .10 + .16 * w), F: V3(k * .22, -.12 - .34 * w, 1), curl: B.held ? OPEN : -.35 } };
   }
   // Legacy captured clips (sitting, falling, clapping) still play; what they leave behind is picked up smoothly
-  clip(name, at, dt, o = {}) { super.clip(name, at, dt, o); this.pelvis.position.copy(this.body.position); this.pelvis.quaternion.identity().slerp(this.body.quaternion, .5); this.neck.quaternion.identity().slerp(this.head.quaternion, .5); for (const s of [1, -1]) { this.leg[s].u.position.copy(this.thr[s]).applyQuaternion(this.pelvis.quaternion).add(this.body.position); this.hand[s].quaternion.slerp(mb.identity(), 1 - Math.exp(-10 * dt)); this.curl[s] = damp(this.curl[s], .3, 8, dt); this.fing[s].rotation.set(0, 0, s * this.curl[s]); } this.soft2?.(); this.read(dt); }
+  clip(name, at, dt, o = {}) { super.clip(name, at, dt, o); if (name.startsWith('sit')) { q1.copy(this.body.quaternion); this.body.quaternion.slerp(mb.identity(), .62); q2.copy(this.body.quaternion).invert().multiply(q1); this.head.quaternion.premultiply(q2.slerp(mb.identity(), .6)); } this.pelvis.position.copy(this.body.position); this.pelvis.quaternion.identity().slerp(this.body.quaternion, .5); this.neck.quaternion.identity().slerp(this.head.quaternion, .5); for (const s of [1, -1]) { this.leg[s].u.position.copy(this.thr[s]).applyQuaternion(this.pelvis.quaternion).add(this.body.position); this.hand[s].quaternion.slerp(mb.identity(), 1 - Math.exp(-10 * dt)); this.curl[s] = damp(this.curl[s], .3, 8, dt); this.fing[s].rotation.set(0, 0, s * this.curl[s]); } this.soft2?.(); this.read(dt); }
   off(v) { // after a clip: a ball going past does not go through a hand
     const X = this.toLocal(v), bq = this.body.quaternion, A = this.aw * .3; for (const k of [1, -1]) { const a = this.arm[k], U = Q().copy(bq).multiply(a.u.quaternion), F = U.clone().multiply(a.f.quaternion), h = F.clone().multiply(this.hand[k].quaternion), T = this.where(k, V3()), t = T.clone(); this.clear(k, T, h, X); if (T.distanceTo(t) < .002) continue; reach(a.u.position.clone().applyQuaternion(bq).add(this.body.position), U, F, A, A, T, V3(-k * .55, -.8, -.35), .1); a.u.quaternion.copy(bq).invert().multiply(U); a.f.quaternion.copy(U).invert().multiply(F); this.hand[k].quaternion.copy(F).invert().multiply(h); }
   }
@@ -178,6 +187,6 @@ export class Mover extends Baller {
   where(k, o) { const A = this.aw * .3, bq = this.body.quaternion, a = this.arm[k]; o.set(0, -A, 0).applyQuaternion(a.f.quaternion).add(a1.set(0, -A, 0)).applyQuaternion(a.u.quaternion).add(a.u.position); return o.applyQuaternion(bq).add(this.body.position); } // a wrist, from the joints
   palm(k, o = V3()) { const a = this.arm[k]; q2.copy(this.body.quaternion).multiply(a.u.quaternion).multiply(a.f.quaternion).multiply(this.hand[k].quaternion); this.touch(k, o, this.where(k, V3()), q2); return o.applyAxisAngle(AY, this.root.rotation.y).multiplyScalar(this.s).add(this.root.position); } // where a ball sits against this palm, in the world
   hands(rh, lh) { // place the hands after a clip has posed the rest
-    const bq = this.body.quaternion, A = this.aw * .3; [[1, rh], [-1, lh]].forEach(([k, h]) => { if (!h) return; this.hp[k].copy(h); const a = this.arm[k], U = q1.clone().copy(bq).multiply(a.u.quaternion), F = U.clone().multiply(a.f.quaternion), S = a.u.position.clone().applyQuaternion(bq).add(this.body.position), T = h.clone().sub(S); T.multiplyScalar(Math.max(.1, T.length() - .1) / T.length()).add(S); reach(S, U, F, A, A, T, V3(-k * .55, -.8, -.35), .5); a.u.quaternion.copy(bq).invert().multiply(U); a.f.quaternion.copy(U).invert().multiply(F); }); this.soft2?.();
+    const bq = this.body.quaternion, A = this.aw * .3; [[1, rh], [-1, lh]].forEach(([k, h]) => { if (!h) return; this.hp[k].copy(h); const a = this.arm[k], U = q1.clone().copy(bq).multiply(a.u.quaternion), F = U.clone().multiply(a.f.quaternion), S = a.u.position.clone().applyQuaternion(bq).add(this.body.position), T = h.clone(); if (this.body.position.y < .7) { T.y -= .07; T.z += .03; } T.sub(S); T.multiplyScalar(Math.max(.1, T.length() - .1) / T.length()).add(S); reach(S, U, F, A, A, T, V3(-k * .55, -.8, -.35), .5); a.u.quaternion.copy(bq).invert().multiply(U); a.f.quaternion.copy(U).invert().multiply(F); const dn = 1 - ss(.9, 1.12, h.y); const hq = Q(); this.facing(k, hq, V3(k * (1 - dn * .8), -dn, -.15), V3(k * .3, h.y > 1.1 ? .5 : -.12, 1)); this.hand[k].quaternion.copy(F).invert().multiply(hq); this.fing[k].rotation.set(0, 0, k * (this.curl[k] = .22)); }); this.soft2?.();
   }
 }
