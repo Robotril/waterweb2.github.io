@@ -6,7 +6,7 @@ import { Mover, loadMoves } from './anim.js';
 import { tailor, full, covers, last, SMART } from './tailor.js';
 import { CELL, NC, PIECE, BODY, FACE, HAIR, BEARD, Heap, Scalp, scalp, flat, shaper, shoe, sock, beard, stache, headband } from './body.js';
 const DOWN = V3(0, -1, 0), C = {}, FONT = '"Sofia Sans Extra Condensed",sans-serif', qa = new THREE.Quaternion();
-const pic = (n, b) => new Promise((y, e) => { const i = new Image(); i.onload = () => y(i); i.onerror = e; i.src = `${b}${n}.png`; });
+const pic = (n, b) => new Promise((y, e) => { const i = new Image(); i.onload = () => y(i); i.onerror = e; i.src = `${b}${n}.webp`; });
 export const ready = async (b = new URL('../data/', import.meta.url).href) => { await loadMoves(b); const [m, buf, a, k, s, lm, lb] = await Promise.all([fetch(b + 'master.json').then(r => r.json()), fetch(b + 'master.bin').then(r => r.arrayBuffer()), pic('mp_atlas', b), pic('mp_mask', b), pic('mp_shirt', b), fetch(b + 'master_l.json').then(r => r.json()), fetch(b + 'master_l.bin').then(r => r.arrayBuffer())]); Object.assign(C, { m, buf, a, k, s, lm, lb }); Baller.make = look => new Person(look); };
 const rgb = c => { const k = new THREE.Color(c).convertLinearToSRGB(); return [k.r * 255, k.g * 255, k.b * 255]; }, REF = [[38, 42, 62], [222, 82, 70], [84, 182, 208]];
 export const COMETS = { c1: '#262a3e', c2: '#dc4a39', c3: '#4fbcd8', ink: '#f2ead8', word: 'COMETS', name: 'HOLLOWAY', num: 23 };
@@ -21,9 +21,10 @@ function shirtTex(k) {
     const X = (b, x) => (b + x / .30 * .5 + .5) * w / 2, Y = y => h - (y - .8937) / .6434 * h, px = m => m / .30 * w / 4, py = m => m / .6434 * h;
     // glitch blocks: the side panel is cut into steps that slip out of line, the same steps as on the shorts
     for (const b of [0, 1]) for (const s of [-1, 1]) { const st = [[.90, .99, .118], [.985, 1.055, .150], [1.05, 1.135, .126], [1.13, 1.20, .158]]; st.forEach(([a, c, x], i) => { const l = X(b, s * x), r = X(b, s * .34); g.fillStyle = k.c3; if (i === 1) g.fillRect(Math.min(l, r) - px(.007) * s, Y(c), Math.abs(r - l), Y(a) - Y(c)); g.fillStyle = k.c2; g.fillRect(Math.min(l, r), Y(c), Math.abs(r - l), Y(a) - Y(c)); }); }
-    const T = (s, b, y, z, ls, ss, off) => { g.save(); g.translate(X(b, 0), Y(y)); g.scale(px(1) / py(1), 1); g.font = `800 ${py(z)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = py(ls) + 'px'; const o = py(ls) / 2; if (off) { g.fillStyle = k.c3; g.fillText(s, o - py(off), 0); g.fillStyle = k.c2; g.fillText(s, o + py(off), 0); } g.fillStyle = k.ink; g.fillText(s, o, 0);
-      if (ss) { const m = g.measureText(s).width * .56; for (const [q, hh, dx, col] of ss) { g.save(); g.beginPath(); g.rect(-m, py(q), m * 2, py(hh)); g.clip(); g.fillStyle = k.c1; g.fillRect(-m, py(q), m * 2, py(hh)); if (col) { g.fillStyle = k[col]; g.fillText(s, o + py(dx * 1.7), 0); } g.fillStyle = k.ink; g.fillText(s, o + py(dx), 0); g.restore(); } } g.restore(); };
-    T(k.word, 0, 1.330, .058, .006); T(String(k.num), 0, 1.185, .205, .002, [[-.020, .022, .013, 'c3'], [.046, .012, -.009, 'c2']], .006); T(k.name, 1, 1.415, .045, .006); T(String(k.num), 1, 1.235, .250, .002, [[-.028, .026, .015, 'c3'], [.054, .014, -.010, 'c2']], .007);
+    const far = c => Math.abs(lum(c) - lum(k.ink)), edge = [k.c3, k.c2, '#1b1d26', '#f1ece2'].find(c => far(c) > .3 && c.toLowerCase() !== k.c1.toLowerCase()) || '#1b1d26', T = (s, b, y, z, ls, off) => // whole digits with a solid drop edge, so they read from the stands
+      { g.save(); g.translate(X(b, 0), Y(y)); g.scale(px(1) / py(1), 1); g.font = `800 ${py(z)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = py(ls) + 'px'; const o = py(ls) / 2; if (off) { g.fillStyle = edge; for (let d = 3; d; d--) g.fillText(s, o + py(off) * d / 3, py(off) * d / 3); } g.fillStyle = k.ink; g.fillText(s, o, 0);
+      g.restore(); };
+    T(k.word, 0, 1.330, .058, .006); T(String(k.num), 0, 1.185, .205, .002, .010); T(k.name, 1, 1.415, .045, .006); T(String(k.num), 1, 1.235, .250, .002, .012);
     const Q = g.getImageData(0, 0, w, h), q = Q.data; for (let i = 0; i < q.length; i += 4) { const e = mk[i] / 255, s = mk[i + 1] ? 1 + ((mk[i + 1] / 255 * .5 + .72) - 1) * .7 : 1; for (let c = 0; c < 3; c++) q[i + c] = (q[i + c] * (1 - e) + B[c] * e) * s; } g.putImageData(Q, 0, 0);
   });
 }

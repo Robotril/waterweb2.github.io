@@ -1,7 +1,7 @@
 // The site: page files, recordings from KV, spoken surnames (/say) and a written line about the game (/desk).
 import { saves } from "./saves.js";
-import { F } from "./files.js"; // written by deploy.sh: every page file, as text
-var T = { html: "text/html;charset=utf-8", css: "text/css;charset=utf-8", js: "text/javascript;charset=utf-8" };
+import { F, X } from "./files.js"; // written by deploy.sh: every page file as text, and the player data as bytes (second value: 1 if gzipped)
+var T = { html: "text/html;charset=utf-8", css: "text/css;charset=utf-8", js: "text/javascript;charset=utf-8", json: "application/json", webp: "image/webp", bin: "application/octet-stream" };
 var TEAMS = ["Gulls", "Blaze", "Yetis", "Scorpions", "Herons", "Vipers", "Surge", "Comets", "Anchors", "Narwhals", "Lumberjacks", "Owls", "Matadors", "Monarchs", "Prospectors", "Pilots"];
 var day = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
 var hits = /* @__PURE__ */ new Map();
@@ -77,13 +77,16 @@ var worker_default = { async fetch(q, env, ctx) {
   if (at === "/saves" || at.startsWith("/saves/")) { if (!same) return new Response("Not allowed", { status: 403 }); try { return await saves(q, env, at, busy); } catch (e) { console.error("saves", e?.message); return new Response('{"e":"down"}', { status: 503 }); } }
   if (q.method !== "GET" && q.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
   const u = new URL(q.url), p = u.pathname === "/" ? "/index.html" : u.pathname, h = { "x-content-type-options": "nosniff" };
-  if (Object.hasOwn(F, p)) {
+  const bin = Object.hasOwn(X, p) && X[p];
+  if (bin || Object.hasOwn(F, p)) {
     const tag = '"' + env.V.id + '"';
     h["content-type"] = T[p.split(".").pop()];
     h["cache-control"] = "no-cache";
     h.etag = tag;
     if ((q.headers.get("if-none-match") || "").includes(env.V.id)) return new Response(null, { status: 304, headers: h });
-    return new Response(q.method === "HEAD" ? null : F[p], { headers: h });
+    if (bin?.[1] && /\bgzip\b/.test(q.headers.get("accept-encoding") || "")) { h["content-encoding"] = "gzip"; h.vary = "accept-encoding"; return new Response(q.method === "HEAD" ? null : bin[0], { headers: h, encodeBody: "manual" }); }
+    if (bin?.[1]) return new Response(q.method === "HEAD" ? null : new Response(bin[0]).body.pipeThrough(new DecompressionStream("gzip")), { headers: h });
+    return new Response(q.method === "HEAD" ? null : bin ? bin[0] : F[p], { headers: h });
   }
   const m = p.match(/^\/audio\/([a-z][a-z0-9]{0,11}\.mp3)$/);
   if (m) {
