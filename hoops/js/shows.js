@@ -44,7 +44,15 @@ export class HalftimeShow {
     const c = this.m.camera, a = Math.sin(t * .35) * .5; if (this.act === 4) { const k = clamp((t - 9.2) / 1.5); c.position.set(Math.sin(a) * 6, 2 + k * .5, 8 + Math.cos(a) * (view.tall ? 10.5 : 7) ); c.lookAt(0, 1.35 + k * .75, 7); } else c.position.set(Math.sin(a) * 13, 4.6, 6 + Math.cos(a) * (view.tall ? 17 : 11.5)); c.lookAt(0, 1.6, 5);
   }
 }
-export function trophy(parent, x, y, z, s = 1) { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); mesh(new THREE.CylinderGeometry(.16, .2, .14, 8), '#33323f', 0, .07, 0, g); mesh(new THREE.CylinderGeometry(.05, .13, .4, 8), '#ffc83a', 0, .34, 0, g); mesh(new THREE.IcosahedronGeometry(.17, 1), '#ffd86b', 0, .66, 0, g); parent.add(g); return g; }
+// The Dynasty cup: three slipped steps, the same steps that run down the uniforms, holding a ball in a rim
+export function trophy(parent, x, y, z, s = 1) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); parent.add(g);
+  const M = (color, metalness, roughness, e = 0) => new THREE.MeshStandardMaterial({ color, metalness, roughness, flatShading: true, emissive: color, emissiveIntensity: e }), gold = M('#f0b23a', .45, .3, .16), lite = M('#ffe08a', .4, .28, .2), dark = M('#1d212c', .2, .45), put = (geo, m, x, y, z, ry = 0) => { const o = mesh(geo, m, x, y, z, g); o.rotation.y = ry; return o; };
+  put(new THREE.CylinderGeometry(.19, .215, .09, 8), dark, 0, .045, 0); put(new THREE.CylinderGeometry(.165, .18, .035, 8), gold, 0, .107, 0); put(new THREE.CylinderGeometry(.125, .15, .05, 8), dark, 0, .15, 0);
+  for (const [i, m] of [[0, gold], [1, lite], [2, gold], [3, lite]]) put(new THREE.BoxGeometry(.17 - i * .012, .105, .11 - i * .006), m, [-.022, .026, -.018, .008][i], .227 + i * .105, 0, i * .22);
+  put(new THREE.CylinderGeometry(.135, .05, .10, 8, 1, true), gold, 0, .635, 0).material.side = THREE.DoubleSide; const rim = put(new THREE.TorusGeometry(.142, .017, 5, 12), lite, 0, .69, 0); rim.rotation.x = Math.PI / 2;
+  put(new THREE.IcosahedronGeometry(.125, 1), M('#e8873a', .25, .4, .12), 0, .765, 0); for (const r of [[0, 0, 0], [0, Math.PI / 2, 0], [Math.PI / 2, 0, 0]]) { const l = mesh(new THREE.TorusGeometry(.122, .006, 4, 16), dark, 0, .765, 0, g); l.rotation.set(...r); } return g;
+}
 
 export class Parade {
   constructor({ team, squad, fansName, onEnd }) {
@@ -81,11 +89,11 @@ export class AwardsStage { // awards night: one winner at a time under the light
   constructor() {
     this.menu = true; this.t = 0; const s = this.scene = newScene('#0e1218', { hemi: 1.7, sun: 2.4, sunPos: [4, 12, 14] }); this.camera = new THREE.PerspectiveCamera(38, view.w / view.h, .1, 80); const fl = mesh(new THREE.CylinderGeometry(4.4, 4.7, .4, 28), '#ffc83a', 0, -.2, 0, s); fl.receiveShadow = true; mesh(new THREE.CylinderGeometry(4.1, 4.1, .1, 28), '#171c25', 0, .02, 0, s).receiveShadow = true; const g = mesh(new THREE.PlaneGeometry(80, 80), '#0b0e13', 0, -.45, 0, s); g.rotation.x = -Math.PI / 2;
     for (let i = -14; i <= 14; i++) mesh(new THREE.CylinderGeometry(.7, .7, 13, 7), i % 2 ? '#1a212c' : '#242d3a', i * 1.15, 5, -5.4 - Math.cos(i * .1) * 1.2, s).castShadow = false; this.beams = [-1, 0, 1].map(i => { const c = new THREE.Mesh(new THREE.ConeGeometry(1.7, 11, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#fff1c4', transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); c.geometry.translate(0, -5.5, 0); c.position.set(i * 3.4, 10, -1.5); s.add(c); return c; });
-    this.conf = confetti(s); this.grp = new THREE.Group(); s.add(this.grp); this.tro = trophy(s, 0, 0, 0, 1.15); sfx.music('parade');
+    this.conf = confetti(s); this.grp = new THREE.Group(); s.add(this.grp); this.tro = trophy(s, 0, 0, 0, .78); sfx.music('parade');
   }
   set(looks) { for (const c of this.cast || []) this.grp.remove(c.root); this.cast = looks.map((k, i) => { const b = new Baller(k), n = looks.length; b.place(n > 1 ? (i - (n - 1) / 2) * 1.15 : 0, .07, n > 1 ? .5 : .6, 0); this.grp.add(b.root); return b; }); this.solo = looks.length === 1; this.tro.visible = this.solo; this.t = 0; for (let i = 0; i < 3; i++) this.conf.burst(V3(i * 2 - 2, 2.4, 0), 50); sfx.cheer(.3); }
   update(dt) {
-    const t = this.t += dt; this.conf.update(dt); this.beams.forEach((b, i) => { b.rotation.z = -(i - 1) * .3 + Math.sin(t + i * 2) * .12; b.rotation.x = .1; }); (this.cast || []).forEach((b, i) => { b.yaw = Math.sin(t * .7 + i) * .22; const up = this.solo && t % 5 < 2.6; b.pose(dt, this.solo ? { rh: up ? V3(-.08, 1.98, .24) : V3(-.12, 1.2, .42), lh: up ? V3(.12, 1.98, .24) : V3(.12, 1.2, .42), snap: 6 } : { rh: V3(-.05, 1.22, .28), lh: V3(.08, 1.18, .3) }); if (this.solo) { b.toWorld(V3(0, (b.hp[1].y + b.hp[-1].y) / 2 + .02, .34), this.tro.position); } });
+    const t = this.t += dt; this.conf.update(dt); this.beams.forEach((b, i) => { b.rotation.z = -(i - 1) * .3 + Math.sin(t + i * 2) * .12; b.rotation.x = .1; }); (this.cast || []).forEach((b, i) => { b.yaw = Math.sin(t * .7 + i) * .22; const up = this.solo && t % 5 < 2.6; b.pose(dt, this.solo ? { rh: up ? V3(-.08, 1.98, .24) : V3(.10, 1.0, .40), lh: up ? V3(.12, 1.98, .24) : V3(.36, 1.0, .34), snap: 6 } : { rh: V3(-.05, 1.22, .28), lh: V3(.08, 1.18, .3) }); if (this.solo) { b.toWorld(V3((b.hp[1].x + b.hp[-1].x) / 2, (b.hp[1].y + b.hp[-1].y) / 2 + .02, .34), this.tro.position); } });
     const c = this.camera; if (view.tall) { c.position.set(0, 2.2, this.solo ? 13.3 : 18.5); c.lookAt(0, this.solo ? -1.2 : -3, 0); } else { c.position.set(0, 1.9, this.solo ? 6.4 : 9.5); c.lookAt(this.solo ? -1.5 : -2.4, 1.35, 0); }
   }
 }
