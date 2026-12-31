@@ -1,10 +1,10 @@
 # Blacktop Dynasty: handoff
 
-Written 30 December 2026.
+Written 31 December 2026.
 
 - **Play it:** https://blacktop-dynasty.potcake.workers.dev
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
-- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `a1400015`
+- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `54e3f14b`
 
 ## What the game is
 
@@ -16,7 +16,28 @@ A 3D basketball game that runs in the browser on a computer or phone. Three ways
 
 All teams, players, schools and brands are invented. Players can keep many saves and carry them between devices with a save code (see Saves). There is no login and no multiplayer.
 
-## Newest: reporters who remember you, scenes for every choice, and the out-of-bounds fix
+## Newest: new players, new movement
+
+**Bodies.** Everybody in the game is now built from one sculpted player (`data/master.*`), reshaped into 11 builds and 8 faces, with 17 hairstyles. A lighter copy is used far from the camera. Old saves keep their players: skin, hair, height, number, kit and gear carry over.
+- What you pick in the creator shows on court: headband, sleeve, wristbands, leg sleeve, knee pads, goggles, durag, tattoos, frame and eye color.
+- Jackets, suits, hoodies and hats are the same wardrobe as before, taken in to fit.
+
+**Movement** (`js/anim.js`). Built in the order you asked for:
+1. *Ball and hand.* The ball is moved first, then the hand is placed on its surface. Whatever a hand is doing, it is pushed out of the ball.
+2. *Running.* Feet stay where they land. In real games a planted foot slides in about 12 to 15% of frames, down from 72%.
+3. *Shooting and dunks.* Both hands are on the ball until it leaves.
+4. *Changes between moves.* Speed carries over from one move to the next, so bodies do not snap.
+
+**Your captured clips** are in: trips, catches, a rebound, a fishing celebration, an arm wave, a goofy dance and a rumba. What happens after a foul depends on how hard it was, how strong both players are, and chance: a nudge, a stagger, a trip or a hard fall. Catches and celebrations vary too. The new celebrations can be picked in the creator.
+
+**Also**
+- A new league cup of our own design, in the parade, the awards show and the champions' press conference. The one made in Tripo is not used: it looked too much like soccer's World Cup trophy.
+- Ankle breakers happen about half as often between computer players, so they feel special.
+- **Movement lab:** open `/lab.html` to play any move at any speed, one frame at a time, with the skeleton and the ball's path showing.
+
+**Credits this overhaul:** Tripo about 265 for the trophy and the player model. Two motion tests did not show a charge.
+
+## Earlier: reporters who remember you, scenes for every choice, and the out-of-bounds fix
 
 **Reporters** (`js/reporters.js`)
 - Seventeen people cover the league: eight in the press room, eight sideline reporters for local stations, and Kendall Brooks on every national game. Each has their own look, outlet, questions, and things they like and dislike.
@@ -127,6 +148,8 @@ Plain JavaScript modules and Three.js. There is no build step: open `index.html`
 | Area | Files in `js/` |
 |---|---|
 | The game on the floor | `match.js`, `motion.js`, `plays.js`, `defense.js`, `dunks.js`, `baller.js`, `poly.js`, `mocap.js`, `bond.js` |
+| How people move | `anim.js` (the whole body, every frame), `acts.js` (what each moment looks like), `drive.js` (connects the game to the body), `data/moves.*` (captured motion); `lab.html` shows it |
+| How people look | `people.js` (who somebody is, and building them), `body.js` (builds, faces, hair, shoes, gear), `tailor.js` (fits the wardrobe), `data/master*`, `data/mp_*` |
 | On-screen display and menus | `hud.js`, `main.js`, `screens.js`, `profile.js`, `desk.js`, `ui.js`, `cards.js`, `creator.js` |
 | League and career rules | `league.js`, `path.js`, `life.js`, `legacy.js`, `rival.js`, `training.js`, `money.js`, `balance.js` (all tuning numbers for careers) |
 | The wider basketball world | `globe.js`, `press.js`, `newsroom.js`, `social.js`, `media.js`, `reporters.js` |
@@ -153,7 +176,7 @@ To add lines:
 Set `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `KV_ID` (the audio storage) and `D1_ID` (the `blacktop-saves` database). Keep the token out of the code.
 
 1. If recordings changed: `tools/cloudflare/audio.sh <number> vm vd ...` with the new number and the changed files.
-2. `tools/cloudflare/deploy.sh`
+2. `tools/cloudflare/deploy.sh`. To look first, run it as `CMD="versions upload" tools/cloudflare/deploy.sh`: it gives a preview address and leaves the live game alone.
 3. Wait a minute before testing. For the first half minute some visitors can get a mix of old and new files; a refresh fixes it.
 
 The Worker also has two small AI features with daily limits: saying unusual surnames (`/say`) and one written line about the game (`/desk`).
@@ -180,14 +203,17 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 | `press.js people\|talk\|contest` | Reporters and exclusives, team interviews and camp, dinners, the contest buttons |
 | `ui.js`, `pages.js`, `music.js` | Menus, pages, soundtrack |
 | `dunks.js`, `finish.js` | Every dunk, and live finishes |
+| `contact.js`, `feet.js` | No hand inside the ball; planted feet do not slide |
 
-All of them passed on this version. The robot ran six careers of about a minute each (pro, college and coach, on phone and computer sizes) with no dead buttons, errors or slow steps. It runs with drawing switched off for speed.
+All of them passed on this version. The robot ran careers of about a minute each (pro and coach on phone size, college on computer size) with no dead buttons, errors or slow steps. It runs with drawing switched off for speed.
 
 ## What to know
 
 - **Nobody has listened to the new recordings.** Their length and position were checked by software, and one voice was checked word by word. Please listen to half-time, the chant and a face-off.
 - **Speed was measured on a test machine without a graphics card,** not on a real phone. If it still stutters for you, note the device and the moment.
 - **The feel of the new movement was tuned with numbers, not by a person playing.** If it feels heavy or slow, say so: it is a few numbers in `js/motion.js`.
+- **Hands and the ball are very close, not perfect.** In 95 to 97% of frames nothing overlaps. What is left is mostly fingertips, under 2.5 cm.
+- `loved.js` and `balance.js def` play real games with luck in them. Run them on their own; now and then one lands just over its limit.
 - A coach never sees the activity scenes, because those are a player's day.
 
 ## Waiting on you
