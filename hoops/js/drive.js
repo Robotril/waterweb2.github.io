@@ -12,7 +12,7 @@ const loose = b => b.st === 'loose' || b.st === 'shot' || b.st === 'net' || b.st
 export function drive(m, p, pose, dt, ref) {
   const b = m.b, B = m.ball.position, has = m.h === p && b.st === 'held', live = m.phase === 'live', sp = Math.hypot(p.vel.x, p.vel.z), left = p.pos.x * (m.e(p.tm) ? -1 : 1) < -.6; if (!p.rel) p.rt = 0; else p.rt ||= p.t; if (p.st !== 'fly') p.left = left; if (p.st !== 'jump') p.jv = 0;
   if (!has && flat(B, p.pos) < 1.3) pose.near = m.soon ?? B; const d = Math.atan2(ref.x - p.pos.x, ref.z - p.pos.z) - p.b.yaw; if (sp > 1.5 || p.trv) pose.look = clamp(Math.atan2(Math.sin(d), Math.cos(d)), -1.2, 1.2);
-  if (pose.clip?.[0] === 'dribble' || pose.clip?.[0] === 'slide') pose.clip = null; if (pose.clip) return;
+  if (pose.clip?.[0] === 'dribble' || pose.clip?.[0] === 'slide') pose.clip = null; if (has && p.st === 'free') pose.clip = null; if (pose.clip) return; // nobody points, claps or sulks with the ball still in hand
   const put = x => { const keep = { vx: pose.vx, vz: pose.vz, look: pose.look, near: pose.near }; for (const k in pose) delete pose[k]; Object.assign(pose, keep, x); }, rise = () => { p.jv ||= Math.max(p.vy, 1); return clamp((p.jv - p.vy) / (p.jv * 2)); };
   if (p.st === 'shoot') { put(A.shotAct(p.js, p.t, p.ideal, p.rt, m.three(p))); pose.near = has ? null : m.soon ?? B; pose.vx = pose.vz = 0; }
   else if (p.st === 'fly') { put(A.layAct(p.t, .66, p.fired || !has, p.left)); pose.near = has ? null : m.soon ?? B; pose.vx = pose.vz = 0; if (p.euro) pose.side = -p.euro * .16 * Math.sin(clamp(p.t / .66) * Math.PI); }
@@ -33,7 +33,7 @@ export function drive(m, p, pose, dt, ref) {
   else if (p.st === 'free' && !(p.cel > 0) && !(p.tau > 0) && !(p.psh > 0) && live && p.tm !== m.off) { // defending
     const near = m.h && flat(m.h.pos, p.pos) < 3, big = p.src.build === 'Rim protector' && !near; delete pose.rh; delete pose.lh; if (p.trv || sp > 3.6) Object.assign(pose, { crouch: .1, wide: 0 }); else Object.assign(pose, A.guardAct(near, big)); if (p.reach > 0) pose.rh = V3(-.12, .86, .66);
   }
-  if (has) pose.ball = B;
+  if (has) { const T = m.tss; pose.ball = T?.p !== p ? B : T.at ??= p.b.toWorld(V3(0, 1.02, .34), V3()); } // while the referee's throw is on its way the hands wait where it will land
 }
 export function after(m, p) { // clips that carry the ball: it sits against the palms
   const B = m.ball.position; if (p.b.near) p.b.off(p.b.near); if (m.h !== p || m.b.st !== 'held' || p.F) return; if (p.st === 'shoot' || m.inb?.far) p.b.palm(1, B); else grip(p.b, 0, B);

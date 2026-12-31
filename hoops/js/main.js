@@ -2,7 +2,7 @@
 import { shootAt, moveAct } from './acts.js';
 import { applyGfx, crash, THREE, V3, $, esc, cfg, saveCfg, sfx, input, setMode, getMode, setPaused, TRACKS, isPaused, startLoop, newScene, view, bindPad, touch, rnd, rint, pick, clamp, shuffle } from './core.js';
 import { Baller, makeBall, jumpPose } from './baller.js';
-import { ready as people } from './people.js';
+import { ready as people, settle } from './people.js';
 import { buildCourt, HOOP } from './world.js';
 import { Match, demo, RITS, CELS } from './match.js';
 import { Parade, Podium, AwardsStage } from './shows.js';
@@ -390,5 +390,6 @@ install(helpers); installCal({ acts, btn, show, hub, note, $, oops }); installPr
 for (const i of [0, 1]) bindPad($('pad' + i), i);
 // The sculpted players load before the first screen. If the network can not deliver them the game still starts, with the simpler bodies
 const cap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(e => console.warn('loading', e.message));
-Promise.all([cap(Promise.all(['800 40px', 'italic 800 40px'].map(f => document.fonts.load(f + ' "Sofia Sans Extra Condensed"'))), 2500), cap(people(), 15000)]).finally(() => { home(); startLoop(); SV.sync().catch(() => { }); });
+const wait = setTimeout(() => { const b = $('boot'); if (b) b.textContent = 'Still loading the players. A slow connection can take a few seconds more.'; }, 4000);
+Promise.all([cap(Promise.all(['800 40px', 'italic 800 40px'].map(f => document.fonts.load(f + ' "Sofia Sans Extra Condensed"'))), 2500), cap(people(), 15000)]).finally(() => { clearTimeout(wait); settle(); home(); startLoop(); SV.sync().catch(() => { }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && getMode() && !getMode().menu) acts.pause(); });
