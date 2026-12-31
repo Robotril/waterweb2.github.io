@@ -11,6 +11,7 @@ const BN = ['pelvis', 'body', 'head', 'u1', 'f1', 'h1', 't1', 'k1', 'a1', 'u-1',
 
 // ---------- captured motion ----------
 const MV = {}; export const loadMoves = async b => { const [j, d] = await Promise.all([fetch(b + 'moves.json').then(r => r.json()), fetch(b + 'moves.bin').then(r => r.arrayBuffer())]); Object.assign(MV, j, { d: new Int16Array(d) }); for (const n in j.c) { const [o, F, , rel, v] = j.c[n], air = i => MV.d[o + i * j.w + j.w - 1] / 8000; let a = -1, z = -1, top = 0; for (let i = 0; i < F; i++) { if (air(i) > .035) { if (a < 0) a = i; z = i; } if (air(i) > air(top)) top = i; } j.c[n].at = { off: a / j.fps, top: top / j.fps, land: z / j.fps, rel: rel / j.fps, dur: F / j.fps, v: v ? Math.hypot(...v) : 0 }; } };
+export const travel = (n, at, dt) => { const [o, F] = MV.c[n], g = (t, c) => { const u = clamp(t * MV.fps, 0, F - 1), i = Math.floor(u), j = Math.min(F - 1, i + 1); return lerp(MV.d[o + i * MV.w + c], MV.d[o + j * MV.w + c], u - i) / 8000; }; return [(g(at, 0) - g(at - dt, 0)) / dt, (g(at, 2) - g(at - dt, 2)) / dt]; }; // how fast a capture carries the body, sideways and forward
 export const moveInfo = n => { const c = MV.c[n]; return { ...c.at, loop: c[2] }; };
 const mb = Q(), mc = Q(), L0 = [Q(), Q(), Q()], L1 = [Q(), Q(), Q()], R0 = { body: Q(), pelvis: Q() }, CH = [['pelvis'], ['body'], ['head'], ...['1', '-1'].flatMap(s => [['u' + s, 'f' + s, 'h' + s], ['t' + s, 'k' + s, 'a' + s]])];
 export class Pose {

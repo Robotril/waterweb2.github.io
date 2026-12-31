@@ -16,7 +16,7 @@ export function drive(m, p, pose, dt, ref) {
   const put = x => { const keep = { vx: pose.vx, vz: pose.vz, look: pose.look, near: pose.near }; for (const k in pose) delete pose[k]; Object.assign(pose, keep, x); }, rise = () => { p.jv ||= Math.max(p.vy, 1); return clamp((p.jv - p.vy) / (p.jv * 2)); };
   if (p.st === 'shoot') { put(A.shotAct(p.js, p.t, p.ideal, p.rt, m.three(p))); pose.near = has ? null : m.soon ?? B; pose.vx = pose.vz = 0; }
   else if (p.st === 'fly') { put(A.layAct(p.t, .66, p.fired || !has, p.left)); pose.near = has ? null : m.soon ?? B; pose.vx = pose.vz = 0; if (p.euro) pose.side = -p.euro * .16 * Math.sin(clamp(p.t / .66) * Math.PI); }
-  else if (p.st === 'jump') { const f = rise(); put(A.contestAct(f)); if (has) pose.hold = A.carry(V3(0, 1.98 - .75 * clamp((f - .5) * 2), .30)); else if (flat(B, p.pos) < .9 && B.y > 1.6 && loose(b)) { const l = p.b.toLocal(B); pose.rh = V3(clamp(l.x - .1, -.5, .3), clamp(l.y, 1.5, 2.2), clamp(l.z, .05, .6)); } }
+  else if (p.st === 'jump') { const f = rise(); const board = loose(b) || b.st === 'shot' || has; put(board ? A.reboundAct(f) : A.contestAct(f)); if (has) pose.hold = A.carry(V3(0, 1.98 - .75 * clamp((f - .5) * 2), .30)); else if (flat(B, p.pos) < .9 && B.y > 1.6 && loose(b)) { const l = p.b.toLocal(B); pose.rh = V3(clamp(l.x - .1, -.5, .3), clamp(l.y, 1.5, 2.2), clamp(l.z, .05, .6)); } }
   else if (has) {
     if (p.st === 'move') { put(A.moveAct(p.m, clamp(p.t), p.h0, p.mdir, p.m.d)); p.y = p.m.hop ? Math.sin(clamp(p.t) * Math.PI) * .10 : 0; if (!pose.drib) { const u = p.m.dbl ? p.t * 2 % 1 : p.t; if (!p.bn && u > .5) { sfx.bounce(); p.bn = 1; } if (u < .4) p.bn = 0; } else pose.drib.hit = () => sfx.bounce(); }
     else if (p.fakeT > 0) put({ hold: A.carry(V3(-.06, 1.66, .34)), crouch: .1, quick: 18 });
@@ -28,7 +28,7 @@ export function drive(m, p, pose, dt, ref) {
     }
     p.pos.y = p.y;
   }
-  else if (b.st === 'pass' && b.to === p && p.st === 'free') { Object.assign(pose, A.catchAct(p.b.toLocal(m.soon ?? B), b.T - b.t, m.soon ?? B)); delete pose.rh; delete pose.lh; }
+  else if (b.st === 'pass' && b.to === p && p.st === 'free') { Object.assign(pose, A.catchAct(p.b.toLocal(m.soon ?? B), b.T - b.t, m.soon ?? B, Math.floor(b.T * 1000) % 3)); delete pose.rh; delete pose.lh; }
   else if (b.st === 'pass' && b.by === p && b.t < .42 && p.st === 'free') Object.assign(pose, A.passAct(b.t));
   else if (p.st === 'free' && !(p.cel > 0) && !(p.tau > 0) && !(p.psh > 0) && live && p.tm !== m.off) { // defending
     const near = m.h && flat(m.h.pos, p.pos) < 3, big = p.src.build === 'Rim protector' && !near; delete pose.rh; delete pose.lh; if (p.trv || sp > 3.6) Object.assign(pose, { crouch: .1, wide: 0 }); else Object.assign(pose, A.guardAct(near, big)); if (p.reach > 0) pose.rh = V3(-.12, .86, .66);
