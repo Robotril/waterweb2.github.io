@@ -4,7 +4,7 @@ Written 31 December 2026.
 
 - **Play it:** https://blacktop-dynasty.potcake.workers.dev
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
-- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `7a621ead`
+- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `28b7a7ab`
 
 ## Latest change: career pages that fit one sideways phone
 
@@ -13,7 +13,8 @@ Written 31 December 2026.
 - `homePage` is the hub for every career, college and the other early routes included. Decisions that wait for an answer go in the "Needs you" panel; otherwise that panel shows the standings (or the season line before the pros).
 - The player on Home and My player is the live 3D scene behind a window: the `.fig` panel is see-through and `Menu.frame` in `main.js` moves the camera so the player stands inside it.
 - Section pages are in `PAGES`. A new page needs a tile there, so it stays at most two taps from the hub. Back from a page returns to the section it was opened from.
-- The deeper pages (standings, playbook, dunk packages, saves and so on) still use the older scrolling layout.
+- Skills, the league pages (standings, leaders, advanced, award race, history), dunks and dribbles use the same frame: `skillsPage`, `leaguePage` and `windowPage` in `js/shell.js`. The dunk viewer aims its camera at the `#fig` window.
+- The other deeper pages (playbook, training, team page, calendar, saves, outfits and so on) still use the older scrolling layout.
 - `test/menus.js` checks all career kinds, the parts of the year and four phone sizes for anything cut off, too small or off the screen. `test/ui.js` clicks every tile.
 
 ## Earlier: the hand on the ball
