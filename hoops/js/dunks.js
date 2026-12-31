@@ -2,6 +2,7 @@
 // To add a dunk, add a row to LIB. Nothing else needs to change: selection, menus, the dunk lab and the tests all read this list.
 import { V3, clamp, lerp } from './core.js';
 import { deriv, inches } from './data.js';
+import { HELD } from './anim.js';
 export const RIM = 3.05, G0 = 13, NEEDN = { v: 'Vertical', d: 'Driving dunk', s: 'Standing dunk', st: 'Strength', h: 'Handles', b: 'Body control' };
 // Hands in body space: x is minus on the right, y up, z forward. Frame: [time 0 to 1, right hand, left hand, who has the ball (1 right, -1 left, 0 both), knees, lean]
 const R0 = [-.14, 1.05, .37], L0 = [.14, 1.05, .37], G = [0, R0, L0, 0, .3, .1], UP = [-.12, 2.04, .24], REST = [.36, 1.38, .16], UPL = [.12, 2.04, .24], RESTR = [-.36, 1.38, .16], T1 = [-.13, 2.03, .24], T2 = [.13, 2.03, .24], B1 = [-.13, 2.0, -.27], B2 = [.13, 2.0, -.27];
@@ -104,12 +105,14 @@ export function grip(b, w, o = V3()) { if (b.want && b.at && b.dk) return b.held
 // Where the ball ends up relative to the feet in the last frame of a dunk, worked out once per dunk by posing a body
 function reachOfPose(b, D) { const k = [D.id, Math.round(b.aw * 100), b.look?.body, Math.round(b.s * 50), Math.round((b.ky || 1) * 100)].join(); if (PALM[k]) return PALM[k]; const old = b.freeze?.(), keep = [b.root.position.clone(), b.yaw, b.hipY, b.lean, b.side, b.phase, b.hp[1].clone(), b.hp[-1].clone()]; b.root.position.set(0, 0, 0); b.yaw = 0; for (let i = 0; i < 3; i++) b.pose(1, inHand(b, { ...frame(D, 1), snap: 99 }, 1)); const w = grip(b, D.kf.at(-1)[3]).divideScalar(b.s); b.root.position.copy(keep[0]); [b.yaw, b.hipY, b.lean, b.side, b.phase] = keep.slice(1, 6); b.hp[1].copy(keep[6]); b.hp[-1].copy(keep[7]); old?.(); return PALM[k] = w; }
 // Plan the jump: a real arc that puts the ball just above the rim at the top. hz: the rim in the world, face: 1 or -1, which way the glass is
+const FAST = 1.7; // the last hard dribble before a dunk
 export function plan(b, D, from, H, o = {}) {
+  const wait = b.want && !o.lob && b.bk?.startsWith('drib') && b.dr.ph > HELD ? (1 - b.dr.ph) * (b.dr.T || .66) / FAST : 0, g0 = (o.g ?? .12) + wait; // a ball on its way to the floor has to come back up before anybody can dunk it
   const w = reachOfPose(b, D), away = H.z < 13 ? 1 : -1, dx = from.x - H.x, dz = (from.z - H.z) * away, d = Math.hypot(dx, dz); let a = Math.atan2(dx, dz); if (Math.abs(a) > 1.62) a = Math.sign(a) * 1.62; if (d < .35) a = 0; const under = D.ang === 'under' && o.side === 'under'; if (under) a = clamp(-a, -1.5, 1.5);
   const face = away > 0 ? Math.atan2(-Math.sin(a), -Math.cos(a)) : Math.atan2(-Math.sin(a), Math.cos(a)), end = face + (D.turn || 0) * Math.PI * 2, c = Math.cos(end), s = Math.sin(end), out = V3(Math.sin(a), 0, Math.cos(a) * away), T = V3(H.x + out.x * .1, RIM + .19, H.z + out.z * .1), to = V3(T.x - (w.x * c + w.z * s) * b.s, 0, T.z - (-w.x * s + w.z * c) * b.s);
   if ((to.z - H.z) * away < -.1 && Math.abs(to.x) < 1.2) to.z = H.z - .1 * away; const top = Math.max(.12, T.y - w.y * b.s), dist = Math.hypot(to.x - from.x, to.z - from.z), ex = .03 + (D.ex || 0) + (o.lift || 0) + Math.max(0, dist - 3) * .07, A = top + ex, up = Math.sqrt(2 * A / G0), rise = up + Math.sqrt(2 * ex / G0);
   let y0 = o.yaw ?? face, turn = end - y0; const pi2 = Math.PI * 2, base = D.turn && !under ? D.turn * pi2 : 0; turn = ((turn - base) % pi2 + pi2 * 1.5) % pi2 - Math.PI + base; if (o.mir && D.turn && !under) turn = turn > Math.PI * .5 && D.turn === .5 ? turn - pi2 : turn;
-  return { D, b, from: from.clone(), to, H, T, out, top, A, up, g: o.g ?? .12, rise, hit: (o.g ?? .12) + rise, hang: Math.max(0, o.hang ?? .12), swing: o.swing, y0, turn, bow: under ? .22 * Math.sign(dx || 1) : 0, away, off: V3() };
+  return { D, b, from: from.clone(), to, H, T, out, top, A, up, g: g0, wait, side: b.dr?.side || 1, rise, hit: g0 + rise, hang: Math.max(0, o.hang ?? .12), swing: o.swing, y0, turn, bow: under ? .22 * Math.sign(dx || 1) : 0, away, off: V3() };
 }
 const RH = V3(), LH = V3();
 // Move the body t seconds into a planned dunk and put the ball in its hands. Returns where in the dunk it is.
@@ -121,9 +124,9 @@ export function step(F, t, dt, ball) {
     if (q < held) { ph = 'hang'; const k = ease(q / .13), sw = F.swing ? Math.sin(Math.max(0, q - .1) * 6.5) * Math.min(1, held) : 0; y = lerp(F.top, y1, k); P.set(F.to.x + F.off.x + F.out.x * (.06 * k + sw * .07), y, F.to.z + F.off.z + F.out.z * (.06 * k + sw * .07)); pose = { air: 1, legs: F.swing ? 'swing' : D.leg, tuck: .5 + sw * .6, lean: (back ? .1 : -.12) - sw * .3, snap: 30 }; const c = Math.cos(b.yaw), s = Math.sin(b.yaw); for (const [h, i, side] of [[RH, 1, -1], [LH, -1, 1]]) { h.set(F.H.x + F.out.x * .23 + c * side * .1 * (back ? 1 : 1), RIM + .03 + (b.want ? .2 * (1 - ease(q / .11)) : 0), F.H.z + F.out.z * .23 - s * side * .1); b.toLocal(h, lo); (i > 0 ? RH : LH).copy(lo); } if (fin[3] >= 0) pose.rh = RH.clone(); else pose.rh = V3(...fin[1]); if (fin[3] <= 0) pose.lh = LH.clone(); else pose.lh = V3(...fin[2]); }
     else { ph = drop < F.air2 ? 'fall' : drop < F.air2 + .16 ? 'land' : 'done'; const k = clamp(drop / F.air2); y = Math.max(0, y2 - .5 * G0 * drop * drop); const m = Math.min(.42, .3 * k + drop * .15); P.set(F.to.x + F.off.x * (1 - k) + F.out.x * m, y, F.to.z + F.off.z * (1 - k) + F.out.z * m); pose = ph === 'fall' ? { air: 1, tuck: .35 * (1 - k), legs: 'str', rh: V3(-.4, lerp(1.7, 1.25, k), .3), lh: V3(.42, lerp(1.6, 1.25, k), .28), snap: 13 } : { crouch: .85 * (1 - clamp((drop - F.air2) / .16)), rh: V3(-.4, 1.05, .3), lh: V3(.4, 1.05, .3), snap: 14 }; }
   }
-  const wb = pose.ball; b.pose(dt, t < F.hit ? inHand(b, pose, u, ball) : pose); F.u = u; F.w = wb ?? D.kf.at(-1)[3]; F.y = y;
+  const wb = pose.ball, last = t < F.wait && b.dr.ph > HELD; b.pose(dt, last ? { drib: { side: F.side, fast: FAST }, vx: pose.vx, vz: pose.vz, crouch: .3, ball: ball?.position } : t < F.hit ? inHand(b, pose, u, ball) : pose); F.u = u; F.w = wb ?? D.kf.at(-1)[3]; F.y = y;
   if (t < F.hit && u > .8) { grip(b, F.w, lo); F.off.set(F.T.x - lo.x, F.T.y - lo.y, F.T.z - lo.z).clampLength(0, .3).multiplyScalar(ease((u - .8) / .2)); if (u < .9 && F.off.length() > .1) F.off.setLength(.1); P.add(F.off); F.y = P.y; } // the last reach: the ball meets the rim exactly
-  if (ball && t < F.hit) { grip(b, F.w, ball.position); if (D.toss) toss(F, u, ball.position); } return ph;
+  if (ball && t < F.hit && !last) { grip(b, F.w, ball.position); if (D.toss) toss(F, u, ball.position); } return ph;
 }
 const A0 = V3(), GL = V3(); // off the glass to yourself: out of the hands, off the board, back into them
 function toss(F, u, ball) { const a = .14, m = .36, z = .62; if (u < a) { A0.copy(ball); return; } if (u > z) return; GL.set(F.H.x + .1, 3.55, F.H.z - .24 * F.away); if (u < m) { const k = (u - a) / (m - a); ball.lerpVectors(A0, GL, k); ball.y += Math.sin(k * Math.PI) * .25; } else { const k = (u - m) / (z - m); lo.copy(ball); ball.lerpVectors(GL, lo, k); ball.y += Math.sin(k * Math.PI) * .3; } }

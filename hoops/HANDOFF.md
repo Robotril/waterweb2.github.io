@@ -6,6 +6,14 @@ Written 31 December 2026.
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
 - **Live now:** Cloudflare Worker `blacktop-dynasty`, version `ddce9abe`
 
+## Latest change: the hand on the ball
+
+- **Dribble.** Each player's own hand is measured against the ball (`grip` in `js/anim.js`), so thumb, palm and fingers lie on it. The gap was 8 to 18 mm and is now 0 to 3 mm on every body size.
+- **Thumb.** The sculpted thumb pointed at the palm, so the ball could only rest on it. `openThumb` in `js/people.js` swings it out once, when the model loads.
+- **Dunks.** A player finishes the last dribble before taking off, one hand carries the ball and the other fits around it, and the ball goes over the rim in the hand.
+- **Lab.** `lab.html` was giving the dunk code the wrong ball, so there the ball never followed the hand. Fixed, and dunks are now framed with the rim in view.
+- **Test.** `node test/touch.js` measures all of this.
+
 ## What the game is
 
 A 3D basketball game that runs in the browser on a computer or phone. Three ways to play:
