@@ -70,7 +70,7 @@ export function setMode(m) {
 }
 const spent = []; // big drawings to empty once nothing can ask for them again
 export function scrub(root, kept) { // gives everything a finished scene was using back to the graphics chip, shadow maps included
-  root.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m?.map) { const t = m.map; t.dispose(); if (!kept && t.userData.big && t.image) spent.push(t.image); } if (o.isLight || o.isInstancedMesh) o.dispose?.(); }); setTimeout(() => { for (const c of spent.splice(0)) c.width = c.height = 1; }, 0);
+  root.traverse(o => { o.geometry?.dispose(); o.skeleton?.dispose(); for (const m of [o.material].flat()) if (m?.map) { const t = m.map; t.dispose(); if (!kept && t.userData.big && t.image) spent.push(t.image); } if (o.isLight || o.isInstancedMesh) o.dispose?.(); }); setTimeout(() => { for (const c of spent.splice(0)) c.width = c.height = 1; }, 0);
 }
 export const getMode = () => mode;
 export const setPaused = v => { paused = v; input.clear(); };
