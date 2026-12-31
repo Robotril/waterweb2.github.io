@@ -14,6 +14,7 @@ const LEGS = { two: [[0, .34, -.3], [0, .3, -.34]], jack: [[-.28, .2, .1], [.28,
 const LEG = .47, ARM = .3, UP = V3(0, 1, 0), FWD = V3(0, 0, 1), FLAT = V3(0, .35, 0), cQ1 = new THREE.Quaternion(), cQ2 = new THREE.Quaternion();
 export class Baller {
   constructor(look = {}) {
+    if (new.target === Baller && Baller.make && !look.plain && !look.fit) return Baller.make(look); // the sculpted people, once they have loaded
     this.root = new THREE.Group(); this.s = 1; this.phase = Math.random() * 6; this.yaw = 0; this.hipY = .9; this.lean = 0; this.side = 0; this.build(look);
     this.hp = { 1: V3(-.32, .9, .1), '-1': V3(.32, .9, .1) };
   }
