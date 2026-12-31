@@ -35,7 +35,7 @@ A 3D basketball game that runs in the browser on a computer or phone. Three ways
 
 All teams, players, schools and brands are invented. Players can keep many saves and carry them between devices with a save code (see Saves). There is no login and no multiplayer.
 
-## Newest: new players, new movement
+## Earlier: new players, new movement
 
 **Bodies.** Everybody in the game is now built from one sculpted player (`data/master.*`), reshaped into 11 builds and 8 faces, with 17 hairstyles. A lighter copy is used far from the camera. Old saves keep their players: skin, hair, height, number, kit and gear carry over.
 - What you pick in the creator shows on court: headband, sleeve, wristbands, leg sleeve, knee pads, goggles, durag, tattoos, frame and eye color.
@@ -181,7 +181,7 @@ To add an activity: add a scene class in `dayscenes.js`, add its lines to `DAY` 
 
 - 4,334 commentary clips from six commentators, plus voices for your player, teammates, coach, reporters and others.
 - The audio is not in git (about 70 MB). It sits in Cloudflare storage. `tools/fetch-audio.sh` downloads it into `audio/`.
-- **ElevenLabs credits:** about 45,600 of the 60,000 you approved are used. About 14,400 are left. This round used about 3,000.
+- **ElevenLabs credits:** about 45,600 of the 60,000 you approved are used. About 14,400 are left. The latest rounds used none.
 
 To add lines:
 
@@ -222,18 +222,25 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 | `press.js people\|talk\|contest` | Reporters and exclusives, team interviews and camp, dinners, the contest buttons |
 | `ui.js`, `pages.js`, `music.js` | Menus, pages, soundtrack |
 | `dunks.js`, `finish.js` | Every dunk, and live finishes |
+| `menus.js player\|path\|coach\|gm` | The one-screen career pages on four phone sizes, all year round |
+| `touch.js` | The hand really touches the ball in dribbles and dunks, and dunks go over the rim |
 | `contact.js`, `feet.js` | No hand inside the ball; planted feet do not slide |
 
-All of them passed on this version. The robot ran careers of about a minute each (pro and coach on phone size, college on computer size) with no dead buttons, errors or slow steps. It runs with drawing switched off for speed.
+The last full pass of every test was a few versions ago. After the latest menu changes these were run again and passed: `ui`, `pages`, `menus`, `depth`, `monkey`, `stats`, `loved`, `saves`, `calendar`, `flow`, `bond`. After the latest dunk change: `move`, `touch`, `contact`, `dunks`, `finish`, `rules`, `late`. Not run again since those changes: `booth`, `music`, `world`, `path`, `press`, `night`, `coach`, `context`, `cutscenes`, `feet`, `balance`. Run `ui.js` on its own: it takes nearly three minutes.
 
 ## What to know
 
 - **Nobody has listened to the new recordings.** Their length and position were checked by software, and one voice was checked word by word. Please listen to half-time, the chant and a face-off.
 - **Speed was measured on a test machine without a graphics card,** not on a real phone. If it still stutters for you, note the device and the moment.
 - **The feel of the new movement was tuned with numbers, not by a person playing.** If it feels heavy or slow, say so: it is a few numbers in `js/motion.js`.
-- **Hands and the ball are very close, not perfect.** In 95 to 97% of frames nothing overlaps. What is left is mostly fingertips, under 2.5 cm.
+- **Hands and the ball are very close, not perfect.** The gap in a dribble is 0 to 3 mm. In two test games, fingers went more than 1 cm into the ball in 0.4% and 1.8% of the frames where a hand was near it, 2.3 cm at worst.
+- **The new menus have not been tried on a real phone,** and the league page's playoff view has not been looked at on screen yet.
 - `loved.js` and `balance.js def` play real games with luck in them. Run them on their own; now and then one lands just over its limit.
 - A coach never sees the activity scenes, because those are a player's day.
+
+## Next up
+
+Move the remaining career pages into the one-screen layout: calendar, team page and playbook first, then training, saves, outfits, jump shot and the Life pages.
 
 ## Waiting on you
 
