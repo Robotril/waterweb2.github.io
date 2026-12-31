@@ -4,9 +4,19 @@ Written 31 December 2026.
 
 - **Play it:** https://blacktop-dynasty.potcake.workers.dev
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
-- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `ddce9abe`
+- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `5a08b626`
 
-## Latest change: the hand on the ball
+## Latest change: career pages that fit one sideways phone
+
+`js/shell.js` draws every career page as one screen: a left rail (Home, Player, Team, League, Life, Goals), a 44 px strip on top, and two or three panels. The page itself never scrolls; long lists scroll inside their own panel. Coaches get Home, Team, League, Coach, Trophies. General managers get Home, Team, League, Office, Trophies.
+
+- `homePage` is the hub for every career, college and the other early routes included. Decisions that wait for an answer go in the "Needs you" panel; otherwise that panel shows the standings (or the season line before the pros).
+- The player on Home and My player is the live 3D scene behind a window: the `.fig` panel is see-through and `Menu.frame` in `main.js` moves the camera so the player stands inside it.
+- Section pages are in `PAGES`. A new page needs a tile there, so it stays at most two taps from the hub. Back from a page returns to the section it was opened from.
+- The deeper pages (standings, playbook, dunk packages, saves and so on) still use the older scrolling layout.
+- `test/menus.js` checks all career kinds, the parts of the year and four phone sizes for anything cut off, too small or off the screen. `test/ui.js` clicks every tile.
+
+## Earlier: the hand on the ball
 
 - **Dribble.** Each player's own hand is measured against the ball (`grip` in `js/anim.js`), so thumb, palm and fingers lie on it. The gap was 8 to 18 mm and is now 0 to 3 mm on every body size.
 - **Thumb.** The sculpted thumb pointed at the palm, so the ball could only rest on it. `openThumb` in `js/people.js` swings it out once, when the model loads.
