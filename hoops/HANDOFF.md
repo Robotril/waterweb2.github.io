@@ -4,7 +4,7 @@ Written 31 December 2026.
 
 - **Play it:** https://blacktop-dynasty.potcake.workers.dev
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
-- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `5a08b626`
+- **Live now:** Cloudflare Worker `blacktop-dynasty`, version `7a621ead`
 
 ## Latest change: career pages that fit one sideways phone
 
