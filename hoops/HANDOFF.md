@@ -6,6 +6,8 @@ Written 31 December 2026.
 - **Code:** `robotril/waterweb2.github.io`, folder `hoops/`, branch `claude/modest-archimedes-64ikmp` (not merged into the main branch, no pull request opened)
 - **Live now:** Cloudflare Worker `blacktop-dynasty`, version `28b7a7ab`
 
+**Everything in one place, for moving or rebuilding the game:** `COMPLETE_HANDOFF.md`. This file is the history by round.
+
 ## Latest change: career pages that fit one sideways phone
 
 `js/shell.js` draws every career page as one screen: a left rail (Home, Player, Team, League, Life, Goals), a 44 px strip on top, and two or three panels. The page itself never scrolls; long lists scroll inside their own panel. Coaches get Home, Team, League, Coach, Trophies. General managers get Home, Team, League, Office, Trophies.
@@ -228,7 +230,7 @@ Run from `hoops/` with Node and Playwright, for example `node test/loved.js draf
 | `touch.js` | The hand really touches the ball in dribbles and dunks, and dunks go over the rim |
 | `contact.js`, `feet.js` | No hand inside the ball; planted feet do not slide |
 
-The last full pass of every test was a few versions ago. After the latest menu changes these were run again and passed: `ui`, `pages`, `menus`, `depth`, `monkey`, `stats`, `loved`, `saves`, `calendar`, `flow`, `bond`. After the latest dunk change: `move`, `touch`, `contact`, `dunks`, `finish`, `rules`, `late`. Not run again since those changes: `booth`, `music`, `world`, `path`, `press`, `night`, `coach`, `context`, `cutscenes`, `feet`, `balance`. Run `ui.js` on its own: it takes nearly three minutes.
+The last full pass of every test was a few versions ago. After the latest menu changes these were run again and passed: `ui`, `pages`, `menus`, `depth`, `monkey`, `stats`, `loved`, `saves`, `calendar`, `flow`, `bond`. After the latest dunk change: `move`, `touch`, `contact`, `dunks`, `finish`, `rules`, `late`. The sound tests `booth`, `music`, `context`, `night` and `press people` have passed since too. Not run again since those changes: `world`, `path`, `coach`, `cutscenes`, `feet`, `balance`. Run `ui.js` on its own: it takes nearly three minutes.
 
 ## What to know
 
